@@ -672,6 +672,109 @@ async function pdfViewer(B,blob,x,url){
   draw();
 }
 
+/* =================== CLAUDE (abre o Claude de quem usa o tablet) =================== */
+const SPARK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>';
+const AI_MAX=12000;
+const AI_CTX='Você é um assistente de uma psicóloga coordenadora de uma clínica de ABA (Análise do Comportamento Aplicada) para crianças e jovens autistas. Responda em português do Brasil.';
+function initials(n){return n.trim().split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+'.').join('')}
+function hideName(text,name){if(!name||!name.trim())return text;const ini=initials(name);const parts=[name.trim(),...name.trim().split(/\s+/).filter(w=>w.length>2)];
+  parts.sort((a,b)=>b.length-a.length).forEach(w=>{const re=new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','giu');text=text.replace(re,'$1'+ini)});return text}
+function mdToHtml(t){
+  const lines=String(t||'').replace(/\r/g,'').split('\n');let out='',list=null;
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,'$1<i>$2</i>');
+  const close=()=>{if(list){out+=`</${list}>`;list=null}};
+  for(const raw of lines){const l=raw.trimEnd();
+    let m;
+    if(!l.trim()){close();continue}
+    if(m=l.match(/^#{1,6}\s+(.*)/)){close();out+=`<h2>${inl(m[1])}</h2>`;continue}
+    if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=='ul'){close();out+='<ul>';list='ul'}out+=`<li>${inl(m[1])}</li>`;continue}
+    if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){close();out+='<ol>';list='ol'}out+=`<li>${inl(m[1])}</li>`;continue}
+    close();out+=`<p>${inl(l)}</p>`}
+  close();return out;
+}
+/* fluxo: 1) revisar pedido  2) abrir no Claude  3) colar a resposta e inserir */
+function claudeFlow({title,prompt,clinical,nameKey,modes,onInsert}){
+  const store=nameKey?get(nameKey.id):null;
+  const box=$('#modal .box');
+  const step1=()=>{
+    box.innerHTML=`<h2>${SPARK} ${esc(title)}</h2>
+     <p class="sm-t mut" style="margin-top:0">Este é o pedido que vai para o Claude. Você pode ajustar o texto antes de enviar.</p>
+     ${clinical?`<div class="note-hint" style="margin-top:0">🔒 Para não mandar o nome da criança ao Claude, escreva o nome aqui: ele é trocado pelas iniciais só no pedido.</div>
+       <label class="f">Nome a ocultar</label><input class="in" id="aiNm" placeholder="Ex.: Lucas Silva" value="${esc(store&&store[nameKey.field]||'')}">`:''}
+     <label class="f">Pedido</label><textarea class="in" id="aiP" style="min-height:200px;font-size:14px"></textarea>
+     <div class="sm-t mut" id="aiC" style="text-align:right"></div>
+     <div class="acts"><button class="btn" id="aiX">Cancelar</button><button class="btn p" id="aiGo">${SPARK} Abrir no Claude</button></div>`;
+    const ta=$('#aiP',box),nm=$('#aiNm',box);
+    const fill=()=>{ta.value=nm?hideName(prompt,nm.value):prompt;cnt()};
+    const cnt=()=>{const n=ta.value.length;$('#aiC',box).textContent=n.toLocaleString('pt-BR')+' caracteres'+(n>AI_MAX?' · grande demais para o link: o pedido será copiado para você colar no Claude':'')};
+    fill();ta.oninput=cnt;
+    if(nm)nm.oninput=debounce(()=>{if(store){store[nameKey.field]=nm.value;put(store)}fill()},300);
+    $('#aiX',box).onclick=closeModal;
+    $('#aiGo',box).onclick=async()=>{const text=ta.value;let copied=false;
+      try{await navigator.clipboard.writeText(text);copied=true}catch(e){}
+      const url='https://claude.ai/new?q='+encodeURIComponent(text.length>AI_MAX?'':text);
+      window.open(text.length>AI_MAX?'https://claude.ai/new':url,'_blank');
+      step2(copied,text.length>AI_MAX)};
+    $('#modal').classList.add('on');
+  };
+  const step2=(copied,big)=>{
+    box.innerHTML=`<h2>${SPARK} Cole a resposta do Claude</h2>
+     <div class="info">1. No Claude, ${big?'<b>cole o pedido</b> (já está copiado) e envie':'confira o pedido e toque em <b>enviar</b>'}.${copied&&!big?' Se o campo vier vazio, é só colar: o pedido já está copiado.':''}<br>
+       2. Quando a resposta chegar, toque em <b>copiar</b> embaixo dela.<br>3. Volte para o Integra ABA e toque em <b>Colar resposta</b>.</div>
+     <div class="row wrap" style="margin-top:12px"><button class="btn g" id="aiPaste">📋 Colar resposta</button><button class="btn sm" id="aiAgain">Abrir o Claude de novo</button></div>
+     <textarea class="in" id="aiR" style="min-height:180px;margin-top:10px" placeholder="A resposta do Claude aparece aqui (ou cole manualmente)."></textarea>
+     ${modes.length>1?`<label class="f">Onde colocar</label><div class="row wrap">${modes.map(([k,l],i)=>`<label class="chip"><input type="radio" name="aiM" value="${k}" ${i===0?'checked':''}> ${esc(l)}</label>`).join('')}</div>`:''}
+     <div class="acts"><button class="btn l" id="aiBack">← Voltar</button><button class="btn" id="aiX">Cancelar</button><button class="btn p" id="aiIns">Inserir</button></div>`;
+    $('#aiPaste',box).onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t)$('#aiR',box).value=t;else toast('A área de transferência está vazia.')}catch(e){toast('Não consegui ler: toque e segure no campo e escolha Colar.')}};
+    $('#aiAgain',box).onclick=()=>window.open('https://claude.ai/new','_blank');
+    $('#aiBack',box).onclick=step1;$('#aiX',box).onclick=closeModal;
+    $('#aiIns',box).onclick=()=>{const t=$('#aiR',box).value.trim();if(!t)return toast('Cole a resposta do Claude primeiro.');
+      const mode=(($('[name=aiM]:checked',box)||{}).value)||modes[0][0];onInsert(mdToHtml(t),mode,t);closeModal();toast('Resposta inserida.')};
+  };
+  step1();
+}
+function aiPick(title,actions){modal(title,`<div class="grid" style="gap:10px">${actions.map((a,i)=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-i="${i}"><span><b>${esc(a.n)}</b><br><span class="sm-t mut">${esc(a.d)}</span></span></button>`).join('')}</div>
+  <p class="sm-t mut" style="margin-bottom:0">Abre o Claude deste tablet com o pedido pronto. Usa a conta Claude de quem estiver logado, sem custo extra no app.</p>`,[{label:'Cancelar'}],
+  box=>$$('[data-i]',box).forEach(b=>b.onclick=()=>actions[+b.dataset.i].run()))}
+
+function aiNote(n,refresh){
+  const txt=()=>stripHtmlLines(n.html);
+  const need=()=>{if(!txt().trim()){toast('A anotação está vazia.');return false}return true};
+  const base=(o,extra)=>`${AI_CTX}\n\n${o}\n\nTítulo da anotação: ${n.title||'(sem título)'}\n\nANOTAÇÃO:\n${txt()}${extra||''}`;
+  const ins=(html,mode,label)=>{if(mode==='nova'){const x=newNote({title:(n.title||'Anotação')+' – '+label,subject:n.subject,html,kind:'resumo'});go('caderno',x.id);return}
+    n.html=mode==='subst'?html:(n.html||'')+`<h2>${esc(label)}</h2>`+html;put(n);refresh()};
+  const M=[['fim','No final desta anotação'],['nova','Em uma nova anotação'],['subst','Substituir o texto']];
+  aiPick('Usar o Claude nesta anotação',[
+    {n:'Transformar em resumo',d:'Resumo organizado com tópicos e conceitos-chave',run:()=>{if(!need())return;claudeFlow({title:'Transformar em resumo',prompt:base('Transforme a anotação abaixo em um resumo de estudo bem organizado: comece com uma frase de visão geral, depois tópicos com os conceitos-chave e, no fim, 3 pontos para lembrar. Use só o que está na anotação, sem inventar. Responda apenas com o resumo.'),modes:M,onInsert:(h,m)=>ins(h,m,'Resumo')})}},
+    {n:'Criar perguntas de revisão',d:'Perguntas com respostas para estudar',run:()=>{if(!need())return;claudeFlow({title:'Perguntas de revisão',prompt:base('Crie 10 perguntas de revisão sobre o conteúdo da anotação abaixo, em ordem crescente de dificuldade, cada uma seguida da resposta curta. Formato: lista numerada, com a pergunta em negrito e a resposta na linha seguinte. Use só o que está na anotação.'),modes:M,onInsert:(h,m)=>ins(h,m,'Perguntas de revisão')})}},
+    {n:'Organizar anotação',d:'Arruma a anotação sem perder conteúdo',run:()=>{if(!need())return;claudeFlow({title:'Organizar anotação',prompt:base('Reorganize a anotação abaixo com títulos curtos e tópicos, agrupando ideias relacionadas, sem remover nem inventar informação. Responda apenas com a anotação organizada.'),modes:[['subst','Substituir o texto'],['fim','No final desta anotação'],['nova','Em uma nova anotação']],onInsert:(h,m)=>ins(h,m,'Anotação organizada')})}},
+    {n:'Corrigir português',d:'Ortografia, acentos e pontuação',run:()=>{if(!need())return;claudeFlow({title:'Corrigir português',prompt:base('Corrija ortografia, acentuação, concordância e pontuação da anotação abaixo, mantendo o conteúdo e o estilo. Responda apenas com o texto corrigido.'),modes:[['subst','Substituir o texto'],['nova','Em uma nova anotação']],onInsert:(h,m)=>ins(h,m,'Texto corrigido')})}}
+  ]);
+}
+function stripHtmlLines(h){const d=new DOMParser().parseFromString('<div>'+(h||'')+'</div>','text/html');
+  d.querySelectorAll('li').forEach(li=>li.prepend('- '));d.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+  d.querySelectorAll('p,div,h1,h2,h3,li,ul,ol').forEach(e=>e.append('\n'));
+  return (d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim()}
+function aiSection(r,s,refresh){
+  const t=TPL[r.tpl]||TPL.branco;const clinical=!!t.c;
+  const meta=t.meta.filter(([k])=>r.meta[k]).map(([k,l])=>`${l}: ${r.meta[k]}`).join('\n');
+  const head=`Relatório: ${t.n}${r.title&&r.title!==t.n?' – '+r.title:''}${meta?'\n'+meta:''}`;
+  const others=()=>r.secs.filter(x=>x!==s&&stripHtml(x.html)).map(x=>`## ${x.title}\n${stripHtmlLines(x.html)}`).join('\n\n');
+  const txt=()=>stripHtmlLines(s.html);
+  const rule='Não invente dados, números, datas ou fatos que não estejam no material. Mantenha códigos e iniciais exatamente como estão. Responda apenas com o texto da seção, sem título e sem comentários.';
+  const ins=(html,mode)=>{s.html=mode==='fim'?(s.html||'')+html:html;put(r);refresh()};
+  const nk={id:r.id,field:'aiName'};
+  aiPick('Claude na seção “'+(s.title||'sem título')+'”',[
+    {n:'Melhorar o texto',d:'Deixa o que você escreveu mais técnico e claro',run:()=>{if(!txt()){toast('Escreva algo na seção primeiro, ou use “Rascunhar seção”.');return}
+      claudeFlow({title:'Melhorar o texto',clinical,nameKey:nk,prompt:`${AI_CTX}\n\nReescreva o texto da seção "${s.title}" com linguagem técnica, clara e objetiva, adequada a um relatório ${clinical?'clínico em ABA':'profissional'}. ${rule}\n\n${head}\n\nTEXTO DA SEÇÃO:\n${txt()}`,modes:[['subst','Substituir o texto'],['fim','Adicionar no final']],onInsert:ins})}},
+    {n:'Rascunhar a seção',d:'Escreve um rascunho a partir dos seus tópicos e do resto do relatório',run:()=>claudeFlow({title:'Rascunhar a seção',clinical,nameKey:nk,
+      prompt:`${AI_CTX}\n\nEscreva um rascunho para a seção "${s.title}" de um relatório ${clinical?'clínico em ABA':'profissional'}, usando as anotações da seção e o restante do relatório como base.${s.ph?' Orientação para esta seção: '+s.ph:''} Onde faltar informação, escreva [completar: o que falta] em vez de inventar. ${rule}\n\n${head}\n\nANOTAÇÕES DESTA SEÇÃO:\n${txt()||'(nenhuma)'}\n\nRESTANTE DO RELATÓRIO:\n${others()||'(vazio)'}`,
+      modes:[['subst','Substituir o texto'],['fim','Adicionar no final']],onInsert:ins})},
+    {n:'Corrigir português',d:'Ortografia, acentos e pontuação, sem mudar o conteúdo',run:()=>{if(!txt()){toast('A seção está vazia.');return}
+      claudeFlow({title:'Corrigir português',clinical,nameKey:nk,prompt:`${AI_CTX}\n\nCorrija ortografia, acentuação, concordância e pontuação do texto abaixo, sem mudar o conteúdo nem o estilo técnico. ${rule}\n\nTEXTO:\n${txt()}`,modes:[['subst','Substituir o texto']],onInsert:ins})}}
+  ]);
+}
+
 /* =================== CADERNO =================== */
 let CD={q:'',sub:''};
 function newNote(p={}){return put(Object.assign({id:uid(),type:'note',title:'',html:'',subject:CD.sub||'',kind:'anotacao'},p))}
@@ -695,7 +798,7 @@ function noteEditor(box,n){
   box.innerHTML=`<div class="row wrap" style="margin-bottom:6px"><button class="btn sm mobile-only" onclick="go('caderno')">← Lista</button>
     <select class="in" id="eS" style="width:auto;min-height:36px">${subjOpts(n.subject)}</select>
     <select class="in" id="eK" style="width:auto;min-height:36px">${opts([['anotacao','📝 Anotação'],['resumo','📘 Resumo']],n.kind)}</select><span class="sp"></span>
-    <button class="btn sm" id="ePin">${n.pinned?'📌 Fixada':'📌 Fixar'}</button><button class="btn sm" id="ePr">🖨️</button><button class="btn sm" id="eDoc">⬇️ Word</button><button class="btn sm d" id="eDel">🗑️</button></div>
+    <button class="btn sm g" id="eAI">${SPARK} Claude</button><button class="btn sm" id="ePin">${n.pinned?'📌 Fixada':'📌 Fixar'}</button><button class="btn sm" id="ePr">🖨️</button><button class="btn sm" id="eDoc">⬇️ Word</button><button class="btn sm d" id="eDel">🗑️</button></div>
    <input class="ttl" id="eT" placeholder="Título" value="${esc(n.title)}">
    ${n.material&&get(n.material)?`<div class="sm-t mut" style="margin-bottom:6px">Sobre: <a href="#estudar/${n.material}">${esc(get(n.material).title)}</a></div>`:''}
    <div class="tb">${[['bold','<b>B</b>'],['italic','<i>I</i>'],['underline','<u>S</u>'],['h2','T'],['insertUnorderedList','•'],['insertOrderedList','1.'],['mark','🖍️'],['check','☐'],['removeFormat','⌫']].map(([c,l])=>`<button data-c="${c}" title="${c}">${l}</button>`).join('')}<span class="sm-t mut" id="eSv" style="margin-left:auto;align-self:center"></span></div>
@@ -704,6 +807,7 @@ function noteEditor(box,n){
   $('#eB').oninput=()=>{$('#eSv').textContent='…';save()};$('#eT').oninput=save;
   $('#eS').onchange=e=>{n.subject=e.target.value;put(n)};$('#eK').onchange=e=>{n.kind=e.target.value;put(n)};
   $('#ePin').onclick=()=>{n.pinned=!n.pinned;put(n);render()};
+  $('#eAI').onclick=()=>{n.html=$('#eB').innerHTML;n.title=$('#eT').value;put(n);aiNote(n,()=>noteEditor(box,n))};
   $('#eDel').onclick=()=>confirmM('Excluir esta anotação?',()=>{del(n.id);go('caderno')});
   $('#ePr').onclick=()=>printDoc(n.title||'Anotação','',[{title:'',html:n.html}]);
   $('#eDoc').onclick=()=>wordDoc(n.title||'Anotação','',[{title:'',html:n.html}]);
@@ -754,10 +858,11 @@ function reportEditor(m,r){
    <div id="secs" style="margin-top:16px"></div>
    <button class="btn g" id="sAdd">+ Adicionar seção</button></div>`;
   const drawSecs=()=>{const W=$('#secs');W.innerHTML='';r.secs.forEach((s,i)=>{const d=document.createElement('div');d.className='sec';
-    d.innerHTML=`<div class="sh"><input value="${esc(s.title)}" placeholder="Título da seção"><button class="icb" data-a="up" title="Subir">↑</button><button class="icb" data-a="dn" title="Descer">↓</button><button class="icb" data-a="rm" title="Remover">✕</button></div>
+    d.innerHTML=`<div class="sh"><input value="${esc(s.title)}" placeholder="Título da seção"><button class="btn sm g" data-a="ai">${SPARK} Claude</button><button class="icb" data-a="up" title="Subir">↑</button><button class="icb" data-a="dn" title="Descer">↓</button><button class="icb" data-a="rm" title="Remover">✕</button></div>
      <div class="ed" contenteditable="true" data-ph="${esc(s.ph||'Escreva aqui…')}">${s.html||''}</div>`;
     $('input',d).oninput=e=>{s.title=e.target.value;save()};
     const ed=$('.ed',d);ed.oninput=()=>{s.html=ed.innerHTML;$('#rSv').textContent='…';save()};ed.onfocus=()=>{focusSec=s};
+    $('[data-a=ai]',d).onclick=()=>{s.html=ed.innerHTML;put(r);aiSection(r,s,drawSecs)};
     $('[data-a=up]',d).onclick=()=>{if(i>0){[r.secs[i-1],r.secs[i]]=[r.secs[i],r.secs[i-1]];put(r);drawSecs()}};
     $('[data-a=dn]',d).onclick=()=>{if(i<r.secs.length-1){[r.secs[i+1],r.secs[i]]=[r.secs[i],r.secs[i+1]];put(r);drawSecs()}};
     $('[data-a=rm]',d).onclick=()=>confirmM('Remover a seção “'+(s.title||'sem título')+'”?',()=>{r.secs.splice(i,1);put(r);drawSecs()},'Remover');
