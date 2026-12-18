@@ -19,15 +19,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 #app{display:flex;height:100%}
 #side{width:232px;flex:none;background:#0B4DA8 url(puzzle.svg) repeat;background-size:200px;display:flex;flex-direction:column;padding:14px 12px;gap:6px;overflow:auto;box-shadow:inset -1px 0 0 rgba(0,0,0,.08)}
-#side .nav{background:rgba(255,255,255,.93);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#side .nav{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 #side .brand{font-weight:700;font-size:19px;padding:12px 10px;margin-bottom:8px;color:var(--tx);display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #side .brand .lg{width:50px;height:50px;border-radius:12px;margin:-4px}
 .stripe{height:6px;border-radius:6px;background:linear-gradient(90deg,#FFD400 0 25%,#F23D3D 25% 50%,#4BA3F5 50% 75%,#0B4DA8 75%)}
 #side .brand small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 .nav{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:10px;text-align:left;font-size:16px;color:#374151;min-height:46px}
-.nav .ic{font-size:18px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--t);box-shadow:inset 0 -3px 0 var(--c)}
-#side .nav.on{background:#fff;color:var(--c);font-weight:700;box-shadow:0 0 0 3px var(--c),0 2px 8px rgba(0,0,0,.25)}
-.nav.on .ic{background:var(--c)}
+.nav .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#E8EFFA;color:#0B4DA8;flex:none}
+.nav .ic svg{width:20px;height:20px}
+#side .nav.on{background:#fff;color:#0B4DA8;font-weight:700;box-shadow:0 0 0 3px #0B4DA8,0 2px 8px rgba(0,0,0,.25)}
+.nav.on .ic{background:#0B4DA8;color:#fff}
 .nav .bd{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
 #main{flex:1;overflow:auto;padding:22px 26px 90px;min-width:0}
 h1{font-size:26px;margin:0 0 4px}
@@ -273,14 +274,27 @@ const opts=(arr,v)=>arr.map(([k,n])=>`<option value="${esc(k)}"${String(v??'')==
 
 /* =================== interface básica =================== */
 const PUZ=[['#0B4DA8','#E1EBF8'],['#F23D3D','#FDE6E6'],['#E0B000','#FFF6CC'],['#2F8FEA','#E3F0FD']];
+// ícones de traço no estilo Lucide (lucide.dev, licença ISC)
+const ICO={
+  inicio:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  agenda:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/>',
+  tarefas:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>',
+  estudar:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  caderno:'<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
+  relatorios:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  slides:'<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+  graficos:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+  config:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>'
+};
+const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 const NAV=[
-  ['inicio','🏠','Início'],['agenda','📅','Agenda'],['tarefas','✅','Tarefas'],['estudar','📚','Estudar'],
-  ['caderno','📝','Caderno'],['relatorios','📊','Relatórios'],['slides','🖥️','Slides'],['graficos','📈','Gráficos'],['config','⚙️','Ajustes']
+  ['inicio','','Início'],['agenda','','Agenda'],['tarefas','','Tarefas'],['estudar','','Estudar'],
+  ['caderno','','Caderno'],['relatorios','','Relatórios'],['slides','','Slides'],['graficos','','Gráficos'],['config','','Ajustes']
 ];
 function renderNav(){
   const cur=route().v;
   $('#side').innerHTML=`<div class="brand"><img src="logo.svg" alt="" class="lg"><div>Integra ABA<small>${esc(cfg().nome?('de '+cfg().nome):'organizador pessoal')}</small></div></div>`+
-   NAV.map(([k,i,n],j)=>`<button class="nav${cur===k?' on':''}" data-go="${k}" style="--c:${PUZ[j%4][0]};--t:${PUZ[j%4][1]}"><span class="ic">${i}</span><span class="lb2">${n}</span>${k==='tarefas'?'<span class="bd" id="bdT" hidden></span>':''}</button>`).join('');
+   NAV.map(([k,i,n])=>`<button class="nav${cur===k?' on':''}" data-go="${k}" aria-label="${n}"><span class="ic">${svgI(k)}</span><span class="lb2">${n}</span>${k==='tarefas'?'<span class="bd" id="bdT" hidden></span>':''}</button>`).join('');
   $$('#side .nav').forEach(b=>b.onclick=()=>go(b.dataset.go));
   updBadges();
 }
