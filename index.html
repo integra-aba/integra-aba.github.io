@@ -261,6 +261,7 @@ textarea.in{min-height:90px;resize:vertical}
   .sec .sh input{flex:1 1 100%;order:-1}
   .sec .sh .btn{margin-right:auto}
 }
+.mt{font-size:17px;margin:16px 0 0}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -918,7 +919,7 @@ function stripHtmlLines(h){const d=new DOMParser().parseFromString('<div>'+(h||'
   return (d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim()}
 function aiSection(r,s,refresh){
   const t=TPL[r.tpl]||TPL.branco;const clinical=!!t.c;
-  const meta=t.meta.filter(([k])=>r.meta[k]).map(([k,l])=>`${l}: ${r.meta[k]}`).join('\n');
+  const meta=metaList(r,t).map(([l,v])=>`${l}: ${v}`).join('\n');
   const head=`Relatório: ${t.n}${r.title&&r.title!==t.n?' – '+r.title:''}${meta?'\n'+meta:''}`;
   const others=()=>r.secs.filter(x=>x!==s&&stripHtml(secHtml(x))).map(x=>`## ${x.title}\n${stripHtmlLines(secHtml(x))}`).join('\n\n');
   const txt=()=>stripHtmlLines(secHtml(s));
@@ -982,18 +983,20 @@ function noteEditor(box,n){
 
 /* =================== RELATÓRIOS =================== */
 const TPL={
-  evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['idade','Idade'],['periodo','Período'],['resp','Responsável técnico']],
+  evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['periodo','Período'],['resp','Responsável técnico']],
     secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
-  avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['idade','Idade'],['data','Data da avaliação'],['resp','Avaliador(a)']],
+  avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['data','Data da avaliação','date'],['resp','Avaliador(a)']],
     secs:[['Motivo do encaminhamento',''],['Procedimentos e Avaliação','Observações sobre a aplicação: datas, informantes, condições…','protocolos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
-  anamnese:{n:'Anamnese',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento / idade'],['inf','Informante(s)'],['data','Data da entrevista']],
-    secs:[['Identificação e composição familiar','Com quem a criança mora, irmãos, rede de apoio…'],['Queixa principal e motivo da procura','O que levou a família a buscar atendimento, quando começaram as preocupações…'],
-      ['Diagnóstico e acompanhamentos','Diagnóstico (quem deu e quando), médicos e terapias que acompanham…'],['Gestação e parto','Intercorrências na gestação, tipo de parto, semanas, peso ao nascer…'],
-      ['Desenvolvimento neuropsicomotor','Sustentou a cabeça, sentou, engatinhou, andou: idades e observações…'],['Linguagem e comunicação','Primeiras palavras, como pede o que quer, compreensão, uso de gestos…'],
-      ['Saúde, medicações e alergias',''],['Alimentação','Seletividade, texturas, autonomia para comer…'],['Sono','Rotina, horários, despertares…'],
-      ['Autocuidado e desfralde','Banho, vestir-se, higiene, uso do banheiro…'],['Comportamento e interesses','Interesses, estereotipias, birras, situações difíceis, o que acalma…'],
-      ['Socialização e brincar','Interação com outras crianças e adultos, tipos de brincadeira…'],['Escola','Série, tipo de escola, apoio em sala, adaptação…'],
-      ['Rotina','Como é um dia típico…'],['Terapias anteriores e atuais',''],['Expectativas da família','O que a família espera do acompanhamento…']]},
+  anamnese:{n:'Anamnese',c:true,metaTitle:'1. Identificação',meta:[['cod','Nome completo da criança'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['respl','Nome do responsável legal'],['diag','Hipótese diagnóstica ou diagnóstico confirmado'],['med','Médico responsável / Especialidade'],['enc','Encaminhamento']],
+    secs:[['2. Histórico de saúde e desenvolvimento','A criança possui alguma doença, alergia ou restrição? Faz uso de medicamentos? Houve intercorrências na gestação ou no desenvolvimento?'],
+      ['3. Rotina e contexto familiar','Com quem a criança mora? Como é sua rotina em casa? Frequenta escola ou realiza atividades extracurriculares?'],
+      ['4. Comunicação e linguagem','Como a criança se comunica? Utiliza fala, gestos, apontar ou CAA/PECS? Consegue expressar suas necessidades e compreender instruções?'],
+      ['5. Aspectos sensoriais','Apresenta sensibilidade a barulhos, texturas, etiquetas ou seletividade alimentar? Demonstra busca sensorial?'],
+      ['6. Comportamento e regulação emocional','Como lida com frustrações, negativas e mudanças de rotina? Apresenta comportamentos que preocupam a família?'],
+      ['7. Interesses e habilidades','Quais são seus principais interesses, brinquedos e atividades preferidas? Como costuma brincar?'],
+      ['8. Autonomia','Apresenta autonomia compatível com sua faixa etária nas AVDs, como alimentação, higiene, vestuário e uso do banheiro?'],
+      ['9. Habilidades sociais','Apresenta habilidades de interação social? Como interage com adultos e outras crianças? Consegue compartilhar e participar de brincadeiras?'],
+      ['10. Expectativas familiares','Quais são as principais dificuldades e quais habilidades a família gostaria que fossem desenvolvidas durante a terapia?']]},
   supervisao:{n:'Supervisão / equipe',meta:[['equipe','Equipe / setor'],['periodo','Período'],['resp','Coordenação']],
     secs:[['Casos discutidos','Pacientes discutidos e pontos levantados…'],['Pontos fortes da equipe',''],['Pontos de melhoria',''],['Treinamentos e devolutivas',''],['Encaminhamentos e prazos','']]},
   ata:{n:'Ata de reunião',meta:[['data','Data'],['local','Local'],['part','Participantes']],
@@ -1015,6 +1018,12 @@ function newReportModal(){
   modal('Novo relatório',`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.c?'<span style="color:#0B4DA8;margin-right:6px;display:inline-flex">'+ico('atendimento',16)+'</span>':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
   box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?(pick==='protocolos'?{pick,prot:[{v:'',o:''}]}:{pick,sel:[]}):{}))});closeModal();go('relatorios',r.id)}));
 }
+/* idade calculada pela data de nascimento */
+function ageText(nasc,ref){if(!nasc)return'';const b=parseD(nasc),d=ref?parseD(ref):new Date();if(isNaN(b)||b>d)return'';
+  let y=d.getFullYear()-b.getFullYear(),m=d.getMonth()-b.getMonth();if(d.getDate()<b.getDate())m--;if(m<0){y--;m+=12}
+  const Y=y?y+(y>1?' anos':' ano'):'',M=m?m+(m>1?' meses':' mês'):'';return Y&&M?Y+' e '+M:(Y||M||'menos de 1 mês')}
+function metaVal(r,k,ty){const v=r.meta[k]||'';if(ty==='age')return r.meta.nasc?ageText(r.meta.nasc,/^\d{4}-\d{2}-\d{2}$/.test(r.meta.data||'')?r.meta.data:null):v;if(ty==='date')return v?fmtD(v):'';return v}
+function metaList(r,t){return t.meta.map(([k,l,ty])=>[l,metaVal(r,k,ty)]).filter(([,v])=>v)}
 function reportEditor(m,r){
   (r.secs||[]).forEach(x=>{if(!x.pick&&r.tpl==='avaliacao'&&/^(instrumentos|procedimentos)/i.test(x.title||'')){x.pick='protocolos';x.prot=[{v:'',o:''}]}});
   const t=TPL[r.tpl]||TPL.branco;let focusSec=null;
@@ -1023,7 +1032,7 @@ function reportEditor(m,r){
     <button class="btn" id="rCh">📈 Inserir gráfico</button><button class="btn" id="rPr">🖨️ Imprimir / PDF</button><button class="btn" id="rDoc">⬇️ Word</button><button class="btn" id="rDup">⧉</button><button class="btn d" id="rDel">🗑️</button></div>
    <div class="card" style="max-width:900px;margin:0 auto">
    <input class="ttl" id="rT" value="${esc(r.title)}" placeholder="Título do relatório">
-   ${t.meta.length?`<div class="meta">${t.meta.map(([k,l])=>`<div><label class="f">${esc(l)}</label><input class="in" data-k="${k}" value="${esc(r.meta[k]||'')}"></div>`).join('')}</div>`:''}
+   ${t.meta.length?`${t.metaTitle?`<h3 class="mt">${esc(t.metaTitle)}</h3>`:''}<div class="meta">${t.meta.map(([k,l,ty])=>`<div><label class="f">${esc(l)}</label>${ty==='age'?`<input class="in" data-age="${k}" readonly tabindex="-1" style="background:#F3F4F6" placeholder="Calculada pela data de nascimento" value="${esc(metaVal(r,k,ty))}">`:`<input class="in" data-k="${k}" ${ty==='date'?'type="date"':''} value="${esc(r.meta[k]||'')}">`}</div>`).join('')}</div>`:''}
    <div id="secs" style="margin-top:16px"></div>
    <button class="btn g" id="sAdd">+ Adicionar seção</button></div>`;
   const drawSecs=()=>{const W=$('#secs');W.innerHTML='';r.secs.forEach((s,i)=>{const d=document.createElement('div');d.className='sec';
@@ -1039,13 +1048,14 @@ function reportEditor(m,r){
     W.appendChild(d)})};
   drawSecs();
   $('#rT').oninput=e=>{r.title=e.target.value;save()};
-  $$('[data-k]',m).forEach(e=>e.oninput=()=>{r.meta[e.dataset.k]=e.value;save()});
+  $$('[data-k]',m).forEach(e=>e.oninput=()=>{r.meta[e.dataset.k]=e.value;if(e.dataset.k==='nasc'||e.dataset.k==='data'){const a=$('[data-age]',m);if(a)a.value=metaVal(r,'idade','age')}save()});
   $('#sAdd').onclick=()=>{r.secs.push({id:uid(),title:'Nova seção',html:''});put(r);drawSecs()};
   $('#rDel').onclick=()=>confirmM('Excluir este relatório?',()=>{del(r.id);go('relatorios')});
   $('#rDup').onclick=()=>{const c=JSON.parse(JSON.stringify(r));c.id=uid();c.title+=' (cópia)';c.created=0;put(c);go('relatorios',c.id);toast('Cópia criada.')};
-  const metaRows=()=>t.meta.filter(([k])=>r.meta[k]).map(([k,l])=>[l,r.meta[k]]);
-  $('#rPr').onclick=()=>printDoc(r.title,metaRows(),r.secs);
-  $('#rDoc').onclick=()=>wordDoc(r.title,metaRows(),r.secs);
+  const metaRows=()=>metaList(r,t);
+  const mR=()=>{const x=metaRows();x.title=t.metaTitle||'';return x};
+  $('#rPr').onclick=()=>printDoc(r.title,mR(),r.secs);
+  $('#rDoc').onclick=()=>wordDoc(r.title,mR(),r.secs);
   $('#rCh').onclick=()=>pickChart(async c=>{const png=await chartPng(c,1400,788);const s=focusSec||r.secs[r.secs.length-1];if(!s)return;
     s.html=(s.html||'')+`<p><img src="${png}" alt="${esc(c.title)}"></p>`;put(r);drawSecs();toast('Gráfico inserido em “'+(s.title||'seção')+'”.')});
 }
@@ -1098,7 +1108,7 @@ function protBox(box,s,onChange){
 function docHtml(title,meta,secs){
   const c=cfg();
   return `<div class="hdr"><span>${esc(c.clinica||'')}</span><span>${esc(fmtD(todayS()))}</span></div><h1>${esc(title)}</h1>
-   ${meta&&meta.length?`<table class="m">${meta.map(([l,v])=>`<tr><td style="width:35%"><b>${esc(l)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>`:''}
+   ${meta&&meta.length?`${meta.title?`<h2>${esc(meta.title)}</h2>`:''}<table class="m">${meta.map(([l,v])=>`<tr><td style="width:35%"><b>${esc(l)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>`:''}
    ${secs.filter(s=>stripHtml(secHtml(s))||/<img/i.test(s.html||'')).map(s=>(s.title?`<h2>${esc(s.title)}</h2>`:'')+`<div>${secHtml(s)}</div>`).join('')}
    ${c.nome?`<div class="ft">${esc(c.nome)}${c.clinica?' · '+esc(c.clinica):''}</div>`:''}`;
 }
