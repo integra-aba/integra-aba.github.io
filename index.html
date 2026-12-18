@@ -117,21 +117,59 @@ textarea.in{min-height:90px;resize:vertical}
 .sec .ed{min-height:70px;font-size:16px}
 .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
 /* slides */
-.sl{aspect-ratio:16/9;container-type:inline-size;position:relative;overflow:hidden;background:#fff;border-radius:6px;box-shadow:0 0 0 1px var(--ln)}
-.sl .in2{position:absolute;inset:0;padding:6cqw 7cqw;display:flex;flex-direction:column}
-.sl h3{margin:0 0 3cqw;font-size:5cqw;line-height:1.15}
-.sl .bd{font-size:2.6cqw;line-height:1.45}
-.sl ul{margin:0;padding-left:3.2cqw}
-.sl li{margin-bottom:1.1cqw}
+.sl{aspect-ratio:16/9;container-type:inline-size;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px var(--ln);
+  --bg:#fff;--fg:#1E2333;--ti:#0B4DA8;--ac:#F23D3D;--ac2:#0B4DA8;--mu:#6B7280;--cd:#F1F5FC;--ff:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--fg);font-family:var(--ff)}
+.sl .deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sl .in2{position:absolute;inset:0;padding:6cqw 7cqw;display:flex;flex-direction:column;z-index:1}
+.sl h3{margin:0 0 2.6cqw;font-size:4.6cqw;line-height:1.12;color:var(--ti);font-weight:800;letter-spacing:-.02em}
+.sl .bd{font-size:2.4cqw;line-height:1.45}
+.sl ul{margin:0;padding-left:3cqw}
+.sl li{margin-bottom:1.2cqw}
+.sl li::marker{color:var(--ac)}
 .sl .cols{display:flex;gap:4cqw;flex:1;min-height:0}
 .sl .cols>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.sl img,.sl svg{max-width:100%;max-height:100%;object-fit:contain}
-.sl svg{width:100%;height:auto}
-.sl.capa .in2,.sl.secao .in2{justify-content:center;color:#fff}
-.sl.capa h3{font-size:6.4cqw}
-.sl.capa .bd{font-size:3cqw;opacity:.9}
-.sl.secao h3{font-size:7cqw}
-.sl .acc{position:absolute;left:0;top:0;bottom:0;width:1.4cqw}
+.sl img{max-width:100%;max-height:100%;object-fit:contain;border-radius:1.2cqw}
+.sl .chartcard{background:#fff;border-radius:1.4cqw;padding:.8cqw;box-shadow:0 .3cqw 1.2cqw rgba(0,0,0,.08)}
+.sl .chartcard svg{width:100%;height:auto;display:block}
+.sl .ph{color:var(--mu);font-size:2cqw;border:.25cqw dashed currentColor;border-radius:1.2cqw;padding:4cqw;text-align:center}
+.sl.cover .in2{justify-content:center}
+.sl.cover h3{font-size:6.2cqw;margin-bottom:1.8cqw}
+.sl.cover .bd{font-size:2.6cqw;opacity:.92}
+.sl.secao .snum{font-size:9cqw;font-weight:800;line-height:1;color:var(--ac);margin-bottom:1cqw}
+.sl.secao h3{font-size:6.6cqw}
+.sl .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2.4cqw;flex:1;align-items:center}
+.sl .nums .nb{font-size:7.4cqw;font-weight:800;color:var(--ac);line-height:1}
+.sl .nums .nl{font-size:2.1cqw;color:var(--mu);margin-top:1cqw;line-height:1.3}
+.sl .nums>div{border-top:.5cqw solid var(--ac);padding-top:1.6cqw}
+.sl .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1.8cqw;flex:1;align-content:center}
+.sl .card2{background:var(--cd);border-radius:1.6cqw;padding:2.2cqw 2cqw;min-height:14cqw}
+.sl .card2 .nb{width:4.4cqw;height:4.4cqw;border-radius:99px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:800;font-size:2.2cqw;margin-bottom:1.4cqw}
+.sl .card2 b{display:block;font-size:2.3cqw;margin-bottom:.7cqw;color:var(--ti)}
+.sl .card2 span{display:block;font-size:1.8cqw;line-height:1.35;color:var(--fg);opacity:.85}
+.sl .two{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;flex:1}
+.sl .two>div{background:var(--cd);border-radius:1.6cqw;padding:2.4cqw}
+.sl .two h4{margin:0 0 1.4cqw;font-size:2.6cqw;color:var(--ac)}
+.sl .two>div+div h4{color:var(--ac2)}
+.sl .two ul{font-size:2.1cqw}
+.sl .agenda{list-style:none;padding:0;margin:0;counter-reset:a;font-size:2.6cqw}
+.sl .agenda li{counter-increment:a;display:flex;align-items:center;gap:2cqw;margin-bottom:1.6cqw}
+.sl .agenda li::before{content:counter(a,decimal-leading-zero);font-weight:800;color:var(--ac);font-size:3cqw;min-width:5cqw}
+.sl .quote{font-size:4cqw;line-height:1.3;font-weight:600;position:relative;padding-left:5cqw}
+.sl .quote::before{content:"“";position:absolute;left:-1cqw;top:-4cqw;font-size:13cqw;color:var(--ac);font-family:Georgia,serif;line-height:1}
+.sl .qa{margin-top:2.6cqw;font-size:2.2cqw;color:var(--mu)}
+/* temas */
+.sl.t-classic h3::after{content:"";display:block;width:7cqw;height:.7cqw;background:var(--ac);border-radius:9px;margin-top:1.4cqw}
+.sl.t-classic.cover h3::after,.sl.t-classic.secao h3::after{background:var(--ac)}
+.sl.t-academic h3{font-weight:700;letter-spacing:0}
+.sl.t-academic.cover h3{font-style:normal}
+.sl.t-kids h3{letter-spacing:0}
+.sl.t-dark .ph{color:#A9B4CC}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gal .gi{cursor:pointer;border:3px solid transparent;border-radius:12px;padding:4px;background:#fff}
+.gal .gi.on{border-color:var(--pri)}
+.gal .gi .gn{font-size:13px;font-weight:600;padding:6px 2px 2px}
+.gal .gi .gd{font-size:12px;color:var(--mut);padding:0 2px 2px}
 .thumbs{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 190px);overflow:auto;padding:4px}
 .thumb{cursor:pointer;border-radius:8px;padding:3px;border:2px solid transparent;position:relative}
 .thumb.on{border-color:var(--pri)}
@@ -1012,56 +1050,200 @@ function chartEditor(m,c){
 }
 
 /* =================== SLIDES =================== */
-const THEMES=['#1E6FD9','#E53935','#2E9E48','#E0A100','#7E3FBF','#1E2333'];
-const LAYOUTS=[['capa','Capa'],['topicos','Título + tópicos'],['texto','Título + texto'],['imagem','Título + imagem'],['grafico','Título + gráfico'],['secao','Divisória de seção']];
+/* temas visuais: c = slides de conteúdo, v = capa/seção/encerramento */
+const DOTS=(list)=>`<svg viewBox="0 0 100 56.25" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">${list}</svg>`;
+const THEMES={
+  puzzle:{n:'Quebra-cabeça',d:'As cores do app',
+    c:{bg:'#FFFFFF',fg:'#1E2333',ti:'#0B4DA8',ac:'#F23D3D',ac2:'#0B4DA8',mu:'#6B7280',cd:'#F1F5FC'},
+    v:{bg:'#0B4DA8',fg:'#FFFFFF',ti:'#FFFFFF',ac:'#FFD400',ac2:'#4BA3F5',mu:'#C9D8F2',cd:'rgba(255,255,255,.12)'},
+    dc:()=>`<div style="position:absolute;left:0;top:0;bottom:0;width:2.2cqw;background:url(puzzle.svg) 0 0/9cqw"></div>`,
+    dv:()=>`<div style="position:absolute;right:0;top:0;bottom:0;width:36%;background:url(puzzle.svg) 0 0/14cqw"></div><div style="position:absolute;right:36%;top:0;bottom:0;width:1cqw;background:#FFD400"></div>`,
+    pad:'0 42cqw 0 7cqw'},
+  classic:{n:'Clínico',d:'Limpo e profissional',
+    c:{bg:'#FFFFFF',fg:'#1F2937',ti:'#0F2A4A',ac:'#1E6FD9',ac2:'#14B8A6',mu:'#6B7280',cd:'#F3F6FA'},
+    v:{bg:'#0F2A4A',fg:'#FFFFFF',ti:'#FFFFFF',ac:'#5EA8FF',ac2:'#14B8A6',mu:'#AFC3DD',cd:'rgba(255,255,255,.1)'},
+    dc:()=>`<div style="position:absolute;left:7cqw;right:7cqw;bottom:3.4cqw;height:.15cqw;background:#E5E7EB"></div>`,
+    dv:()=>DOTS(`<circle cx="92" cy="10" r="26" fill="#ffffff" opacity=".06"/><circle cx="80" cy="52" r="18" fill="#5EA8FF" opacity=".16"/><circle cx="99" cy="44" r="9" fill="#14B8A6" opacity=".35"/>`)},
+  acolhedor:{n:'Acolhedor',d:'Suave, para famílias',
+    c:{bg:'#FFF9F3',fg:'#3F3A4D',ti:'#5B4B8A',ac:'#F28C6B',ac2:'#3AAE8C',mu:'#7C7489',cd:'#FFFFFF'},
+    v:{bg:'#FFF1E6',fg:'#3F3A4D',ti:'#5B4B8A',ac:'#F28C6B',ac2:'#3AAE8C',mu:'#7C7489',cd:'#FFFFFF'},
+    dc:()=>DOTS(`<circle cx="101" cy="-2" r="11" fill="#FFD9C7"/><circle cx="93" cy="4" r="5" fill="#CDEFE3"/><circle cx="-3" cy="58" r="9" fill="#E6DDF8"/>`),
+    dv:()=>DOTS(`<circle cx="88" cy="12" r="20" fill="#FFD9C7"/><circle cx="100" cy="42" r="15" fill="#CDEFE3"/><circle cx="74" cy="52" r="9" fill="#E6DDF8"/><circle cx="6" cy="-4" r="10" fill="#E6DDF8"/>`),
+    pad:'0 36cqw 0 8cqw'},
+  moderno:{n:'Moderno',d:'Escuro, com destaque amarelo',
+    c:{bg:'#0F1E3D',fg:'#E8EDF7',ti:'#FFFFFF',ac:'#FFD400',ac2:'#4BA3F5',mu:'#A9B4CC',cd:'#1A2C52'},
+    v:{bg:'#0B1630',fg:'#E8EDF7',ti:'#FFFFFF',ac:'#FFD400',ac2:'#4BA3F5',mu:'#A9B4CC',cd:'#1A2C52'},
+    dc:()=>`<div style="position:absolute;left:7cqw;top:3.6cqw;width:5cqw;height:.6cqw;background:#FFD400;border-radius:9px"></div>`,
+    dv:()=>DOTS(`<polygon points="70,0 82,0 52,56.25 40,56.25" fill="#FFD400"/><polygon points="85,0 92,0 62,56.25 55,56.25" fill="#F23D3D"/><polygon points="95,0 100,0 100,8 73,56.25 66,56.25" fill="#4BA3F5"/>`),
+    pad:'0 48cqw 0 7cqw'},
+  academico:{n:'Acadêmico',d:'Sóbrio, com títulos serifados',ff:'Georgia,"Times New Roman",serif',
+    c:{bg:'#FFFFFF',fg:'#1F2937',ti:'#1F2937',ac:'#8B1E3F',ac2:'#1F4E79',mu:'#6B7280',cd:'#F7F4EF'},
+    v:{bg:'#F7F4EF',fg:'#1F2937',ti:'#1F2937',ac:'#8B1E3F',ac2:'#1F4E79',mu:'#6B7280',cd:'#FFFFFF'},
+    dc:()=>`<div style="position:absolute;left:7cqw;right:7cqw;top:3cqw;border-top:.25cqw solid #8B1E3F;border-bottom:.12cqw solid #8B1E3F;height:.6cqw"></div>`,
+    dv:()=>`<div style="position:absolute;left:0;top:0;bottom:0;width:3cqw;background:#8B1E3F"></div>`},
+  colorido:{n:'Colorido',d:'Alegre e arredondado',ff:'ui-rounded,"Arial Rounded MT Bold","Nunito",system-ui,sans-serif',
+    c:{bg:'#FFFFFF',fg:'#28304A',ti:'#2B59C3',ac:'#FF8A00',ac2:'#2BB673',mu:'#6B7280',cd:'#FFF4E0'},
+    v:{bg:'#FFE66D',fg:'#28304A',ti:'#2B59C3',ac:'#FF5D73',ac2:'#2BB673',mu:'#5A5F73',cd:'#FFFFFF'},
+    dc:()=>DOTS(`<circle cx="95" cy="5" r="3" fill="#FF5D73"/><circle cx="89" cy="3" r="1.8" fill="#2BB673"/><circle cx="97" cy="12" r="1.6" fill="#2B59C3"/><circle cx="91" cy="9" r="1.2" fill="#FF8A00"/>`),
+    dv:()=>DOTS(`<circle cx="90" cy="12" r="10" fill="#FF5D73"/><circle cx="78" cy="6" r="5" fill="#2BB673"/><circle cx="96" cy="30" r="6" fill="#2B59C3"/><circle cx="82" cy="46" r="8" fill="#ffffff" opacity=".7"/><circle cx="8" cy="50" r="5" fill="#FF8A00"/>`)}
+};
+const LAYOUTS={
+  capa:{n:'Capa',g:'v',b:'Subtítulo (opcional)'},
+  agenda:{n:'Agenda',b:'Itens da agenda (um por linha)'},
+  topicos:{n:'Tópicos',b:'Tópicos (um por linha)'},
+  texto:{n:'Texto',b:'Texto'},
+  numeros:{n:'Números em destaque',b:'Um por linha: número | descrição (ex.: 90% | de acertos)'},
+  cards:{n:'Cartões',b:'Um por linha: título: descrição (até 4)'},
+  duas:{n:'Duas colunas',b:'Itens da coluna 1 (um por linha)',two:true},
+  imagem:{n:'Imagem + tópicos',b:'Tópicos ao lado da imagem (opcional)',img:true},
+  grafico:{n:'Gráfico + tópicos',b:'Tópicos ao lado do gráfico (opcional)',chart:true},
+  citacao:{n:'Citação',b:'A frase; na última linha, — autor (opcional)'},
+  secao:{n:'Divisória de seção',g:'v',b:'Número da seção (ex.: 01)'},
+  final:{n:'Encerramento',g:'v',b:'Contato ou mensagem final'}
+};
+const SAMPLE={
+  capa:{title:'Título da apresentação',body:'Subtítulo ou seu nome'},
+  agenda:{title:'Agenda',body:'Abertura\nConceitos principais\nPrática\nDúvidas'},
+  topicos:{title:'Título do slide',body:'Primeiro ponto\nSegundo ponto\nTerceiro ponto'},
+  texto:{title:'Título do slide',body:'Escreva aqui um parágrafo curto com a ideia principal deste slide.'},
+  numeros:{title:'Resultados do período',body:'90% | de acertos no programa de mando\n12 | sessões realizadas\n3 | metas atingidas'},
+  cards:{title:'Passo a passo',body:'Observar: registrar o comportamento\nAnalisar: identificar a função\nIntervir: aplicar o procedimento'},
+  duas:{title:'Comparação',h1:'Antes',body:'Ponto 1\nPonto 2',h2:'Depois',body2:'Ponto 1\nPonto 2'},
+  imagem:{title:'Título do slide',body:'Legenda ou ponto de destaque'},
+  grafico:{title:'Resultados',body:'Ponto de destaque do gráfico'},
+  citacao:{title:'',body:'Uma frase marcante para a equipe lembrar.\n— Autor'},
+  secao:{title:'Nova seção',body:'01'},
+  final:{title:'Obrigada!',body:'Dúvidas? Vamos conversar.'}
+};
+const lines=t=>(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function themeOf(dk){return THEMES[dk.theme]||THEMES.classic}
 function slideHTML(dk,s){
-  const col=dk.color||THEMES[0];const lines=(s.body||'').split('\n').filter(x=>x.trim());
-  const bullets=lines.length?`<ul>${lines.map(l=>`<li>${esc(l.replace(/^[-•*]\s*/,''))}</li>`).join('')}</ul>`:'';
-  const para=(s.body||'').split('\n').map(esc).join('<br>');
-  const ch=s.chart&&get(s.chart)?chartSVG(get(s.chart)):'';
-  const L=s.layout||'topicos';let inner='';
-  if(L==='capa')inner=`<h3>${esc(s.title)}</h3><div class="bd">${para}</div>`;
-  else if(L==='secao')inner=`<h3>${esc(s.title)}</h3>${s.body?`<div class="bd">${para}</div>`:''}`;
-  else if(L==='texto')inner=`<h3 style="color:${col}">${esc(s.title)}</h3><div class="bd">${para}</div>`;
-  else if(L==='imagem')inner=`<h3 style="color:${col}">${esc(s.title)}</h3><div class="cols"><div>${s.img?`<img src="${s.img}">`:'<div class="mut" style="font-size:2cqw">(adicione uma imagem)</div>'}</div>${lines.length?`<div class="bd">${bullets}</div>`:''}</div>`;
-  else if(L==='grafico')inner=`<h3 style="color:${col}">${esc(s.title)}</h3><div class="cols"><div style="flex:1.6">${ch||'<div class="mut" style="font-size:2cqw">(escolha um gráfico)</div>'}</div>${lines.length?`<div class="bd">${bullets}</div>`:''}</div>`;
-  else inner=`<h3 style="color:${col}">${esc(s.title)}</h3><div class="bd">${bullets}</div>`;
-  const bg=(L==='capa'||L==='secao')?`background:${col}`:'';
-  return `<div class="sl ${L}" style="${bg}">${(L!=='capa'&&L!=='secao')?`<div class="acc" style="background:${col}"></div>`:''}<div class="in2">${inner}</div></div>`;
+  const T=themeOf(dk),L=s.layout||'topicos',lay=LAYOUTS[L]||LAYOUTS.topicos,cover=lay.g==='v';
+  const P=cover?T.v:T.c,ff=T.ff||'';
+  const vars=`--bg:${P.bg};--fg:${P.fg};--ti:${P.ti};--ac:${P.ac};--ac2:${P.ac2};--mu:${P.mu};--cd:${P.cd};${ff?'--ff:'+ff+';':''}`;
+  const ls=lines(s.body),ul=a=>a.length?`<ul>${a.map(l=>`<li>${esc(l.replace(/^[-•*]\s*/,''))}</li>`).join('')}</ul>`:'';
+  const para=esc(s.body||'').replace(/\n/g,'<br>');
+  const T3=s.title?`<h3>${esc(s.title)}</h3>`:'';
+  let inner='';
+  if(L==='capa')inner=`${T3}<div class="bd">${para}</div>`;
+  else if(L==='secao')inner=`${s.body?`<div class="snum">${esc(s.body)}</div>`:''}${T3}`;
+  else if(L==='final')inner=`${T3}<div class="bd">${para}</div>`;
+  else if(L==='texto')inner=`${T3}<div class="bd" style="max-width:85%">${para}</div>`;
+  else if(L==='agenda')inner=`${T3}<ol class="agenda">${ls.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`;
+  else if(L==='numeros')inner=`${T3}<div class="nums">${ls.slice(0,4).map(l=>{const[a,...b]=l.split('|');return `<div><div class="nb">${esc(a.trim())}</div><div class="nl">${esc(b.join('|').trim())}</div></div>`}).join('')}</div>`;
+  else if(L==='cards')inner=`${T3}<div class="cards">${ls.slice(0,4).map((l,i)=>{const k=l.indexOf(':');const a=k>0?l.slice(0,k):l,b=k>0?l.slice(k+1):'';return `<div class="card2"><div class="nb">${i+1}</div><b>${esc(a.trim())}</b><span>${esc(b.trim())}</span></div>`}).join('')}</div>`;
+  else if(L==='duas')inner=`${T3}<div class="two"><div><h4>${esc(s.h1||'')}</h4>${ul(ls)}</div><div><h4>${esc(s.h2||'')}</h4>${ul(lines(s.body2))}</div></div>`;
+  else if(L==='citacao'){const a=ls.length>1&&/^[—–-]/.test(ls[ls.length-1])?ls.pop():'';inner=`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 4cqw"><div class="quote">${esc(ls.join(' '))}</div>${a?`<div class="qa">${esc(a)}</div>`:''}</div>`}
+  else if(L==='imagem')inner=`${T3}<div class="cols"><div>${s.img?`<img src="${s.img}" alt="">`:'<div class="ph">Adicione uma imagem</div>'}</div>${ls.length?`<div class="bd">${ul(ls)}</div>`:''}</div>`;
+  else if(L==='grafico'){const c=s.chart&&get(s.chart);inner=`${T3}<div class="cols"><div style="flex:1.7">${c?`<div class="chartcard">${chartSVG(c)}</div>`:'<div class="ph">Escolha um gráfico</div>'}</div>${ls.length?`<div class="bd">${ul(ls)}</div>`:''}</div>`}
+  else inner=`${T3}<div class="bd">${ul(ls)}</div>`;
+  const pad=cover&&T.pad?`padding:${T.pad}`:'';
+  return `<div class="sl ${L}${cover?' cover':''} t-${dk.theme||'classic'}" style="${vars}"><div class="deco">${cover?T.dv():T.dc()}</div><div class="in2" style="${pad}">${inner}</div></div>`;
 }
+/* modelos de apresentação prontos */
+const DECKS={
+  treinamento:{n:'Treinamento da equipe',d:'Capacitação de ATs e terapeutas',theme:'puzzle',slides:t=>[
+    {layout:'capa',title:t,body:'Treinamento da equipe'},
+    {layout:'agenda',title:'O que vamos ver',body:'Objetivo do treinamento\nConceitos principais\nComo aplicar na sessão\nPrática e dúvidas'},
+    {layout:'secao',title:'Conceitos principais',body:'01'},
+    {layout:'topicos',title:'Por que isso importa',body:'Garante consistência entre os terapeutas\nMelhora a qualidade dos dados\nAcelera o aprendizado da criança'},
+    {layout:'duas',title:'Na prática',h1:'Fazer',body:'Registrar logo após cada tentativa\nUsar a folha padronizada\nConferir a meta antes da sessão',h2:'Evitar',body2:'Anotar de memória no fim do dia\nMudar o critério sem combinar\nDeixar campos em branco'},
+    {layout:'cards',title:'Passo a passo',body:'Preparar: materiais e reforçadores\nAplicar: seguir o procedimento\nRegistrar: anotar cada tentativa\nRevisar: conferir com a supervisão'},
+    {layout:'citacao',title:'',body:'Se não foi registrado, não aconteceu.\n— Máxima da análise do comportamento'},
+    {layout:'final',title:'Dúvidas?',body:'Coordenação de Psicologia'}]},
+  devolutiva:{n:'Devolutiva para a família',d:'Resultados e próximos passos',theme:'acolhedor',slides:t=>[
+    {layout:'capa',title:t,body:'Devolutiva do período'},
+    {layout:'texto',title:'Como foi o período',body:'Um resumo em linguagem simples de como a criança evoluiu, o que mais chamou a atenção e o que a família pode celebrar.'},
+    {layout:'numeros',title:'Conquistas',body:'3 | novas habilidades aprendidas\n85% | de acertos em comunicação\n2 | metas concluídas'},
+    {layout:'grafico',title:'Evolução',body:'Aumento constante após a intervenção'},
+    {layout:'cards',title:'Próximos objetivos',body:'Comunicação: pedir ajuda com palavras\nAutonomia: escovar os dentes com apoio\nSocial: brincar junto por 5 minutos'},
+    {layout:'topicos',title:'Como ajudar em casa',body:'Elogiar logo que o comportamento acontecer\nManter a rotina previsível\nUsar as mesmas palavras da terapia'},
+    {layout:'final',title:'Obrigada pela parceria!',body:'Estamos juntos nessa caminhada.'}]},
+  caso:{n:'Estudo de caso',d:'Discussão clínica com a equipe',theme:'classic',slides:t=>[
+    {layout:'capa',title:t,body:'Estudo de caso'},
+    {layout:'topicos',title:'Identificação',body:'Paciente: código ou iniciais\nIdade e diagnóstico\nTempo de intervenção'},
+    {layout:'topicos',title:'Queixa e objetivos',body:'Demanda trazida pela família\nObjetivos do plano de intervenção'},
+    {layout:'duas',title:'Linha de base × intervenção',h1:'Linha de base',body:'Dados iniciais\nComportamentos observados',h2:'Intervenção',body2:'Procedimentos usados\nMudanças observadas'},
+    {layout:'grafico',title:'Dados',body:'O que o gráfico mostra'},
+    {layout:'topicos',title:'Discussão',body:'Hipóteses\nPontos de atenção\nDecisões para a equipe'},
+    {layout:'final',title:'Discussão aberta',body:''}]},
+  reuniao:{n:'Reunião de equipe',d:'Pauta, indicadores e encaminhamentos',theme:'moderno',slides:t=>[
+    {layout:'capa',title:t,body:'Reunião de equipe'},
+    {layout:'agenda',title:'Pauta',body:'Avisos gerais\nIndicadores do mês\nCasos para discutir\nEncaminhamentos'},
+    {layout:'topicos',title:'Avisos',body:'Aviso 1\nAviso 2\nAviso 3'},
+    {layout:'numeros',title:'Indicadores do mês',body:'48 | sessões realizadas\n92% | de presença\n4 | novas admissões'},
+    {layout:'cards',title:'Encaminhamentos',body:'Responsável: o que fazer até quando\nResponsável: o que fazer até quando\nResponsável: o que fazer até quando'},
+    {layout:'final',title:'Obrigada, equipe!',body:''}]},
+  academico:{n:'Apresentação acadêmica',d:'Trabalho, seminário ou aula',theme:'academico',slides:t=>[
+    {layout:'capa',title:t,body:'Disciplina / curso'},
+    {layout:'agenda',title:'Roteiro',body:'Introdução\nObjetivos\nMétodo\nResultados\nConclusão'},
+    {layout:'texto',title:'Introdução',body:'Contexto do tema e por que ele é relevante.'},
+    {layout:'topicos',title:'Método',body:'Participantes\nInstrumentos\nProcedimento'},
+    {layout:'grafico',title:'Resultados',body:'Principal achado'},
+    {layout:'citacao',title:'',body:'Uma citação que sustente a discussão.\n— Autor, ano'},
+    {layout:'topicos',title:'Conclusão',body:'Síntese\nLimitações\nPróximos passos'},
+    {layout:'texto',title:'Referências',body:'SOBRENOME, Nome. Título. Cidade: Editora, ano.'}]},
+  branco:{n:'Em branco',d:'Só a capa',theme:'classic',slides:t=>[{layout:'capa',title:t,body:''}]}
+};
 VIEWS.slides=(m,id)=>{
   if(id&&get(id))return deckEditor(m,get(id));
   const L=all('deck').sort((a,b)=>b.updated-a.updated);
   m.innerHTML=`<div class="top"><h1>Slides</h1><button class="btn p" id="dNew">+ Nova apresentação</button></div>
-   ${L.length?`<div class="grid g3">${L.map(d=>`<div class="card clk" data-d="${d.id}" style="padding:10px">${d.slides[0]?slideHTML(d,d.slides[0]):''}<div style="font-weight:600;margin-top:8px">${esc(d.title)}</div><div class="sm-t mut">${d.slides.length} slide${d.slides.length!==1?'s':''}</div></div>`).join('')}</div>`
-   :'<div class="card empty"><div class="big">🖥️</div>Monte apresentações para reuniões, treinamentos da equipe e devolutivas.</div>'}`;
-  $('#dNew').onclick=()=>modal('Nova apresentação',`<label class="f">Título</label><input class="in" name="t" placeholder="Ex.: Treinamento – Registro de dados">
-    <label class="f">Cor do tema</label><div class="row wrap">${THEMES.map((c,i)=>`<label><input type="radio" name="c" value="${c}" ${i===0?'checked':''}> <span style="display:inline-block;width:26px;height:26px;border-radius:99px;background:${c};vertical-align:middle"></span></label>`).join('')}</div>`,
-    [{label:'Cancelar'},{label:'Criar',cls:'p',fn:box=>{const t=val(box,'t')||'Nova apresentação';const col=($('[name=c]:checked',box)||{}).value;
-      const d=put({id:uid(),type:'deck',title:t,color:col,slides:[{id:uid(),layout:'capa',title:t,body:(cfg().nome||'')+(cfg().clinica?'\n'+cfg().clinica:'')},{id:uid(),layout:'topicos',title:'Objetivos',body:'Primeiro ponto\nSegundo ponto\nTerceiro ponto'}]});go('slides',d.id)}}]);
+   ${L.length?`<div class="grid g3">${L.map(d=>`<div class="card clk" data-d="${d.id}" style="padding:10px">${d.slides[0]?slideHTML(d,d.slides[0]):''}<div style="font-weight:600;margin-top:8px">${esc(d.title)}</div><div class="sm-t mut">${d.slides.length} slide${d.slides.length!==1?'s':''} · ${esc(themeOf(d).n)}</div></div>`).join('')}</div>`
+   :'<div class="card empty"><div class="big">🖥️</div>Comece por um modelo pronto: treinamento da equipe, devolutiva para a família, estudo de caso, reunião ou apresentação acadêmica.</div>'}`;
+  $('#dNew').onclick=newDeckModal;
   $$('[data-d]',m).forEach(e=>e.onclick=()=>go('slides',e.dataset.d));
 };
+function newDeckModal(){
+  let tpl='treinamento',th=DECKS.treinamento.theme;
+  modal('Nova apresentação',`<label class="f" style="margin-top:0">Título</label><input class="in" id="ndT" placeholder="Ex.: Registro de dados nas sessões">
+   <label class="f">Modelo</label><div class="gal" id="ndM"></div>
+   <label class="f">Estilo visual</label><div class="gal" id="ndS"></div>`,
+   [{label:'Cancelar'},{label:'Criar apresentação',cls:'p',fn:box=>{const t=$('#ndT',box).value.trim()||DECKS[tpl].n;
+     const d=put({id:uid(),type:'deck',title:t,theme:th,slides:DECKS[tpl].slides(t).map(s=>Object.assign({id:uid()},s))});go('slides',d.id)}}],
+   box=>{const ttl=()=>$('#ndT',box).value.trim()||DECKS[tpl].n;
+     const drawM=()=>{$('#ndM',box).innerHTML=Object.entries(DECKS).map(([k,d])=>{const dk={theme:d.theme};const s0=d.slides('Título')[1]||d.slides('Título')[0];
+       return `<div class="gi${k===tpl?' on':''}" data-k="${k}">${slideHTML(dk,s0)}<div class="gn">${esc(d.n)}</div><div class="gd">${esc(d.d)} · ${d.slides('').length} slides</div></div>`}).join('');
+       $$('#ndM .gi',box).forEach(e=>e.onclick=()=>{tpl=e.dataset.k;th=DECKS[tpl].theme;drawM();drawS()})};
+     const drawS=()=>{$('#ndS',box).innerHTML=Object.entries(THEMES).map(([k,t])=>`<div class="gi${k===th?' on':''}" data-k="${k}">${slideHTML({theme:k},{layout:'capa',title:ttl(),body:DECKS[tpl].n})}<div class="gn">${esc(t.n)}</div><div class="gd">${esc(t.d)}</div></div>`).join('');
+       $$('#ndS .gi',box).forEach(e=>e.onclick=()=>{th=e.dataset.k;drawS()})};
+     drawM();drawS();$('#ndT',box).oninput=debounce(drawS,250)});
+}
+function themeModal(dk,after){
+  const s1=dk.slides[0]||{layout:'capa',title:dk.title},s2=dk.slides.find(s=>!(LAYOUTS[s.layout]||{}).g)||Object.assign({layout:'topicos'},SAMPLE.topicos);
+  modal('Estilo visual',`<p class="sm-t mut" style="margin-top:0">Muda o visual de todos os slides. O conteúdo continua igual.</p><div class="gal" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">${Object.entries(THEMES).map(([k,t])=>`<div class="gi${k===(dk.theme||'classic')?' on':''}" data-k="${k}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${slideHTML({theme:k},s1)}${slideHTML({theme:k},s2)}</div><div class="gn">${esc(t.n)}</div><div class="gd">${esc(t.d)}</div></div>`).join('')}</div>`,[{label:'Fechar'}],
+  box=>$$('.gi',box).forEach(e=>e.onclick=()=>{dk.theme=e.dataset.k;put(dk);closeModal();after()}));
+}
+function layoutModal(dk,fn){
+  modal('Novo slide',`<div class="gal">${Object.entries(LAYOUTS).map(([k,l])=>`<div class="gi" data-k="${k}">${slideHTML(dk,Object.assign({layout:k},SAMPLE[k]))}<div class="gn">${esc(l.n)}</div></div>`).join('')}</div>`,[{label:'Cancelar'}],
+  box=>$$('.gi',box).forEach(e=>e.onclick=()=>{closeModal();fn(e.dataset.k)}));
+}
 function deckEditor(m,dk){
+  if(!dk.theme){dk.theme='classic'}
   let cur=0;const save=debounce(()=>put(dk),400);
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('slides')">← Slides</button><input class="ttl" id="dT" style="flex:1;min-width:160px;font-size:20px" value="${esc(dk.title)}">
-   <button class="btn p" id="dPlay">▶ Apresentar</button><button class="btn" id="dPr">🖨️ PDF</button><button class="btn d" id="dDel">🗑️</button></div>
+   <button class="btn" id="dTh">🎨 Estilo</button><button class="btn p" id="dPlay">▶ Apresentar</button><button class="btn" id="dPr">🖨️ PDF</button><button class="btn d" id="dDel">🗑️</button></div>
    <div class="slwrap"><div><div class="thumbs" id="th"></div><button class="btn sm" id="sNew" style="margin-top:8px;width:100%">+ Slide</button></div>
     <div id="stage"></div>
     <div class="card props" id="props"></div></div>`;
   const thumbs=()=>{$('#th').innerHTML=dk.slides.map((s,i)=>`<div class="thumb${i===cur?' on':''}" data-i="${i}"><span class="no">${i+1}</span>${slideHTML(dk,s)}</div>`).join('');$$('#th .thumb').forEach(t=>t.onclick=()=>{cur=+t.dataset.i;all3()})};
-  const stage=()=>{$('#stage').innerHTML=dk.slides[cur]?slideHTML(dk,dk.slides[cur]):'<div class="card empty">Sem slides.</div>'};
-  const props=()=>{const s=dk.slides[cur];const P=$('#props');if(!s){P.innerHTML='';return}
-    P.innerHTML=`<label class="f" style="margin-top:0">Layout</label><select class="in" id="pL">${opts(LAYOUTS,s.layout)}</select>
-     <label class="f">Título</label><input class="in" id="pT" value="${esc(s.title||'')}">
-     <label class="f">${s.layout==='topicos'||s.layout==='imagem'||s.layout==='grafico'?'Tópicos (um por linha)':'Texto'}</label><textarea class="in" id="pB" style="min-height:130px">${esc(s.body||'')}</textarea>
-     ${s.layout==='imagem'?`<label class="f">Imagem</label><label class="btn sm">🖼️ Escolher imagem<input type="file" id="pI" accept="image/*" hidden></label>${s.img?' <button class="btn sm d" id="pIx">Remover</button>':''}`:''}
-     ${s.layout==='grafico'?`<label class="f">Gráfico</label><select class="in" id="pC"><option value="">— escolher —</option>${all('chart').map(c=>`<option value="${c.id}"${c.id===s.chart?' selected':''}>${esc(c.title||'Sem título')}</option>`).join('')}</select>${all('chart').length?'':'<p class="mut sm-t">Crie um gráfico na aba Gráficos primeiro.</p>'}`:''}
+  const stage=()=>{$('#stage').innerHTML=dk.slides[cur]?slideHTML(dk,dk.slides[cur]):'<div class="card empty">Sem slides. Toque em “+ Slide”.</div>'};
+  const props=()=>{const s=dk.slides[cur];const P=$('#props');if(!s){P.innerHTML='';return}const lay=LAYOUTS[s.layout]||LAYOUTS.topicos;
+    P.innerHTML=`<label class="f" style="margin-top:0">Tipo de slide</label><select class="in" id="pL">${opts(Object.entries(LAYOUTS).map(([k,l])=>[k,l.n]),s.layout)}</select>
+     ${s.layout==='citacao'?'':`<label class="f">Título</label><input class="in" id="pT" value="${esc(s.title||'')}">`}
+     ${lay.two?`<label class="f">Título da coluna 1</label><input class="in" id="pH1" value="${esc(s.h1||'')}">`:''}
+     <label class="f">${esc(lay.b)}</label><textarea class="in" id="pB" style="min-height:${s.layout==='secao'?50:120}px">${esc(s.body||'')}</textarea>
+     ${lay.two?`<label class="f">Título da coluna 2</label><input class="in" id="pH2" value="${esc(s.h2||'')}"><label class="f">Itens da coluna 2 (um por linha)</label><textarea class="in" id="pB2" style="min-height:100px">${esc(s.body2||'')}</textarea>`:''}
+     ${lay.img?`<label class="f">Imagem</label><label class="btn sm">🖼️ Escolher imagem<input type="file" id="pI" accept="image/*" hidden></label>${s.img?' <button class="btn sm d" id="pIx">Remover</button>':''}`:''}
+     ${lay.chart?`<label class="f">Gráfico</label><select class="in" id="pC"><option value="">— escolher —</option>${all('chart').map(c=>`<option value="${c.id}"${c.id===s.chart?' selected':''}>${esc(c.title||'Sem título')}</option>`).join('')}</select>${all('chart').length?'':'<p class="mut sm-t">Crie um gráfico na aba Gráficos primeiro.</p>'}`:''}
      <label class="f">Anotações do apresentador</label><textarea class="in" id="pN" style="min-height:60px">${esc(s.notes||'')}</textarea>
-     <div class="row wrap" style="margin-top:12px"><button class="btn sm" id="mU">↑</button><button class="btn sm" id="mD">↓</button><button class="btn sm" id="sDup">⧉ Duplicar</button><button class="btn sm d" id="sDel">Excluir slide</button></div>
-     <label class="f">Cor do tema</label><div class="row wrap">${THEMES.map(c=>`<button class="clk" data-col="${c}" style="width:30px;height:30px;border-radius:99px;border:3px solid ${c===dk.color?'#1E2333':'#fff'};background:${c}"></button>`).join('')}</div>`;
+     <div class="row wrap" style="margin-top:12px"><button class="btn sm" id="mU">↑</button><button class="btn sm" id="mD">↓</button><button class="btn sm" id="sDup">⧉ Duplicar</button><button class="btn sm d" id="sDel">Excluir slide</button></div>`;
     const up=()=>{stage();thumbs();save()};
-    $('#pL').onchange=e=>{s.layout=e.target.value;up();props()};
-    $('#pT').oninput=e=>{s.title=e.target.value;up()};$('#pB').oninput=e=>{s.body=e.target.value;up()};$('#pN').oninput=e=>{s.notes=e.target.value;save()};
+    $('#pL').onchange=e=>{const k=e.target.value;s.layout=k;const sm=SAMPLE[k]||{};
+      if(LAYOUTS[k].two&&!s.body2){s.h1=s.h1||sm.h1;s.h2=s.h2||sm.h2;s.body2=sm.body2}
+      if(!s.body||['numeros','cards','agenda','secao'].includes(k)&&!confirmKeep(s,k))s.body=sm.body;up();props()};
+    $('#pT')&&($('#pT').oninput=e=>{s.title=e.target.value;up()});$('#pB').oninput=e=>{s.body=e.target.value;up()};$('#pN').oninput=e=>{s.notes=e.target.value;save()};
+    $('#pH1')&&($('#pH1').oninput=e=>{s.h1=e.target.value;up()});$('#pH2')&&($('#pH2').oninput=e=>{s.h2=e.target.value;up()});$('#pB2')&&($('#pB2').oninput=e=>{s.body2=e.target.value;up()});
     $('#pC')&&($('#pC').onchange=e=>{s.chart=e.target.value;up()});
     $('#pIx')&&($('#pIx').onclick=()=>{s.img='';up();props()});
     $('#pI')&&($('#pI').onchange=async e=>{const f=e.target.files[0];if(!f)return;s.img=await shrinkImg(f,1400);up();props()});
@@ -1069,11 +1251,13 @@ function deckEditor(m,dk){
     $('#mD').onclick=()=>{if(cur<dk.slides.length-1){[dk.slides[cur+1],dk.slides[cur]]=[dk.slides[cur],dk.slides[cur+1]];cur++;all3();save()}};
     $('#sDup').onclick=()=>{const c=JSON.parse(JSON.stringify(s));c.id=uid();dk.slides.splice(cur+1,0,c);cur++;all3();save()};
     $('#sDel').onclick=()=>{dk.slides.splice(cur,1);cur=Math.max(0,cur-1);all3();save()};
-    $$('[data-col]').forEach(b=>b.onclick=()=>{dk.color=b.dataset.col;all3();save()});
   };
+  // ao trocar para um tipo com formato próprio, mantém o texto se ele já estiver nesse formato
+  const confirmKeep=(s,k)=>k==='numeros'?/\|/.test(s.body):k==='cards'?/:/.test(s.body):k==='secao'?/^\d{1,3}$/.test((s.body||'').trim()):true;
   const all3=()=>{thumbs();stage();props()};all3();
   $('#dT').oninput=e=>{dk.title=e.target.value;save()};
-  $('#sNew').onclick=()=>{dk.slides.splice(cur+1,0,{id:uid(),layout:'topicos',title:'Novo slide',body:''});cur=Math.min(cur+1,dk.slides.length-1);all3();save()};
+  $('#dTh').onclick=()=>themeModal(dk,all3);
+  $('#sNew').onclick=()=>layoutModal(dk,k=>{dk.slides.splice(cur+1,0,Object.assign({id:uid(),layout:k},JSON.parse(JSON.stringify(SAMPLE[k]||{}))));cur=Math.min(cur+1,dk.slides.length-1);all3();save()});
   $('#dDel').onclick=()=>confirmM('Excluir esta apresentação?',()=>{del(dk.id);go('slides')});
   $('#dPlay').onclick=()=>present(dk,cur);
   $('#dPr').onclick=()=>{const p=$('#print');p.innerHTML=`<style>@page{size:254mm 142.9mm;margin:0}</style><div class="prs">${dk.slides.map(s=>slideHTML(dk,s)).join('')}</div>`;setTimeout(()=>window.print(),120)};
