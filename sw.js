@@ -1,6 +1,6 @@
 // Guarda o app e o leitor de PDF para funcionar sem internet
-const CACHE='integra-aba-v4';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.svg','./puzzle.svg','./lib/pdf.min.js','./lib/pdf.worker.min.js'];
+const CACHE='integra-aba-v5';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.svg','./puzzle.svg','./pdf.min.js','./pdf.worker.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

@@ -637,8 +637,8 @@ async function viewMaterial(m,x){
   B.innerHTML=`<div class="card"><button class="btn p" id="dl">Abrir arquivo</button></div>`;$('#dl').onclick=()=>download(x.fname||'arquivo',blob);
 }
 let pdfjsP=null;
-function loadPdfJs(){if(pdfjsP)return pdfjsP;pdfjsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';
-  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';res(window.pdfjsLib)};s.onerror=()=>{pdfjsP=null;rej()};document.head.appendChild(s)});return pdfjsP}
+function loadPdfJs(){if(pdfjsP)return pdfjsP;pdfjsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='pdf.min.js';
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';res(window.pdfjsLib)};s.onerror=()=>{pdfjsP=null;rej()};document.head.appendChild(s)});return pdfjsP}
 async function pdfViewer(B,blob,x,url){
   B.innerHTML=`<div class="card" style="position:sticky;top:-22px;z-index:3;margin-bottom:12px;padding:10px"><div class="row wrap"><button class="btn sm" id="pP">‹ Anterior</button><span id="pI" class="sm-t" style="min-width:90px;text-align:center"></span><button class="btn sm" id="pN">Próxima ›</button>
    <span class="sp"></span><button class="btn sm" id="zM">−</button><button class="btn sm" id="zP">+</button><button class="btn sm" id="pO">Abrir fora</button></div></div><div id="pdfv"></div>`;
