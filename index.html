@@ -248,6 +248,11 @@ textarea.in{min-height:90px;resize:vertical}
 .btn svg{flex:none}
 @media (max-width:1100px){.qa{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:900px){.hgrid{grid-template-columns:1fr}}
+.pk{margin:10px 0 6px}
+.pkg{margin-bottom:12px}
+.pkh{font-size:13px;font-weight:700;color:#374151;margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.pkc{min-height:36px}
+.pkadd{border-style:dashed;color:var(--pri)}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -847,8 +852,8 @@ function claudeFlow({title,prompt,clinical,nameKey,modes,onInsert}){
   const step1=()=>{
     box.innerHTML=`<h2>${SPARK} ${esc(title)}</h2>
      <p class="sm-t mut" style="margin-top:0">Este é o pedido que vai para o Claude. Você pode ajustar o texto antes de enviar.</p>
-     ${clinical?`<div class="note-hint" style="margin-top:0">🔒 Para não mandar o nome da criança ao Claude, escreva o nome aqui: ele é trocado pelas iniciais só no pedido.</div>
-       <label class="f">Nome a ocultar</label><input class="in" id="aiNm" placeholder="Ex.: Lucas Silva" value="${esc(store&&store[nameKey.field]||'')}">`:''}
+     ${clinical?`<div class="note-hint" style="margin-top:0">Opcional: se preferir não enviar o nome da criança ao Claude, escreva-o aqui. Ele vira iniciais só no pedido; no relatório continua o nome.</div>
+       <label class="f">Nome a ocultar (opcional)</label><input class="in" id="aiNm" placeholder="Ex.: Lucas Silva" value="${esc(store&&store[nameKey.field]||'')}">`:''}
      <label class="f">Pedido</label><textarea class="in" id="aiP" style="min-height:200px;font-size:14px"></textarea>
      <div class="sm-t mut" id="aiC" style="text-align:right"></div>
      <div class="acts"><button class="btn" id="aiX">Cancelar</button><button class="btn p" id="aiGo">${SPARK} Abrir no Claude</button></div>`;
@@ -907,9 +912,9 @@ function aiSection(r,s,refresh){
   const t=TPL[r.tpl]||TPL.branco;const clinical=!!t.c;
   const meta=t.meta.filter(([k])=>r.meta[k]).map(([k,l])=>`${l}: ${r.meta[k]}`).join('\n');
   const head=`Relatório: ${t.n}${r.title&&r.title!==t.n?' – '+r.title:''}${meta?'\n'+meta:''}`;
-  const others=()=>r.secs.filter(x=>x!==s&&stripHtml(x.html)).map(x=>`## ${x.title}\n${stripHtmlLines(x.html)}`).join('\n\n');
-  const txt=()=>stripHtmlLines(s.html);
-  const rule='Não invente dados, números, datas ou fatos que não estejam no material. Mantenha códigos e iniciais exatamente como estão. Responda apenas com o texto da seção, sem título e sem comentários.';
+  const others=()=>r.secs.filter(x=>x!==s&&stripHtml(secHtml(x))).map(x=>`## ${x.title}\n${stripHtmlLines(secHtml(x))}`).join('\n\n');
+  const txt=()=>stripHtmlLines(secHtml(s));
+  const rule='Não invente dados, números, datas ou fatos que não estejam no material. Mantenha nomes, códigos e iniciais exatamente como estão. Responda apenas com o texto da seção, sem título e sem comentários.';
   const ins=(html,mode)=>{s.html=mode==='fim'?(s.html||'')+html:html;put(r);refresh()};
   const nk={id:r.id,field:'aiName'};
   aiPick('Claude na seção “'+(s.title||'sem título')+'”',[
@@ -969,12 +974,12 @@ function noteEditor(box,n){
 
 /* =================== RELATÓRIOS =================== */
 const TPL={
-  evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Código / iniciais do paciente'],['idade','Idade'],['periodo','Período'],['resp','Responsável técnico']],
-    secs:[['Identificação e contexto','Use apenas código ou iniciais. Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Dados de aquisição','Resultados dos programas. Use “Inserir gráfico” para colocar os gráficos.'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
-  avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Código / iniciais do paciente'],['idade','Idade'],['data','Data da avaliação'],['resp','Avaliador(a)']],
-    secs:[['Motivo do encaminhamento',''],['Instrumentos e procedimentos','Instrumentos utilizados, observação direta, entrevista com responsáveis…'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
+  evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['idade','Idade'],['periodo','Período'],['resp','Responsável técnico']],
+    secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Dados de aquisição','Resultados dos programas. Use “Inserir gráfico” para colocar os gráficos.'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
+  avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['idade','Idade'],['data','Data da avaliação'],['resp','Avaliador(a)']],
+    secs:[['Motivo do encaminhamento',''],['Instrumentos e procedimentos','Observações sobre a aplicação: datas, informantes, condições…','instrumentos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
   supervisao:{n:'Supervisão / equipe',meta:[['equipe','Equipe / setor'],['periodo','Período'],['resp','Coordenação']],
-    secs:[['Casos discutidos','Use códigos para os pacientes.'],['Pontos fortes da equipe',''],['Pontos de melhoria',''],['Treinamentos e devolutivas',''],['Encaminhamentos e prazos','']]},
+    secs:[['Casos discutidos','Pacientes discutidos e pontos levantados…'],['Pontos fortes da equipe',''],['Pontos de melhoria',''],['Treinamentos e devolutivas',''],['Encaminhamentos e prazos','']]},
   ata:{n:'Ata de reunião',meta:[['data','Data'],['local','Local'],['part','Participantes']],
     secs:[['Pauta',''],['Discussão',''],['Decisões',''],['Responsáveis e prazos','']]},
   academico:{n:'Trabalho acadêmico',meta:[['curso','Disciplina / curso'],['autor','Autor(a)'],['data','Data']],
@@ -992,22 +997,23 @@ VIEWS.relatorios=(m,id)=>{
 };
 function newReportModal(){
   modal('Novo relatório',`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.c?'🧩 ':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
-  box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph])=>({id:uid(),title,ph,html:''}))});closeModal();go('relatorios',r.id)}));
+  box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?{pick,sel:[]}:{}))});closeModal();go('relatorios',r.id)}));
 }
 function reportEditor(m,r){
+  (r.secs||[]).forEach(x=>{if(!x.pick&&r.tpl==='avaliacao'&&/^instrumentos/i.test(x.title||'')){x.pick='instrumentos';x.sel=x.sel||[]}});
   const t=TPL[r.tpl]||TPL.branco;let focusSec=null;
   const save=debounce(()=>{put(r);const s=$('#rSv');if(s)s.textContent='Salvo ✓'},500);
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('relatorios')">← Relatórios</button><span class="sp"></span><span class="sm-t mut" id="rSv"></span>
     <button class="btn" id="rCh">📈 Inserir gráfico</button><button class="btn" id="rPr">🖨️ Imprimir / PDF</button><button class="btn" id="rDoc">⬇️ Word</button><button class="btn" id="rDup">⧉</button><button class="btn d" id="rDel">🗑️</button></div>
    <div class="card" style="max-width:900px;margin:0 auto">
    <input class="ttl" id="rT" value="${esc(r.title)}" placeholder="Título do relatório">
-   ${t.c?'<div class="note-hint">🔒 Dado de saúde de criança: identifique o paciente só por código ou iniciais. O nome completo vai no documento final, fora do app, se for preciso.</div>':''}
    ${t.meta.length?`<div class="meta">${t.meta.map(([k,l])=>`<div><label class="f">${esc(l)}</label><input class="in" data-k="${k}" value="${esc(r.meta[k]||'')}"></div>`).join('')}</div>`:''}
    <div id="secs" style="margin-top:16px"></div>
    <button class="btn g" id="sAdd">+ Adicionar seção</button></div>`;
   const drawSecs=()=>{const W=$('#secs');W.innerHTML='';r.secs.forEach((s,i)=>{const d=document.createElement('div');d.className='sec';
     d.innerHTML=`<div class="sh"><input value="${esc(s.title)}" placeholder="Título da seção"><button class="btn sm g" data-a="ai">${SPARK} Claude</button><button class="icb" data-a="up" title="Subir">↑</button><button class="icb" data-a="dn" title="Descer">↓</button><button class="icb" data-a="rm" title="Remover">✕</button></div>
-     <div class="ed" contenteditable="true" data-ph="${esc(s.ph||'Escreva aqui…')}">${s.html||''}</div>`;
+     ${s.pick?'<div class="pk"></div>':''}<div class="ed" contenteditable="true" data-ph="${esc(s.ph||'Escreva aqui…')}">${s.html||''}</div>`;
+    if(s.pick)pickBox($('.pk',d),s,()=>{put(r);$('#rSv').textContent='Salvo ✓'});
     $('input',d).oninput=e=>{s.title=e.target.value;save()};
     const ed=$('.ed',d);ed.oninput=()=>{s.html=ed.innerHTML;$('#rSv').textContent='…';save()};ed.onfocus=()=>{focusSec=s};
     $('[data-a=ai]',d).onclick=()=>{s.html=ed.innerHTML;put(r);aiSection(r,s,drawSecs)};
@@ -1027,11 +1033,40 @@ function reportEditor(m,r){
   $('#rCh').onclick=()=>pickChart(async c=>{const png=await chartPng(c,1400,788);const s=focusSec||r.secs[r.secs.length-1];if(!s)return;
     s.html=(s.html||'')+`<p><img src="${png}" alt="${esc(c.title)}"></p>`;put(r);drawSecs();toast('Gráfico inserido em “'+(s.title||'seção')+'”.')});
 }
+
+/* seleção rápida (instrumentos e procedimentos) */
+const PICKS={instrumentos:[
+  ['Instrumentos de avaliação',['VB-MAPP','ABLLS-R','AFLS','PEAK','Socially Savvy','Portage (IPO)','ESDM – Checklist do Currículo','PEP-3','Vineland-3','M-CHAT-R/F','CARS-2','ADOS-2','ADI-R','SRS-2','ATA – Traços Autísticos','PROTEA-R','IDADI']],
+  ['Avaliação funcional e de preferências',['Registro ABC','FAST','QABF','MAS – Escala de Motivação','Análise funcional','Avaliação de preferência (pareada)','Avaliação de preferência (MSWO)','Avaliação de preferência (operante livre)']],
+  ['Procedimentos',['Observação direta naturalística','Observação estruturada','Entrevista com responsáveis','Entrevista com a escola','Anamnese','Análise de documentos e laudos','Linha de base dos programas','Análise de vídeos','Visita domiciliar','Visita escolar']]
+]};
+function secHtml(s){
+  if(!s||!s.pick)return (s&&s.html)||'';
+  const sel=s.sel||[],custom=cfg().picks||{},parts=[];
+  (PICKS[s.pick]||[]).forEach(([g,opts],gi)=>{const all2=[...opts,...((custom[s.pick]||{})[gi]||[])];const chosen=all2.filter(o=>sel.includes(o));
+    if(chosen.length)parts.push(`<p><b>${esc(g)}:</b> ${chosen.map(esc).join('; ')}.</p>`)});
+  return parts.join('')+(s.html||'');
+}
+function pickBox(box,s,onChange){
+  const c=cfg();c.picks=c.picks||{};c.picks[s.pick]=c.picks[s.pick]||{};
+  const draw=()=>{const sel=s.sel||(s.sel=[]);
+    box.innerHTML=(PICKS[s.pick]||[]).map(([g,opts],gi)=>{const extra=c.picks[s.pick][gi]||[];
+      return `<div class="pkg"><div class="pkh">${esc(g)}${(()=>{const n=[...opts,...extra].filter(o=>sel.includes(o)).length;return n?` <span class="pill">${n}</span>`:''})()}</div>
+       <div class="row wrap" style="gap:6px">${[...opts,...extra].map(o=>`<button class="chip pkc${sel.includes(o)?' on':''}" data-o="${esc(o)}">${sel.includes(o)?'✓ ':''}${esc(o)}</button>`).join('')}
+       <button class="chip pkadd" data-g="${gi}">+ Outro</button></div></div>`}).join('');
+    $$('.pkc',box).forEach(b=>b.onclick=()=>{const o=b.dataset.o,i=sel.indexOf(o);if(i>=0)sel.splice(i,1);else sel.push(o);onChange();draw()});
+    $$('.pkadd',box).forEach(b=>b.onclick=()=>{const gi=+b.dataset.g;
+      modal('Adicionar opção',`<label class="f" style="margin-top:0">Nome do instrumento ou procedimento</label><input class="in" name="o" placeholder="Ex.: Escala XYZ">
+        <p class="sm-t mut">Fica salvo e aparece também nos próximos relatórios.</p>`,
+        [{label:'Cancelar'},{label:'Adicionar',cls:'p',fn:mb=>{const v=val(mb,'o');if(!v){toast('Escreva o nome.');return false}
+          const arr=c.picks[s.pick][gi]=c.picks[s.pick][gi]||[];if(!arr.includes(v)&&!PICKS[s.pick][gi][1].includes(v))arr.push(v);saveCfg();if(!sel.includes(v))sel.push(v);onChange();draw()}}])})};
+  draw();
+}
 function docHtml(title,meta,secs){
   const c=cfg();
   return `<div class="hdr"><span>${esc(c.clinica||'')}</span><span>${esc(fmtD(todayS()))}</span></div><h1>${esc(title)}</h1>
    ${meta&&meta.length?`<table class="m">${meta.map(([l,v])=>`<tr><td style="width:35%"><b>${esc(l)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>`:''}
-   ${secs.filter(s=>stripHtml(s.html)||/<img/i.test(s.html||'')).map(s=>(s.title?`<h2>${esc(s.title)}</h2>`:'')+`<div>${s.html||''}</div>`).join('')}
+   ${secs.filter(s=>stripHtml(secHtml(s))||/<img/i.test(s.html||'')).map(s=>(s.title?`<h2>${esc(s.title)}</h2>`:'')+`<div>${secHtml(s)}</div>`).join('')}
    ${c.nome?`<div class="ft">${esc(c.nome)}${c.clinica?' · '+esc(c.clinica):''}</div>`:''}`;
 }
 function printDoc(title,meta,secs){const p=$('#print');p.innerHTML=`<style>@page{size:A4;margin:18mm 16mm}</style><div class="pr">${docHtml(title,meta,secs)}</div>`;setTimeout(()=>window.print(),80)}
@@ -1271,7 +1306,7 @@ const DECKS={
     {layout:'final',title:'Obrigada pela parceria!',body:'Estamos juntos nessa caminhada.'}]},
   caso:{n:'Estudo de caso',d:'Discussão clínica com a equipe',theme:'classic',slides:t=>[
     {layout:'capa',title:t,body:'Estudo de caso'},
-    {layout:'topicos',title:'Identificação',body:'Paciente: código ou iniciais\nIdade e diagnóstico\nTempo de intervenção'},
+    {layout:'topicos',title:'Identificação',body:'Paciente\nIdade e diagnóstico\nTempo de intervenção'},
     {layout:'topicos',title:'Queixa e objetivos',body:'Demanda trazida pela família\nObjetivos do plano de intervenção'},
     {layout:'duas',title:'Linha de base × intervenção',h1:'Linha de base',body:'Dados iniciais\nComportamentos observados',h2:'Intervenção',body2:'Procedimentos usados\nMudanças observadas'},
     {layout:'grafico',title:'Dados',body:'O que o gráfico mostra'},
@@ -1424,7 +1459,7 @@ VIEWS.config=(m)=>{
      <label class="btn sm">⬆️ Restaurar backup<input type="file" id="bI" accept=".json,application/json" hidden></label></div>
      <p class="mut sm-t">Último backup: ${c.lastBackup?fmtWhen(c.lastBackup):'nunca'}</p><p class="mut sm-t" id="stq"></p></div>
    <div class="card"><h2>Privacidade</h2><p class="sm-t">Este app guarda dados sensíveis de saúde. Boas práticas:</p>
-     <ul class="sm-t" style="padding-left:18px;margin:0"><li>Nos <b>relatórios clínicos</b>, prefira código ou iniciais do paciente.</li><li>Mantenha o tablet com senha/biometria.</li><li>Guarde backups em local com acesso restrito.</li></ul>
+     <ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com senha/biometria.</li><li>Guarde backups em local com acesso restrito.</li></ul>
      <button class="btn d sm" id="wipe" style="margin-top:14px">Apagar todos os dados</button></div>
   </div>`;
   $('#cN').oninput=debounce(e=>{c.nome=e.target.value;saveCfg();renderNav()},400);
