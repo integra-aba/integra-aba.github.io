@@ -390,6 +390,7 @@ const TYPES={
   atendimento:{n:'Atendimento',c:'#2E9E48',i:'🧩'},
   supervisao:{n:'Supervisão',c:'#7E3FBF',i:'🎯'},
   estudo:{n:'Estudo',c:'#E0A100',i:'📚'},
+  pais:{n:'Reunião com pais',c:'#F28C6B',i:''},
   pessoal:{n:'Pessoal',c:'#E2508A',i:'⭐'},
   outro:{n:'Outro',c:'#64748B',i:'📌'}
 };
@@ -570,6 +571,7 @@ Object.assign(ICO,{
   done:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'
 });
 ICO.estudo=ICO.estudar;
+ICO.pais='<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>';
 const ico=(k,sz=18)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${ICO[k]||''}</svg>`;
 const icoKey=o=>o.k==='task'?'tarefas':(TYPES[o.it.kind]?o.it.kind:'outro');
 function endAt(o){if(o.k==='ev'&&o.it.allday)return startAt(o.ds,'23:59');const st=startAt(o.ds,o.time||'00:00');
@@ -703,11 +705,14 @@ VIEWS.agenda=(m)=>{
   $('#agIcs').onclick=()=>{const list=[...all('event').map(it=>({it,isTask:false})),...all('task').filter(x=>x.due&&!x.done).map(it=>({it,isTask:true}))];
     if(!list.length)return toast('A agenda está vazia.');download('agenda-integra-aba.ics',icsFor(list));toast('Arquivo .ics baixado.')};
 };
+const PATK=['atendimento','pais'];
 function eventModal(ev,pre={},after){
-  const isNew=!ev;const e=ev||{kind:pre.kind||'reuniao',date:pre.date||todayS(),start:'09:00',end:'10:00',remind:'30',rep:'none'};
+  const isNew=!ev;const e=Object.assign({},ev||{kind:pre.kind||'reuniao',date:pre.date||todayS(),start:'09:00',end:'10:00',remind:'30',rep:'none',patient:pre.patient||''},pre.draft||{});
+  const pn=e.patient&&get(e.patient)?get(e.patient).nome:'';
   const rec=!isNew&&e.rep&&e.rep!=='none';
   modal(isNew?'Novo compromisso':'Editar compromisso',`
     <label class="f">Tipo</label><select class="in" name="kind">${opts(Object.entries(TYPES).map(([k,v])=>[k,v.n]),e.kind)}</select>
+    <div id="evPW" ${PATK.includes(e.kind)?'':'hidden'}><label class="f">Paciente</label><div class="acw"><input class="in" id="evPat" placeholder="Digite o nome do paciente" value="${esc(pn)}"></div><div class="plink" id="evPl"></div></div>
     <label class="f">Título</label><input class="in" name="title" value="${esc(e.title||'')}" placeholder="Ex.: Reunião de equipe, Atendimento – Lucas">
     <div class="three"><div><label class="f">Data</label><input class="in" type="date" name="date" value="${esc(e.date)}"></div>
       <div><label class="f">Início</label><input class="in" type="time" name="start" value="${esc(e.start||'')}"></div>
@@ -721,15 +726,29 @@ function eventModal(ev,pre={},after){
     <label class="f">Observações</label><textarea class="in" name="notes" placeholder="Pauta, materiais…">${esc(e.notes||'')}</textarea>`,
   [
     ...(isNew?[]:[{label:'Excluir',cls:'d l',fn:()=>{
-      if(rec&&pre.occ){modal('Excluir compromisso repetido',`<p>Excluir só o dia ${fmtD(pre.occ)} ou todos os dias?</p>`,[{label:'Cancelar'},{label:'Só este dia',fn:()=>{e.skip=[...(e.skip||[]),pre.occ];put(e);after&&after()}},{label:'Todos',cls:'d',fn:()=>{del(e.id);after&&after()}}]);return false}
-      confirmM('Excluir este compromisso?',()=>{del(e.id);after&&after()});return false}}]),
-    {label:'📅 Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,e);if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}},
+      if(rec&&pre.occ){modal('Excluir compromisso repetido',`<p>Excluir só o dia ${fmtD(pre.occ)} ou todos os dias?</p>`,[{label:'Cancelar'},{label:'Só este dia',fn:()=>{ev.skip=[...(ev.skip||[]),pre.occ];put(ev);after&&after()}},{label:'Todos',cls:'d',fn:()=>{del(ev.id);after&&after()}}]);return false}
+      confirmM('Excluir este compromisso?',()=>{del(ev.id);after&&after()});return false}}]),
+    {label:'📅 Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}},
     {label:'Cancelar'},
-    {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,e);if(!it)return false;put(it);after&&after();toast('Compromisso salvo.')}}
-  ],box=>{const st=$('[name=start]',box),en=$('[name=end]',box);st.addEventListener('change',()=>{if(!st.value)return;if(!en.value||en.value<=st.value){const[h,mm]=st.value.split(':').map(Number);en.value=pad(Math.min(h+1,23))+':'+pad(mm)}})});
+    {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();toast('Compromisso salvo.')}}
+  ],box=>{
+    const pw=$('#evPW',box),pin=$('#evPat',box),ttl=$('[name=title]',box),kd=$('[name=kind]',box),pl=$('#evPl',box);
+    box.dataset.pid=e.patient||'';
+    const autoFor=(k,pid)=>{const pp=get(pid);return pp?(TYPES[k]||TYPES.outro).n+' – '+pp.nome:''};
+    let auto=!e.title||e.title===autoFor(e.kind,e.patient);
+    const drawPl=()=>{const pp=get(box.dataset.pid);pl.innerHTML=pp?`${ico('folder',14)} ${esc(patInfo(pp)||'Paciente cadastrado')}`:''};
+    const upd=()=>{if(auto&&box.dataset.pid&&PATK.includes(kd.value))ttl.value=autoFor(kd.value,box.dataset.pid)};
+    patientAC(pin,{onPick:pp=>{box.dataset.pid=pp.id;pin.value=pp.nome;drawPl();upd()},
+      onCreate:nome=>{const d=draftEv(box);patientModal(null,pp=>setTimeout(()=>eventModal(ev,Object.assign({},pre,{draft:Object.assign(d,{patient:pp.id,title:auto?'':d.title})}),after),0),{nome})}});
+    pin.addEventListener('input',()=>{const pp=get(box.dataset.pid);if(pp&&norm(pin.value)!==norm(pp.nome)){box.dataset.pid='';drawPl()}});
+    ttl.addEventListener('input',()=>{auto=!ttl.value.trim()});
+    kd.addEventListener('change',()=>{pw.hidden=!PATK.includes(kd.value);upd()});
+    drawPl();upd();
+    const st=$('[name=start]',box),en=$('[name=end]',box);st.addEventListener('change',()=>{if(!st.value)return;if(!en.value||en.value<=st.value){const[h,mm]=st.value.split(':').map(Number);en.value=pad(Math.min(h+1,23))+':'+pad(mm)}})});
 }
+function draftEv(box){const o={};['kind','title','date','start','end','allday','rep','until','remind','place','people','notes'].forEach(k=>o[k]=val(box,k));return o}
 function readEv(box,e){
-  const it=Object.assign(e.id?e:{id:uid(),type:'event'},{kind:val(box,'kind'),title:val(box,'title'),date:val(box,'date'),start:val(box,'start'),end:val(box,'end'),allday:val(box,'allday'),rep:val(box,'rep'),until:val(box,'until'),remind:val(box,'remind'),place:val(box,'place'),people:val(box,'people'),notes:val(box,'notes')});
+  const it=Object.assign(e.id?e:{id:uid(),type:'event'},{patient:PATK.includes(val(box,'kind'))?(box.dataset.pid||''):'',kind:val(box,'kind'),title:val(box,'title'),date:val(box,'date'),start:val(box,'start'),end:val(box,'end'),allday:val(box,'allday'),rep:val(box,'rep'),until:val(box,'until'),remind:val(box,'remind'),place:val(box,'place'),people:val(box,'people'),notes:val(box,'notes')});
   if(!it.title){toast('Dê um título.');return null}if(!it.date){toast('Escolha a data.');return null}
   if(!it.allday&&!it.start){toast('Coloque o horário de início ou marque “Dia inteiro”.');return null}
   if(!it.allday&&it.end&&it.end<=it.start)it.end='';
@@ -1112,6 +1131,8 @@ VIEWS.pacientes=(m,id)=>{
 };
 function patientFolder(m,p){
   const R=repsOf(p.id).sort((a,b)=>b.updated-a.updated),Sp=supsOf(p.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.updated-a.updated);
+  const AGp=[],PAST=[];const t0=todayS(),nowD=new Date();
+  for(let i=-30;i<=90;i++){const ds=addDays(t0,i);itemsOn(ds).forEach(o=>{if(o.k==='ev'&&o.it.patient===p.id){(i<0||(i===0&&endAt(o)<=nowD)?PAST:AGp).push(o)}})}
   const info=(l,v,ic)=>v?`<div class="pi">${ic?ico(ic,15):''}<span class="mut">${l}</span> ${v}</div>`:'';
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('pacientes')">← Pacientes</button><span class="sp"></span>
     <button class="btn" id="pfEd">Editar cadastro</button><button class="btn g" id="pfSup">${ico('supervisao',16)} Nova supervisão</button><button class="btn p" id="pfRel">${ico('plus',16)} Novo relatório</button></div>
@@ -1120,11 +1141,16 @@ function patientFolder(m,p){
      ${info('Responsável:',esc(p.respl||''))}${p.tel?`<div class="pi">${ico('phone',15)}<a href="tel:${esc(p.tel.replace(/[^\d+]/g,''))}">${esc(p.tel)}</a></div>`:''}
      ${info('Diagnóstico:',esc(p.diag||''))}${info('Médico:',esc(p.med||''))}${info('Encaminhamento:',esc(p.enc||''))}${info('AT de referência:',esc(p.at||''))}</div>
      ${p.obs?`<div class="sm-t" style="margin-top:8px;white-space:pre-wrap">${esc(p.obs)}</div>`:''}</div></div>
-   <div class="row" style="margin:16px 0 10px;gap:8px"><button class="chip${PF.tab==='rel'?' on':''}" data-tab="rel">${ico('relatorios',15)} Relatórios (${R.length})</button><button class="chip${PF.tab==='sup'?' on':''}" data-tab="sup">${ico('supervisao',15)} Supervisões (${Sp.length})</button>
+   <div class="row" style="margin:16px 0 10px;gap:8px;flex-wrap:wrap"><button class="chip${PF.tab==='ag'?' on':''}" data-tab="ag">${ico('agenda',15)} Agenda (${AGp.length})</button><button class="chip${PF.tab==='rel'?' on':''}" data-tab="rel">${ico('relatorios',15)} Relatórios (${R.length})</button><button class="chip${PF.tab==='sup'?' on':''}" data-tab="sup">${ico('supervisao',15)} Supervisões (${Sp.length})</button>
      <span class="sp"></span>${PF.tab==='sup'&&Sp.length?`<button class="btn sm" id="pfHist">🖨️ Imprimir histórico</button>`:''}</div>
    <div id="pfB"></div>`;
   const B=$('#pfB');
-  if(PF.tab==='rel')B.innerHTML=R.length?`<div class="grid g3">${R.map(r=>`<div class="card clk" data-r="${r.id}"><div class="pill">${esc((TPL[r.tpl]||TPL.branco).n)}</div><div style="font-weight:600;margin:8px 0 4px">${esc(r.title||'Sem título')}</div><div class="sm-t mut">Editado ${fmtWhen(r.updated)}</div></div>`).join('')}</div>`
+  if(PF.tab==='ag'){B.innerHTML=`<div class="card"><div class="row"><h2 class="sp">Próximos (90 dias)</h2><button class="btn sm g" id="pfEv">${ico('plus',14)} Agendar</button></div><div id="agN"></div></div>
+     <div class="card" style="margin-top:12px"><h2>Últimos 30 dias</h2><div id="agP"></div></div>`;
+    const add=(el,L,empty)=>{if(!L.length){el.innerHTML=`<div class="empty sm-t">${empty}</div>`;return}let last='';L.forEach(o=>{if(o.ds!==last){el.insertAdjacentHTML('beforeend',`<div class="mh" style="margin:10px 0 4px">${esc(fmtLong(o.ds).replace(/^./,x=>x.toUpperCase()))}</div>`);last=o.ds}el.appendChild(occRow(o,()=>render()))})};
+    add($('#agN'),AGp.slice(0,30),'Nenhum compromisso marcado para este paciente.');add($('#agP'),PAST.reverse().slice(0,20),'Nada nos últimos 30 dias.');
+    $('#pfEv').onclick=()=>eventModal(null,{kind:'atendimento',date:t0,patient:p.id},()=>render())}
+  else if(PF.tab==='rel')B.innerHTML=R.length?`<div class="grid g3">${R.map(r=>`<div class="card clk" data-r="${r.id}"><div class="pill">${esc((TPL[r.tpl]||TPL.branco).n)}</div><div style="font-weight:600;margin:8px 0 4px">${esc(r.title||'Sem título')}</div><div class="sm-t mut">Editado ${fmtWhen(r.updated)}</div></div>`).join('')}</div>`
     :'<div class="card empty">Nenhum relatório na pasta deste paciente ainda.</div>';
   else B.innerHTML=Sp.length?Sp.map(s=>supCard(s,true)).join(''):'<div class="card empty">Nenhuma supervisão registrada para este paciente.</div>';
   $$('[data-r]',m).forEach(e=>e.onclick=()=>go('relatorios',e.dataset.r));
