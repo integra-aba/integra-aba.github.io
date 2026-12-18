@@ -262,6 +262,39 @@ textarea.in{min-height:90px;resize:vertical}
   .sec .sh .btn{margin-right:auto}
 }
 .mt{font-size:17px;margin:16px 0 0}
+.acw{position:relative}
+.acl{position:absolute;left:0;min-width:min(340px,92vw);right:0;top:100%;z-index:30;background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.16);margin-top:4px;overflow:hidden;max-height:340px;overflow-y:auto}
+.aci{padding:9px 12px;cursor:pointer;display:flex;gap:10px;align-items:center;border-bottom:1px solid #F1F2F5}
+.aci:last-child{border-bottom:0}
+.aci.on,.aci:hover{background:#EEF5FE}
+.aci.new{color:var(--pri)}
+.av{border-radius:99px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.plink{font-size:13px;margin-top:5px;display:flex;align-items:center;gap:4px;color:#0B4DA8;min-height:18px}
+.pc{display:flex;gap:12px;align-items:center}
+.sbox{display:flex;align-items:center;gap:8px;border:1px solid #D1D5DB;border-radius:10px;padding:0 10px;background:#fff;min-width:220px;color:var(--mut)}
+.sbox .in{border:0;padding-left:0;outline:none}
+.pfh{display:flex;gap:16px;align-items:flex-start}
+.pis{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
+.pi{display:flex;align-items:center;gap:5px;font-size:14.5px}
+.pi .mut{font-size:13px}
+.fold{display:flex;gap:12px;align-items:center}
+.fic{width:50px;height:50px;border-radius:14px;background:#FFF6CC;color:#B88700;display:grid;place-items:center;flex:none}
+.seg{display:inline-flex;border:1px solid #D1D5DB;border-radius:10px;overflow:hidden;width:100%}
+.seg button{flex:1;border:0;background:#fff;padding:9px 12px;min-height:42px;font-weight:600}
+.seg button.on{background:var(--pri);color:#fff}
+.supw{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:16px;align-items:start}
+.suph{position:sticky;top:0;max-height:calc(100vh - 120px);overflow:auto}
+.hx{border-top:1px solid var(--ln);padding:10px 0}
+.hx summary{cursor:pointer;font-size:14px}
+.sl3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#7E3FBF;margin:10px 0 3px}
+.supc{margin-bottom:10px;padding:12px 16px}
+.supc summary{list-style:none;cursor:pointer}
+.supc summary::-webkit-details-marker{display:none}
+.supb{border-top:1px solid var(--ln);margin-top:12px;padding-top:4px}
+.sdt{width:52px;height:52px;border-radius:12px;background:#F1E9FB;color:#7E3FBF;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.sdt b{font-size:20px}.sdt span{font-size:12px;text-transform:uppercase}
+.mh{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+@media (max-width:900px){.supw{grid-template-columns:1fr}.suph{position:static;max-height:none}.pfh{flex-direction:column}}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -385,8 +418,8 @@ const ICO={
 };
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 const NAV=[
-  ['inicio','','Início'],['agenda','','Agenda'],['tarefas','','Tarefas'],['estudar','','Estudar'],
-  ['caderno','','Caderno'],['relatorios','','Relatórios'],['slides','','Slides'],['graficos','','Gráficos'],['config','','Ajustes']
+  ['inicio','','Início'],['agenda','','Agenda'],['pacientes','','Pacientes'],['supervisao','','Supervisão'],['relatorios','','Relatórios'],['tarefas','','Tarefas'],['estudar','','Estudar'],
+  ['caderno','','Caderno'],['slides','','Slides'],['graficos','','Gráficos'],['config','','Ajustes']
 ];
 function renderNav(){
   const cur=route().v;
@@ -981,11 +1014,214 @@ function noteEditor(box,n){
   if(!n.title&&!n.html)setTimeout(()=>$('#eT').focus(),50);
 }
 
+/* =================== PACIENTES =================== */
+Object.assign(ICO,{
+  pacientes:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  card:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'
+});
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const CONVS=['Particular','Unimed','Bradesco Saúde','SulAmérica','Amil','Hapvida','NotreDame Intermédica','Porto Saúde','Cassi','GEAP'];
+const convList=()=>[...CONVS,...((cfg().convs)||[]).filter(c=>!CONVS.includes(c))];
+const pats=()=>all('patient').sort((a,b)=>norm(a.nome).localeCompare(norm(b.nome)));
+const AVC=['#0B4DA8','#F23D3D','#E0A100','#2F8FEA','#2E9E48','#7E3FBF'];
+const avatar=(p,sz=40)=>{const n=(p&&p.nome)||'?';const ini=n.trim().split(/\s+/).filter(Boolean);const t=((ini[0]||'?')[0]+(ini.length>1?ini[ini.length-1][0]:'')).toUpperCase();
+  let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.36)}px;background:${AVC[h%AVC.length]}">${esc(t)}</span>`};
+const patInfo=p=>[p.nasc?ageText(p.nasc):'',p.conv||''].filter(Boolean).join(' · ');
+const repsOf=pid=>all('report').filter(r=>r.patient===pid);
+const supsOf=pid=>all('superv').filter(s=>s.patient===pid);
+function findPatientByName(n){const q=norm(n);return q?all('patient').find(p=>norm(p.nome)===q):null}
+
+/* busca com sugestões enquanto digita */
+function patientAC(input,{onPick,onCreate}){
+  const wrap=input.parentNode;let list=null,idx=-1,items=[];
+  const close=()=>{list&&list.remove();list=null;idx=-1};
+  const show=()=>{const q=norm(input.value);close();if(!q)return;
+    items=pats().filter(p=>{const n=norm(p.nome);return n.startsWith(q)||n.split(/\s+/).some(w=>w.startsWith(q))})
+      .sort((a,b)=>(norm(b.nome).startsWith(q)?1:0)-(norm(a.nome).startsWith(q)?1:0)).slice(0,6);
+    const exact=items.some(p=>norm(p.nome)===q);
+    list=document.createElement('div');list.className='acl';
+    list.innerHTML=items.map((p,i)=>{const n=p.nome;const k=norm(n).indexOf(q);const hi=k>=0?esc(n.slice(0,k))+'<b>'+esc(n.slice(k,k+q.length))+'</b>'+esc(n.slice(k+q.length)):esc(n);
+      return `<div class="aci" data-i="${i}">${avatar(p,32)}<div style="min-width:0"><div class="ell">${hi}</div><div class="sm-t mut">${esc(patInfo(p))||'Sem dados'}</div></div></div>`}).join('')+
+      (!exact&&onCreate&&input.value.trim().length>=2?`<div class="aci new" data-new="1"><span class="av" style="width:32px;height:32px;background:#E8EFFA;color:#0B4DA8">${ico('plus',16)}</span><div>Cadastrar <b>${esc(input.value.trim())}</b> como paciente</div></div>`:'')+
+      (!items.length&&!(onCreate&&input.value.trim().length>=2)?'<div class="aci mut sm-t">Nenhum paciente encontrado</div>':'');
+    wrap.appendChild(list);
+    $$('.aci[data-i]',list).forEach(e=>{e.onpointerdown=ev=>ev.preventDefault();e.onclick=()=>{const p=items[+e.dataset.i];close();onPick(p)}});
+    const nw=$('[data-new]',list);if(nw){nw.onpointerdown=ev=>ev.preventDefault();nw.onclick=()=>{const v=input.value.trim();close();onCreate(v)}}};
+  input.setAttribute('autocomplete','off');
+  input.addEventListener('input',show);input.addEventListener('focus',show);
+  input.addEventListener('blur',()=>setTimeout(close,150));
+  input.addEventListener('keydown',e=>{if(!list)return;const opts=$$('.aci[data-i],.aci[data-new]',list);if(!opts.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();idx=(idx+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts.forEach((o,i)=>o.classList.toggle('on',i===idx))}
+    if(e.key==='Enter'&&idx>=0){e.preventDefault();opts[idx].click()}
+    if(e.key==='Escape')close()});
+}
+
+function patientModal(p,after,pre={}){
+  const isNew=!p;const e=p||Object.assign({nome:'',conv:'Particular',ativo:true},pre);
+  const cl=convList();const known=!e.conv||cl.includes(e.conv);
+  modal(isNew?'Novo paciente':'Editar paciente',`
+    <label class="f" style="margin-top:0">Nome completo *</label><input class="in" name="nome" value="${esc(e.nome||'')}">
+    <div class="two"><div><label class="f">Data de nascimento</label><input class="in" type="date" name="nasc" value="${esc(e.nasc||'')}"></div>
+      <div><label class="f">Idade</label><input class="in" id="pmAge" readonly tabindex="-1" style="background:#F3F4F6" value="${esc(ageText(e.nasc))}" placeholder="Calculada pela data"></div></div>
+    <div class="two"><div><label class="f">Convênio *</label><select class="in" name="conv">${cl.map(c=>`<option${c===e.conv?' selected':''}>${esc(c)}</option>`).join('')}<option value="__outro"${known?'':' selected'}>Outro…</option></select>
+        <input class="in" name="convo" placeholder="Nome do convênio" style="margin-top:8px${known?';display:none':''}" value="${known?'':esc(e.conv)}"></div>
+      <div><label class="f">Nº da carteirinha</label><input class="in" name="cart" value="${esc(e.cart||'')}"></div></div>
+    <div class="two"><div><label class="f">Responsável legal</label><input class="in" name="respl" value="${esc(e.respl||'')}"></div>
+      <div><label class="f">Telefone do responsável</label><input class="in" type="tel" name="tel" value="${esc(e.tel||'')}"></div></div>
+    <label class="f">Hipótese diagnóstica ou diagnóstico confirmado</label><input class="in" name="diag" value="${esc(e.diag||'')}">
+    <div class="two"><div><label class="f">Médico responsável / Especialidade</label><input class="in" name="med" value="${esc(e.med||'')}"></div>
+      <div><label class="f">Encaminhamento</label><input class="in" name="enc" value="${esc(e.enc||'')}"></div></div>
+    <label class="f">AT de referência</label><input class="in" name="at" list="atList" value="${esc(e.at||'')}">
+    <label class="f">Observações</label><textarea class="in" name="obs" style="min-height:70px">${esc(e.obs||'')}</textarea>
+    ${isNew?'':`<label class="row" style="margin-top:12px"><input type="checkbox" name="ativo" ${e.ativo!==false?'checked':''} style="width:20px;height:20px"> Paciente ativo</label>`}
+    <datalist id="atList">${atNames().map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`,
+  [...(isNew?[]:[{label:'Excluir',cls:'d l',fn:()=>{confirmM('Excluir o cadastro de '+e.nome+'? Os relatórios e supervisões continuam salvos, só ficam sem paciente.',()=>{del(e.id);go('pacientes')});return false}}]),
+   {label:'Cancelar'},
+   {label:'Salvar',cls:'p',fn:box=>{const nome=val(box,'nome');if(!nome){toast('Informe o nome do paciente.');return false}
+     let conv=val(box,'conv');if(conv==='__outro'){conv=val(box,'convo');if(!conv){toast('Informe o nome do convênio.');return false}
+       const c=cfg();c.convs=c.convs||[];if(!CONVS.includes(conv)&&!c.convs.includes(conv)){c.convs.push(conv);saveCfg()}}
+     if(isNew&&findPatientByName(nome)){toast('Já existe um paciente com esse nome.');return false}
+     const it=Object.assign(e.id?e:{id:uid(),type:'patient'},{nome,nasc:val(box,'nasc'),conv,cart:val(box,'cart'),respl:val(box,'respl'),tel:val(box,'tel'),diag:val(box,'diag'),med:val(box,'med'),enc:val(box,'enc'),at:val(box,'at'),obs:val(box,'obs'),ativo:isNew?true:val(box,'ativo')});
+     put(it);toast(isNew?'Paciente cadastrado.':'Cadastro atualizado.');after&&after(it)}}],
+  box=>{$('[name=nasc]',box).oninput=ev=>{$('#pmAge',box).value=ageText(ev.target.value)};
+    $('[name=conv]',box).onchange=ev=>{const o=$('[name=convo]',box);o.style.display=ev.target.value==='__outro'?'':'none';if(ev.target.value==='__outro')o.focus()}});
+}
+let PF={tab:'rel'},PL={q:'',st:'ativos',conv:''};
+VIEWS.pacientes=(m,id)=>{
+  if(id&&get(id))return patientFolder(m,get(id));
+  let L=pats();const q=norm(PL.q);
+  if(PL.st==='ativos')L=L.filter(p=>p.ativo!==false);if(PL.st==='inativos')L=L.filter(p=>p.ativo===false);
+  if(PL.conv)L=L.filter(p=>p.conv===PL.conv);
+  if(q)L=L.filter(p=>{const n=norm(p.nome);return n.startsWith(q)||n.split(/\s+/).some(w=>w.startsWith(q))});
+  const convs=[...new Set(all('patient').map(p=>p.conv).filter(Boolean))].sort();
+  m.innerHTML=`<div class="top"><h1>Pacientes</h1><button class="btn p" id="pNew">${ico('plus',16)} Novo paciente</button></div>
+   <div class="card" style="margin-bottom:14px"><div class="row wrap"><div class="sbox sp">${ico('search',18)}<input class="in" id="pQ" placeholder="Buscar paciente pelo nome" value="${esc(PL.q)}"></div>
+     <select class="in" id="pC" style="width:auto"><option value="">Todos os convênios</option>${convs.map(c=>`<option${c===PL.conv?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+     <div class="row wrap" style="margin-top:10px">${[['ativos','Ativos'],['inativos','Inativos'],['todos','Todos']].map(([k,n])=>`<button class="chip${PL.st===k?' on':''}" data-st="${k}">${n}</button>`).join('')}<span class="sm-t mut" style="margin-left:auto">${L.length} paciente${L.length!==1?'s':''}</span></div></div>
+   ${L.length?`<div class="grid g3">${L.map(p=>{const nr=repsOf(p.id).length,ns=supsOf(p.id).length;return `<div class="card clk pc" data-p="${p.id}">${avatar(p,46)}<div style="min-width:0;flex:1"><div class="t ell" style="font-weight:700">${esc(p.nome)}</div>
+      <div class="sm-t mut ell">${esc(patInfo(p))||'—'}</div><div class="sm-t mut" style="margin-top:4px">${ico('folder',13)} ${nr} relatório${nr!==1?'s':''} · ${ns} supervis${ns!==1?'ões':'ão'}</div></div>${p.ativo===false?'<span class="pill">Inativo</span>':''}</div>`}).join('')}</div>`
+   :`<div class="card empty"><div style="color:#0B4DA8">${ico('pacientes',36)}</div>${all('patient').length?'Nenhum paciente encontrado.':'Cadastre os pacientes para organizar relatórios e supervisões em pastas.'}</div>`}`;
+  $('#pNew').onclick=()=>patientModal(null,p=>go('pacientes',p.id));
+  $('#pQ').oninput=debounce(e=>{PL.q=e.target.value;render();const i=$('#pQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250);
+  $('#pC').onchange=e=>{PL.conv=e.target.value;render()};
+  $$('[data-st]',m).forEach(b=>b.onclick=()=>{PL.st=b.dataset.st;render()});
+  $$('[data-p]',m).forEach(e=>e.onclick=()=>go('pacientes',e.dataset.p));
+};
+function patientFolder(m,p){
+  const R=repsOf(p.id).sort((a,b)=>b.updated-a.updated),Sp=supsOf(p.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.updated-a.updated);
+  const info=(l,v,ic)=>v?`<div class="pi">${ic?ico(ic,15):''}<span class="mut">${l}</span> ${v}</div>`:'';
+  m.innerHTML=`<div class="top"><button class="btn" onclick="go('pacientes')">← Pacientes</button><span class="sp"></span>
+    <button class="btn" id="pfEd">Editar cadastro</button><button class="btn g" id="pfSup">${ico('supervisao',16)} Nova supervisão</button><button class="btn p" id="pfRel">${ico('plus',16)} Novo relatório</button></div>
+   <div class="card pfh">${avatar(p,64)}<div style="flex:1;min-width:0"><h1 style="font-size:24px">${esc(p.nome)} ${p.ativo===false?'<span class="pill">Inativo</span>':''}</h1>
+     <div class="pis">${info('Idade:',esc(ageText(p.nasc))+(p.nasc?' ('+fmtD(p.nasc)+')':''))}${info('Convênio:',`<b>${esc(p.conv||'—')}</b>${p.cart?' · nº '+esc(p.cart):''}`,'card')}
+     ${info('Responsável:',esc(p.respl||''))}${p.tel?`<div class="pi">${ico('phone',15)}<a href="tel:${esc(p.tel.replace(/[^\d+]/g,''))}">${esc(p.tel)}</a></div>`:''}
+     ${info('Diagnóstico:',esc(p.diag||''))}${info('Médico:',esc(p.med||''))}${info('Encaminhamento:',esc(p.enc||''))}${info('AT de referência:',esc(p.at||''))}</div>
+     ${p.obs?`<div class="sm-t" style="margin-top:8px;white-space:pre-wrap">${esc(p.obs)}</div>`:''}</div></div>
+   <div class="row" style="margin:16px 0 10px;gap:8px"><button class="chip${PF.tab==='rel'?' on':''}" data-tab="rel">${ico('relatorios',15)} Relatórios (${R.length})</button><button class="chip${PF.tab==='sup'?' on':''}" data-tab="sup">${ico('supervisao',15)} Supervisões (${Sp.length})</button>
+     <span class="sp"></span>${PF.tab==='sup'&&Sp.length?`<button class="btn sm" id="pfHist">🖨️ Imprimir histórico</button>`:''}</div>
+   <div id="pfB"></div>`;
+  const B=$('#pfB');
+  if(PF.tab==='rel')B.innerHTML=R.length?`<div class="grid g3">${R.map(r=>`<div class="card clk" data-r="${r.id}"><div class="pill">${esc((TPL[r.tpl]||TPL.branco).n)}</div><div style="font-weight:600;margin:8px 0 4px">${esc(r.title||'Sem título')}</div><div class="sm-t mut">Editado ${fmtWhen(r.updated)}</div></div>`).join('')}</div>`
+    :'<div class="card empty">Nenhum relatório na pasta deste paciente ainda.</div>';
+  else B.innerHTML=Sp.length?Sp.map(s=>supCard(s,true)).join(''):'<div class="card empty">Nenhuma supervisão registrada para este paciente.</div>';
+  $$('[data-r]',m).forEach(e=>e.onclick=()=>go('relatorios',e.dataset.r));
+  $$('[data-sv]',m).forEach(e=>e.onclick=ev=>{ev.preventDefault();go('supervisao',e.dataset.sv)});
+  $$('[data-tab]',m).forEach(b=>b.onclick=()=>{PF.tab=b.dataset.tab;render()});
+  $('#pfEd').onclick=()=>patientModal(p,()=>render());
+  $('#pfRel').onclick=()=>newReportModal(p.id);
+  $('#pfSup').onclick=()=>newSup(p.id);
+  $('#pfHist')&&($('#pfHist').onclick=()=>printSupHistory(p));
+}
+
+/* =================== SUPERVISÃO =================== */
+const MODS={direta:'Supervisão direta',indireta:'Supervisão indireta'};
+const SUPF=[['prog','Programas evoluídos','Programas trabalhados, habilidades desenvolvidas, aquisições e possíveis ajustes necessários…'],
+  ['ori','Orientações à AT','Orientações técnicas e estratégias passadas à acompanhante terapêutica…'],
+  ['obs','Observações','Pontos importantes observados, dificuldades, demandas, desempenho da AT e evolução do paciente…']];
+const atNames=()=>[...new Set([...all('superv').map(s=>s.at),...all('patient').map(p=>p.at)].filter(Boolean).map(x=>x.trim()))].sort();
+const supEmpty=s=>!s.patient&&!SUPF.some(([k])=>stripHtml(s[k]));
+function supCard(s,inFolder){const p=get(s.patient);
+  return `<details class="card supc"><summary><div class="row" style="gap:12px"><div class="sdt"><b>${parseD(s.date).getDate()}</b><span>${MESES[parseD(s.date).getMonth()].slice(0,3)}</span></div>
+    <div style="flex:1;min-width:0"><div class="t ell">${inFolder?esc(fmtLong(s.date).replace(/^./,x=>x.toUpperCase())):esc(p?p.nome:(s.pname||'Sem paciente'))}</div>
+    <div class="sm-t mut">${esc(MODS[s.mod]||'')}${s.at?' · AT: '+esc(s.at):''}${inFolder?'':' · '+fmtD(s.date)}</div></div>
+    <button class="btn sm" data-sv="${s.id}">Abrir</button></div></summary>
+    <div class="supb">${SUPF.map(([k,l])=>stripHtml(s[k])?`<div class="sl3">${esc(l)}</div><div>${s[k]}</div>`:'').join('')||'<div class="mut sm-t">Sem anotações.</div>'}</div></details>`}
+function newSup(pid){const p=pid&&get(pid);const s=put({id:uid(),type:'superv',patient:p?p.id:'',pname:p?p.nome:'',date:todayS(),mod:'direta',at:p&&p.at||'',prog:'',ori:'',obs:''});go('supervisao',s.id)}
+let SVF={p:'',at:'',mod:''};
+VIEWS.supervisao=(m,id)=>{
+  if(id&&get(id))return supEditor(m,get(id));
+  all('superv').filter(supEmpty).forEach(s=>del(s.id));
+  let L=all('superv');if(SVF.p)L=L.filter(s=>s.patient===SVF.p);if(SVF.at)L=L.filter(s=>s.at===SVF.at);if(SVF.mod)L=L.filter(s=>s.mod===SVF.mod);
+  L.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.updated-a.updated);
+  let lastM='',html='';L.forEach(s=>{const d=parseD(s.date),k=d.getFullYear()+'-'+d.getMonth();if(k!==lastM){html+=`<div class="mh">${MESES[d.getMonth()][0].toUpperCase()+MESES[d.getMonth()].slice(1)} ${d.getFullYear()}</div>`;lastM=k}html+=supCard(s,false)});
+  const pp=pats().filter(p=>all('superv').some(s=>s.patient===p.id));
+  m.innerHTML=`<div class="top"><h1>Supervisão</h1><button class="btn p" id="svNew">${ico('plus',16)} Nova supervisão</button></div>
+   <div class="card" style="margin-bottom:14px"><div class="row wrap">
+     <select class="in" id="svP" style="width:auto;min-width:200px"><option value="">Todos os pacientes</option>${pp.map(p=>`<option value="${p.id}"${p.id===SVF.p?' selected':''}>${esc(p.nome)}</option>`).join('')}</select>
+     <select class="in" id="svA" style="width:auto;min-width:160px"><option value="">Todas as ATs</option>${atNames().map(a=>`<option${a===SVF.at?' selected':''}>${esc(a)}</option>`).join('')}</select>
+     ${[['','Todas'],['direta','Diretas'],['indireta','Indiretas']].map(([k,n])=>`<button class="chip${SVF.mod===k?' on':''}" data-md="${k}">${n}</button>`).join('')}
+     <span class="sm-t mut" style="margin-left:auto">${L.length} registro${L.length!==1?'s':''}</span></div></div>
+   ${L.length?html:`<div class="card empty"><div style="color:#7E3FBF">${ico('supervisao',36)}</div>Registre aqui cada supervisão: paciente, modalidade, programas evoluídos, orientações à AT e observações.<br>Tudo fica também na pasta do paciente.</div>`}`;
+  $('#svNew').onclick=()=>newSup(SVF.p||'');
+  $('#svP').onchange=e=>{SVF.p=e.target.value;render()};$('#svA').onchange=e=>{SVF.at=e.target.value;render()};
+  $$('[data-md]',m).forEach(b=>b.onclick=()=>{SVF.mod=b.dataset.md;render()});
+  $$('[data-sv]',m).forEach(e=>e.onclick=ev=>{ev.preventDefault();go('supervisao',e.dataset.sv)});
+};
+function supEditor(m,s){
+  const save=debounce(()=>{put(s);const x=$('#svSv');if(x)x.textContent='Salvo ✓'},450);
+  const p=get(s.patient);
+  m.innerHTML=`<div class="top"><button class="btn" id="svBack">← Supervisões</button><span class="sp"></span><span class="sm-t mut" id="svSv"></span>
+    ${p?`<button class="btn" onclick="go('pacientes','${p.id}')">${ico('folder',16)} Pasta do paciente</button>`:''}<button class="btn" id="svPr">🖨️ Imprimir / PDF</button><button class="btn" id="svDoc">⬇️ Word</button><button class="btn d" id="svDel">🗑️</button></div>
+   <div class="supw"><div class="card">
+    <h1 style="font-size:22px;margin-bottom:12px">Registro de supervisão</h1>
+    <div class="meta">
+      <div style="grid-column:span 2"><label class="f" style="margin-top:0">Paciente *</label><div class="acw"><input class="in" id="svPat" placeholder="Digite o nome do paciente" value="${esc(p?p.nome:(s.pname||''))}"></div>
+        ${p?`<div class="sm-t mut" style="margin-top:4px">${esc(patInfo(p))}</div>`:''}</div>
+      <div><label class="f" style="margin-top:0">Data da supervisão</label><input class="in" type="date" id="svD" value="${esc(s.date||'')}"></div>
+      <div><label class="f" style="margin-top:0">Modalidade</label><div class="seg"><button data-m="direta" class="${s.mod==='direta'?'on':''}">Direta</button><button data-m="indireta" class="${s.mod==='indireta'?'on':''}">Indireta</button></div></div>
+      <div><label class="f">AT</label><input class="in" id="svAt" list="svAtL" placeholder="Nome da AT" value="${esc(s.at||'')}"><datalist id="svAtL">${atNames().map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
+    </div>
+    ${SUPF.map(([k,l,ph])=>`<div class="sec" style="margin-top:14px"><div class="sh"><b style="flex:1;font-size:17px">${esc(l)}</b></div><div class="ed" contenteditable="true" data-f="${k}" data-ph="${esc(ph)}">${s[k]||''}</div></div>`).join('')}
+   </div>
+   <div class="card suph"><h2>${p?'Supervisões anteriores':'Histórico'}</h2><div id="svH"></div></div></div>`;
+  const hist=()=>{const H=$('#svH');const pp=get(s.patient);if(!pp){H.innerHTML='<div class="mut sm-t">Escolha o paciente para ver as supervisões anteriores e as orientações já dadas.</div>';return}
+    const prev=supsOf(pp.id).filter(x=>x.id!==s.id&&!supEmpty(x)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    H.innerHTML=prev.length?prev.slice(0,8).map(x=>`<details class="hx"${x===prev[0]?' open':''}><summary><b>${fmtD(x.date)}</b> · ${esc(x.mod==='indireta'?'Indireta':'Direta')}${x.at?' · '+esc(x.at):''}</summary>
+      ${stripHtml(x.ori)?`<div class="sl3">Orientações à AT</div><div class="sm-t">${x.ori}</div>`:''}${stripHtml(x.obs)?`<div class="sl3">Observações</div><div class="sm-t">${x.obs}</div>`:''}${stripHtml(x.prog)?`<div class="sl3">Programas evoluídos</div><div class="sm-t">${x.prog}</div>`:''}
+      <button class="btn sm" data-sv="${x.id}" style="margin-top:6px">Abrir</button></details>`).join('')+(prev.length>8?`<button class="btn sm" onclick="go('pacientes','${pp.id}')">Ver todas na pasta</button>`:'')
+      :'<div class="mut sm-t">Esta é a primeira supervisão registrada deste paciente.</div>';
+    $$('[data-sv]',H).forEach(e=>e.onclick=()=>go('supervisao',e.dataset.sv))};
+  hist();
+  const pin=$('#svPat');
+  patientAC(pin,{onPick:pp=>{s.patient=pp.id;s.pname=pp.nome;if(!s.at&&pp.at)s.at=pp.at;put(s);render()},
+    onCreate:nome=>patientModal(null,pp=>{s.patient=pp.id;s.pname=pp.nome;if(!s.at&&pp.at)s.at=pp.at;put(s);render()},{nome})});
+  pin.addEventListener('input',()=>{const pp=get(s.patient);if(pp&&norm(pin.value)!==norm(pp.nome)){s.patient='';s.pname=pin.value;save();hist()}else if(!pp){s.pname=pin.value;save()}});
+  $('#svD').oninput=e=>{s.date=e.target.value;save()};
+  $('#svAt').oninput=e=>{s.at=e.target.value;save()};
+  $$('.seg button',m).forEach(b=>b.onclick=()=>{s.mod=b.dataset.m;$$('.seg button',m).forEach(x=>x.classList.toggle('on',x===b));save()});
+  $$('.ed[data-f]',m).forEach(ed=>ed.oninput=()=>{s[ed.dataset.f]=ed.innerHTML;$('#svSv').textContent='…';save()});
+  $('#svBack').onclick=()=>{if(supEmpty(s))del(s.id);go('supervisao')};
+  $('#svDel').onclick=()=>confirmM('Excluir este registro de supervisão?',()=>{del(s.id);go('supervisao')});
+  const doc=()=>{const pp=get(s.patient);const meta=[['Paciente',pp?pp.nome:(s.pname||'')],['Convênio',pp&&pp.conv||''],['Data da supervisão',fmtD(s.date)],['Modalidade',MODS[s.mod]||''],['AT',s.at||'']].filter(([,v])=>v);
+    return ['Registro de Supervisão ABA',meta,SUPF.map(([k,l])=>({title:l,html:s[k]||''}))]};
+  $('#svPr').onclick=()=>printDoc(...doc());$('#svDoc').onclick=()=>wordDoc(...doc());
+  if(!s.patient&&!s.pname)setTimeout(()=>pin.focus(),60);
+}
+function printSupHistory(p){
+  const L=supsOf(p.id).filter(x=>!supEmpty(x)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const meta=[['Paciente',p.nome],['Idade',ageText(p.nasc)],['Convênio',p.conv||''],['Diagnóstico',p.diag||''],['Supervisões',String(L.length)]].filter(([,v])=>v);
+  const secs=L.map(x=>({title:`${fmtD(x.date)} · ${MODS[x.mod]||''}${x.at?' · AT: '+x.at:''}`,html:SUPF.map(([k,l])=>stripHtml(x[k])?`<p><b>${esc(l)}</b></p>${x[k]}`:'').join('')}));
+  printDoc('Histórico de supervisões',meta,secs);
+}
+
 /* =================== RELATÓRIOS =================== */
 const TPL={
-  evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['periodo','Período'],['resp','Responsável técnico']],
+  evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['periodo','Período'],['resp','Responsável técnico']],
     secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
-  avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['data','Data da avaliação','date'],['resp','Avaliador(a)']],
+  avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['data','Data da avaliação','date'],['resp','Avaliador(a)']],
     secs:[['Motivo do encaminhamento',''],['Procedimentos e Avaliação','Observações sobre a aplicação: datas, informantes, condições…','protocolos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
   anamnese:{n:'Anamnese',c:true,metaTitle:'1. Identificação',meta:[['cod','Nome completo da criança'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['respl','Nome do responsável legal'],['diag','Hipótese diagnóstica ou diagnóstico confirmado'],['med','Médico responsável / Especialidade'],['enc','Encaminhamento']],
     secs:[['2. Histórico de saúde e desenvolvimento','A criança possui alguma doença, alergia ou restrição? Faz uso de medicamentos? Houve intercorrências na gestação ou no desenvolvimento?'],
@@ -997,7 +1233,7 @@ const TPL={
       ['8. Autonomia','Apresenta autonomia compatível com sua faixa etária nas AVDs, como alimentação, higiene, vestuário e uso do banheiro?'],
       ['9. Habilidades sociais','Apresenta habilidades de interação social? Como interage com adultos e outras crianças? Consegue compartilhar e participar de brincadeiras?'],
       ['10. Expectativas familiares','Quais são as principais dificuldades e quais habilidades a família gostaria que fossem desenvolvidas durante a terapia?']]},
-  supervisao:{n:'Supervisão / equipe',meta:[['equipe','Equipe / setor'],['periodo','Período'],['resp','Coordenação']],
+  supervisao:{n:'Supervisão / equipe',hidden:true,meta:[['equipe','Equipe / setor'],['periodo','Período'],['resp','Coordenação']],
     secs:[['Casos discutidos','Pacientes discutidos e pontos levantados…'],['Pontos fortes da equipe',''],['Pontos de melhoria',''],['Treinamentos e devolutivas',''],['Encaminhamentos e prazos','']]},
   ata:{n:'Ata de reunião',meta:[['data','Data'],['local','Local'],['part','Participantes']],
     secs:[['Pauta',''],['Discussão',''],['Decisões',''],['Responsáveis e prazos','']]},
@@ -1005,18 +1241,34 @@ const TPL={
     secs:[['Introdução',''],['Objetivos',''],['Método',''],['Resultados',''],['Discussão',''],['Considerações finais',''],['Referências','']]},
   branco:{n:'Em branco',meta:[],secs:[['Seção 1','']]}
 };
+let RL={tab:'pastas',sem:false};
+const repCard=(r,showP)=>{const p=r.patient&&get(r.patient);return `<div class="card clk" data-r="${r.id}"><div class="pill">${esc((TPL[r.tpl]||TPL.branco).n)}</div><div style="font-weight:600;margin:8px 0 4px">${esc(r.title||'Sem título')}</div>${showP?`<div class="sm-t mut" style="display:flex;gap:4px;align-items:center">${ico('folder',13)} ${p?esc(p.nome):'Sem paciente'}</div>`:''}<div class="sm-t mut">Editado ${fmtWhen(r.updated)}</div></div>`};
 VIEWS.relatorios=(m,id)=>{
   if(id&&get(id))return reportEditor(m,get(id));
-  const L=all('report').sort((a,b)=>b.updated-a.updated);
-  m.innerHTML=`<div class="top"><h1>Relatórios</h1><button class="btn p" id="rNew">+ Novo relatório</button></div>
-   ${L.length?`<div class="grid g3">${L.map(r=>`<div class="card clk" data-r="${r.id}"><div class="pill">${esc((TPL[r.tpl]||TPL.branco).n)}</div><div style="font-weight:600;margin:8px 0 4px">${esc(r.title||'Sem título')}</div><div class="sm-t mut">Editado ${fmtWhen(r.updated)}</div></div>`).join('')}</div>`
-   :'<div class="card empty"><div class="big">📊</div>Crie relatórios de evolução, avaliação, supervisão, atas e trabalhos acadêmicos a partir de modelos prontos.</div>'}`;
-  $('#rNew').onclick=newReportModal;
+  const A=all('report');let body='';
+  if(!A.length)body='<div class="card empty"><div class="big">📊</div>Crie relatórios de evolução, avaliação, anamnese, atas e trabalhos acadêmicos a partir de modelos prontos.<br>Os relatórios de cada paciente ficam guardados na pasta dele.</div>';
+  else if(RL.tab==='pastas'){const G=pats().map(p=>({p,rs:repsOf(p.id)})).filter(g=>g.rs.length);const sem=A.filter(r=>!r.patient||!get(r.patient));
+    body=`<div class="grid g3">${G.map(g=>{const last=Math.max(...g.rs.map(r=>r.updated));return `<div class="card clk fold" data-pf="${g.p.id}"><span class="fic">${ico('folder',26)}</span><div style="min-width:0;flex:1"><div class="t ell" style="font-weight:700">${esc(g.p.nome)}</div><div class="sm-t mut">${g.rs.length} relatório${g.rs.length>1?'s':''}${g.p.conv?' · '+esc(g.p.conv):''}</div><div class="sm-t mut">Último: ${fmtWhen(last).split(' ')[0]}</div></div></div>`}).join('')}
+      ${sem.length?`<div class="card clk fold" id="fSem"><span class="fic" style="background:#F3F4F6;color:#6B7280">${ico('folder',26)}</span><div><div class="t" style="font-weight:700">Sem paciente</div><div class="sm-t mut">${sem.length} relatório${sem.length>1?'s':''}</div></div></div>`:''}</div>`}
+  else{let L=A;if(RL.sem)L=L.filter(r=>!r.patient||!get(r.patient));L.sort((a,b)=>b.updated-a.updated);
+    body=(RL.sem?`<div class="info" style="margin-bottom:12px">Mostrando só relatórios sem paciente. <a href="#" id="rAll">Ver todos</a></div>`:'')+`<div class="grid g3">${L.map(r=>repCard(r,true)).join('')}</div>`}
+  m.innerHTML=`<div class="top"><h1>Relatórios</h1><button class="btn p" id="rNew">${ico('plus',16)} Novo relatório</button></div>
+   ${A.length?`<div class="row" style="gap:8px;margin-bottom:14px"><button class="chip${RL.tab==='pastas'?' on':''}" data-rt="pastas">${ico('folder',15)} Pastas por paciente</button><button class="chip${RL.tab==='todos'?' on':''}" data-rt="todos">Todos os relatórios</button></div>`:''}${body}`;
+  $('#rNew').onclick=()=>newReportModal();
+  $$('[data-rt]',m).forEach(b=>b.onclick=()=>{RL={tab:b.dataset.rt,sem:false};render()});
+  $$('[data-pf]',m).forEach(e=>e.onclick=()=>{PF.tab='rel';go('pacientes',e.dataset.pf)});
+  $('#fSem')&&($('#fSem').onclick=()=>{RL={tab:'todos',sem:true};render()});
+  $('#rAll')&&($('#rAll').onclick=e=>{e.preventDefault();RL={tab:'todos',sem:false};render()});
   $$('[data-r]',m).forEach(e=>e.onclick=()=>go('relatorios',e.dataset.r));
 };
-function newReportModal(){
-  modal('Novo relatório',`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.c?'<span style="color:#0B4DA8;margin-right:6px;display:inline-flex">'+ico('atendimento',16)+'</span>':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
-  box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?(pick==='protocolos'?{pick,prot:[{v:'',o:''}]}:{pick,sel:[]}):{}))});closeModal();go('relatorios',r.id)}));
+function linkReport(r,p){const t=TPL[r.tpl]||TPL.branco;r.patient=p.id;const keys=t.meta.map(x=>x[0]);
+  const map={cod:p.nome,nasc:p.nasc,respl:p.respl,diag:p.diag,med:p.med,enc:p.enc,conv:(p.conv||'')+(p.cart?' · nº '+p.cart:'')};
+  for(const k in map){if(keys.includes(k)&&map[k]&&(k==='cod'||!r.meta[k]))r.meta[k]=map[k]}
+  if(r.title===t.n)r.title=t.n+' – '+p.nome;put(r)}
+function newReportModal(pid){
+  const pp=pid&&get(pid);
+  modal('Novo relatório'+(pp?' – '+pp.nome:''),`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).filter(([,t])=>!t.hidden).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.c?'<span style="color:#0B4DA8;margin-right:6px;display:inline-flex">'+ico('atendimento',16)+'</span>':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
+  box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?(pick==='protocolos'?{pick,prot:[{v:'',o:''}]}:{pick,sel:[]}):{}))});if(pp)linkReport(r,pp);closeModal();go('relatorios',r.id)}));
 }
 /* idade calculada pela data de nascimento */
 function ageText(nasc,ref){if(!nasc)return'';const b=parseD(nasc),d=ref?parseD(ref):new Date();if(isNaN(b)||b>d)return'';
@@ -1025,6 +1277,7 @@ function ageText(nasc,ref){if(!nasc)return'';const b=parseD(nasc),d=ref?parseD(r
 function metaVal(r,k,ty){const v=r.meta[k]||'';if(ty==='age')return r.meta.nasc?ageText(r.meta.nasc,/^\d{4}-\d{2}-\d{2}$/.test(r.meta.data||'')?r.meta.data:null):v;if(ty==='date')return v?fmtD(v):'';return v}
 function metaList(r,t){return t.meta.map(([k,l,ty])=>[l,metaVal(r,k,ty)]).filter(([,v])=>v)}
 function reportEditor(m,r){
+  if(!r.patient&&r.meta&&r.meta.cod){const pp=findPatientByName(r.meta.cod);if(pp){r.patient=pp.id;put(r)}}
   (r.secs||[]).forEach(x=>{if(!x.pick&&r.tpl==='avaliacao'&&/^(instrumentos|procedimentos)/i.test(x.title||'')){x.pick='protocolos';x.prot=[{v:'',o:''}]}});
   const t=TPL[r.tpl]||TPL.branco;let focusSec=null;
   const save=debounce(()=>{put(r);const s=$('#rSv');if(s)s.textContent='Salvo ✓'},500);
@@ -1048,6 +1301,11 @@ function reportEditor(m,r){
     W.appendChild(d)})};
   drawSecs();
   $('#rT').oninput=e=>{r.title=e.target.value;save()};
+  {const ci=$('[data-k=cod]',m);if(ci){const w=document.createElement('div');w.className='acw';ci.parentNode.insertBefore(w,ci);w.appendChild(ci);
+    const pl=document.createElement('div');pl.className='plink';w.after(pl);
+    const drawPl=()=>{const pp=r.patient&&get(r.patient);pl.innerHTML=pp?`${ico('folder',14)} Na pasta de <a href="#pacientes/${pp.id}">${esc(pp.nome)}</a>`:(ci.value.trim()?'<span class="mut">Paciente sem cadastro: escolha na lista ou cadastre</span>':'')};drawPl();
+    patientAC(ci,{onPick:pp=>{linkReport(r,pp);render()},onCreate:nome=>patientModal(null,pp=>{linkReport(r,pp);render()},{nome,nasc:r.meta.nasc||'',respl:r.meta.respl||'',diag:r.meta.diag||'',med:r.meta.med||'',enc:r.meta.enc||''})});
+    ci.addEventListener('input',()=>{const pp=r.patient&&get(r.patient);if(pp&&norm(ci.value)!==norm(pp.nome)){r.patient='';put(r)}drawPl()})}}
   $$('[data-k]',m).forEach(e=>e.oninput=()=>{r.meta[e.dataset.k]=e.value;if(e.dataset.k==='nasc'||e.dataset.k==='data'){const a=$('[data-age]',m);if(a)a.value=metaVal(r,'idade','age')}save()});
   $('#sAdd').onclick=()=>{r.secs.push({id:uid(),title:'Nova seção',html:''});put(r);drawSecs()};
   $('#rDel').onclick=()=>confirmM('Excluir este relatório?',()=>{del(r.id);go('relatorios')});
