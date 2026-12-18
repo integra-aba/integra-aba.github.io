@@ -1095,7 +1095,13 @@ function present(dk,start=0){
 
 /* =================== AJUSTES / BACKUP =================== */
 async function askNotif(){if(!('Notification' in window))return toast('Este navegador não suporta avisos. Os lembretes aparecem na tela do app.');
-  const r=await Notification.requestPermission();toast(r==='granted'?'Avisos ativados!':'Avisos não foram permitidos.');render()}
+  let r='default';try{r=await Notification.requestPermission()}catch(e){}
+  if(r==='granted'){toast('Avisos ativados!');render();return}
+  modal('Liberar os avisos',`<p>${r==='denied'?'As notificações deste app estão <b>bloqueadas</b> no aparelho. O navegador não pergunta de novo, então é preciso liberar à mão:':'A permissão não foi confirmada. Toque de novo em “Ativar avisos” e escolha <b>Permitir</b>. Se a pergunta não aparecer, libere à mão:'}</p>
+   <div class="info"><b>No tablet, com o app instalado</b><br>1. Toque e segure o ícone <b>Integra ABA</b> → <b>Informações do app</b>.<br>2. <b>Notificações</b> → ative <b>Permitir notificações</b>.<br>3. Se não houver essa opção: Configurações do Android → <b>Apps → Chrome → Notificações</b> → ativar.</div>
+   <div class="info" style="margin-top:10px"><b>Pelo Chrome</b><br>⋮ → Configurações → <b>Configurações do site → Notificações</b> → <b>${esc(location.hostname)}</b> → Permitir.</div>
+   <div class="info" style="margin-top:10px"><b>No computador</b><br>Clique no cadeado ao lado do endereço → Notificações → Permitir → recarregue a página.</div>
+   <p class="sm-t mut">Depois, em Ajustes, use “Testar aviso”. Mesmo sem notificações, os lembretes aparecem na tela com som quando o app está aberto.</p>`,[{label:'Entendi',cls:'p'}]);render()}
 async function exportBackup(withFiles){
   const items=[...S.items.values()];const files={};
   if(withFiles){toast('Preparando arquivos…');for(const it of items.filter(x=>x.type==='material'&&x.kind!=='link')){const b=await getFile(it.id);if(b)files[it.id]={t:b.type,d:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}}}
