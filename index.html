@@ -253,6 +253,9 @@ textarea.in{min-height:90px;resize:vertical}
 .pkh{font-size:13px;font-weight:700;color:#374151;margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
 .pkc{min-height:36px}
 .pkadd{border-style:dashed;color:var(--pri)}
+.prow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.prow select{flex:1;min-width:200px;max-width:320px}
+.prow input{flex:1;min-width:200px}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -977,7 +980,15 @@ const TPL={
   evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['idade','Idade'],['periodo','Período'],['resp','Responsável técnico']],
     secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Dados de aquisição','Resultados dos programas. Use “Inserir gráfico” para colocar os gráficos.'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
   avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['idade','Idade'],['data','Data da avaliação'],['resp','Avaliador(a)']],
-    secs:[['Motivo do encaminhamento',''],['Instrumentos e procedimentos','Observações sobre a aplicação: datas, informantes, condições…','instrumentos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
+    secs:[['Motivo do encaminhamento',''],['Anamnese','Resumo da anamnese: histórico do desenvolvimento, saúde, rotina, escola, terapias anteriores…'],['Procedimentos e Avaliação','Observações sobre a aplicação: datas, informantes, condições…','protocolos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
+  anamnese:{n:'Anamnese',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento / idade'],['inf','Informante(s)'],['data','Data da entrevista']],
+    secs:[['Identificação e composição familiar','Com quem a criança mora, irmãos, rede de apoio…'],['Queixa principal e motivo da procura','O que levou a família a buscar atendimento, quando começaram as preocupações…'],
+      ['Diagnóstico e acompanhamentos','Diagnóstico (quem deu e quando), médicos e terapias que acompanham…'],['Gestação e parto','Intercorrências na gestação, tipo de parto, semanas, peso ao nascer…'],
+      ['Desenvolvimento neuropsicomotor','Sustentou a cabeça, sentou, engatinhou, andou: idades e observações…'],['Linguagem e comunicação','Primeiras palavras, como pede o que quer, compreensão, uso de gestos…'],
+      ['Saúde, medicações e alergias',''],['Alimentação','Seletividade, texturas, autonomia para comer…'],['Sono','Rotina, horários, despertares…'],
+      ['Autocuidado e desfralde','Banho, vestir-se, higiene, uso do banheiro…'],['Comportamento e interesses','Interesses, estereotipias, birras, situações difíceis, o que acalma…'],
+      ['Socialização e brincar','Interação com outras crianças e adultos, tipos de brincadeira…'],['Escola','Série, tipo de escola, apoio em sala, adaptação…'],
+      ['Rotina','Como é um dia típico…'],['Terapias anteriores e atuais',''],['Expectativas da família','O que a família espera do acompanhamento…']]},
   supervisao:{n:'Supervisão / equipe',meta:[['equipe','Equipe / setor'],['periodo','Período'],['resp','Coordenação']],
     secs:[['Casos discutidos','Pacientes discutidos e pontos levantados…'],['Pontos fortes da equipe',''],['Pontos de melhoria',''],['Treinamentos e devolutivas',''],['Encaminhamentos e prazos','']]},
   ata:{n:'Ata de reunião',meta:[['data','Data'],['local','Local'],['part','Participantes']],
@@ -996,11 +1007,11 @@ VIEWS.relatorios=(m,id)=>{
   $$('[data-r]',m).forEach(e=>e.onclick=()=>go('relatorios',e.dataset.r));
 };
 function newReportModal(){
-  modal('Novo relatório',`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.c?'🧩 ':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
-  box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?{pick,sel:[]}:{}))});closeModal();go('relatorios',r.id)}));
+  modal('Novo relatório',`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.c?'<span style="color:#0B4DA8;margin-right:6px;display:inline-flex">'+ico('atendimento',16)+'</span>':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
+  box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?(pick==='protocolos'?{pick,prot:[{v:'',o:''}]}:{pick,sel:[]}):{}))});closeModal();go('relatorios',r.id)}));
 }
 function reportEditor(m,r){
-  (r.secs||[]).forEach(x=>{if(!x.pick&&r.tpl==='avaliacao'&&/^instrumentos/i.test(x.title||'')){x.pick='instrumentos';x.sel=x.sel||[]}});
+  (r.secs||[]).forEach(x=>{if(!x.pick&&r.tpl==='avaliacao'&&/^(instrumentos|procedimentos)/i.test(x.title||'')){x.pick='protocolos';x.prot=[{v:'',o:''}]}});
   const t=TPL[r.tpl]||TPL.branco;let focusSec=null;
   const save=debounce(()=>{put(r);const s=$('#rSv');if(s)s.textContent='Salvo ✓'},500);
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('relatorios')">← Relatórios</button><span class="sp"></span><span class="sm-t mut" id="rSv"></span>
@@ -1013,7 +1024,7 @@ function reportEditor(m,r){
   const drawSecs=()=>{const W=$('#secs');W.innerHTML='';r.secs.forEach((s,i)=>{const d=document.createElement('div');d.className='sec';
     d.innerHTML=`<div class="sh"><input value="${esc(s.title)}" placeholder="Título da seção"><button class="btn sm g" data-a="ai">${SPARK} Claude</button><button class="icb" data-a="up" title="Subir">↑</button><button class="icb" data-a="dn" title="Descer">↓</button><button class="icb" data-a="rm" title="Remover">✕</button></div>
      ${s.pick?'<div class="pk"></div>':''}<div class="ed" contenteditable="true" data-ph="${esc(s.ph||'Escreva aqui…')}">${s.html||''}</div>`;
-    if(s.pick)pickBox($('.pk',d),s,()=>{put(r);$('#rSv').textContent='Salvo ✓'});
+    if(s.pick)(s.pick==='protocolos'?protBox:pickBox)($('.pk',d),s,()=>{put(r);$('#rSv').textContent='Salvo ✓'});
     $('input',d).oninput=e=>{s.title=e.target.value;save()};
     const ed=$('.ed',d);ed.oninput=()=>{s.html=ed.innerHTML;$('#rSv').textContent='…';save()};ed.onfocus=()=>{focusSec=s};
     $('[data-a=ai]',d).onclick=()=>{s.html=ed.innerHTML;put(r);aiSection(r,s,drawSecs)};
@@ -1038,10 +1049,14 @@ function reportEditor(m,r){
 const PICKS={instrumentos:[
   ['Instrumentos de avaliação',['VB-MAPP','ABLLS-R','AFLS','PEAK','Socially Savvy','Portage (IPO)','ESDM – Checklist do Currículo','PEP-3','Vineland-3','M-CHAT-R/F','CARS-2','ADOS-2','ADI-R','SRS-2','ATA – Traços Autísticos','PROTEA-R','IDADI']],
   ['Avaliação funcional e de preferências',['Registro ABC','FAST','QABF','MAS – Escala de Motivação','Análise funcional','Avaliação de preferência (pareada)','Avaliação de preferência (MSWO)','Avaliação de preferência (operante livre)']],
-  ['Procedimentos',['Observação direta naturalística','Observação estruturada','Entrevista com responsáveis','Entrevista com a escola','Anamnese','Análise de documentos e laudos','Linha de base dos programas','Análise de vídeos','Visita domiciliar','Visita escolar']]
+  ['Procedimentos',['Observação direta naturalística','Observação estruturada','Entrevista com a escola','Anamnese','Análise de documentos e laudos','Linha de base dos programas','Análise de vídeos','Visita domiciliar','Visita escolar']]
 ]};
+const PROTOCOLOS=['Observação direta','Portage','VB-MAPP','ABLLS-R','AFLS','Socially Savvy','Social Skills','IDADI','Outro'];
+const protName=x=>x.v==='Outro'?(x.o||'').trim():x.v;
 function secHtml(s){
   if(!s||!s.pick)return (s&&s.html)||'';
+  if(s.pick==='protocolos'){const L=(s.prot||[]).map(protName).filter(Boolean);
+    return (L.length?`<p><b>Protocolo${L.length>1?'s':''} avaliativo${L.length>1?'s':''}:</b> ${L.map(esc).join('; ')}.</p>`:'')+(s.html||'')}
   const sel=s.sel||[],custom=cfg().picks||{},parts=[];
   (PICKS[s.pick]||[]).forEach(([g,opts],gi)=>{const all2=[...opts,...((custom[s.pick]||{})[gi]||[])];const chosen=all2.filter(o=>sel.includes(o));
     if(chosen.length)parts.push(`<p><b>${esc(g)}:</b> ${chosen.map(esc).join('; ')}.</p>`)});
@@ -1060,6 +1075,19 @@ function pickBox(box,s,onChange){
         <p class="sm-t mut">Fica salvo e aparece também nos próximos relatórios.</p>`,
         [{label:'Cancelar'},{label:'Adicionar',cls:'p',fn:mb=>{const v=val(mb,'o');if(!v){toast('Escreva o nome.');return false}
           const arr=c.picks[s.pick][gi]=c.picks[s.pick][gi]||[];if(!arr.includes(v)&&!PICKS[s.pick][gi][1].includes(v))arr.push(v);saveCfg();if(!sel.includes(v))sel.push(v);onChange();draw()}}])})};
+  draw();
+}
+function protBox(box,s,onChange){
+  s.prot=s.prot&&s.prot.length?s.prot:[{v:'',o:''}];
+  const draw=()=>{box.innerHTML=`<div class="pkh">Protocolo avaliativo</div>`+s.prot.map((x,i)=>`<div class="prow">
+      <select class="in" data-i="${i}"><option value="">Selecione o protocolo…</option>${PROTOCOLOS.map(o=>`<option${o===x.v?' selected':''}>${esc(o)}</option>`).join('')}</select>
+      ${x.v==='Outro'?`<input class="in" data-o="${i}" placeholder="Nome do protocolo utilizado" value="${esc(x.o||'')}">`:''}
+      ${s.prot.length>1?`<button class="icb" data-rm="${i}" title="Remover">✕</button>`:''}</div>`).join('')+
+    `<button class="btn sm g" id="pAdd" style="margin-top:4px">+ Adicionar protocolo</button>`;
+    $$('select[data-i]',box).forEach(e=>e.onchange=()=>{const x=s.prot[+e.dataset.i];x.v=e.value;onChange();draw();if(x.v==='Outro')setTimeout(()=>$(`[data-o="${e.dataset.i}"]`,box)?.focus(),30)});
+    $$('[data-o]',box).forEach(e=>e.oninput=()=>{s.prot[+e.dataset.o].o=e.value;onChange()});
+    $$('[data-rm]',box).forEach(e=>e.onclick=()=>{s.prot.splice(+e.dataset.rm,1);onChange();draw()});
+    $('#pAdd',box).onclick=()=>{s.prot.push({v:'',o:''});onChange();draw()}};
   draw();
 }
 function docHtml(title,meta,secs){
