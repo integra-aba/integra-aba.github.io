@@ -256,6 +256,11 @@ textarea.in{min-height:90px;resize:vertical}
 .prow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .prow select{flex:1;min-width:200px;max-width:320px}
 .prow input{flex:1;min-width:200px}
+@media (max-width:640px){
+  .sec .sh{flex-wrap:wrap;row-gap:4px}
+  .sec .sh input{flex:1 1 100%;order:-1}
+  .sec .sh .btn{margin-right:auto}
+}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -978,9 +983,9 @@ function noteEditor(box,n){
 /* =================== RELATÓRIOS =================== */
 const TPL={
   evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['idade','Idade'],['periodo','Período'],['resp','Responsável técnico']],
-    secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Dados de aquisição','Resultados dos programas. Use “Inserir gráfico” para colocar os gráficos.'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
+    secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
   avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['idade','Idade'],['data','Data da avaliação'],['resp','Avaliador(a)']],
-    secs:[['Motivo do encaminhamento',''],['Anamnese','Resumo da anamnese: histórico do desenvolvimento, saúde, rotina, escola, terapias anteriores…'],['Procedimentos e Avaliação','Observações sobre a aplicação: datas, informantes, condições…','protocolos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
+    secs:[['Motivo do encaminhamento',''],['Procedimentos e Avaliação','Observações sobre a aplicação: datas, informantes, condições…','protocolos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
   anamnese:{n:'Anamnese',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento / idade'],['inf','Informante(s)'],['data','Data da entrevista']],
     secs:[['Identificação e composição familiar','Com quem a criança mora, irmãos, rede de apoio…'],['Queixa principal e motivo da procura','O que levou a família a buscar atendimento, quando começaram as preocupações…'],
       ['Diagnóstico e acompanhamentos','Diagnóstico (quem deu e quando), médicos e terapias que acompanham…'],['Gestação e parto','Intercorrências na gestação, tipo de parto, semanas, peso ao nascer…'],
