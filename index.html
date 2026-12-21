@@ -299,6 +299,21 @@ textarea.in{min-height:90px;resize:vertical}
 .bigi{color:#0B4DA8;display:flex;justify-content:center;margin-bottom:8px}
 .mat .ico{color:#0B4DA8;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#E8EFFA}
 svg.i{flex:none;vertical-align:-3px}
+.hsw{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-bottom:-36px;position:relative;z-index:2;flex-wrap:wrap}
+.next.big{padding:22px 24px}
+.next.big .nxi{width:64px;height:64px;border-radius:18px}
+.next.big .nxt{font-size:24px}
+.fab{position:fixed;right:26px;bottom:26px;width:62px;height:62px;border-radius:20px;border:0;background:var(--pri);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(30,111,217,.4);z-index:20}
+.fab:active{transform:scale(.95)}
+.cmg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:#fff;border-radius:18px;box-shadow:var(--sh);padding:16px 18px;text-align:left;min-height:112px}
+.tile .tic2{width:44px;height:44px;border-radius:12px;background:#E8EFFA;color:#0B4DA8;display:grid;place-items:center;margin-bottom:8px}
+.tile .tn{font-size:18px;font-weight:700}
+.tile .ts{font-size:14px;color:var(--mut)}
+.tile .ts.w{color:#C62828;font-weight:600}
+.tile:active{transform:scale(.98)}
+@media (max-width:900px){.hsw{margin-bottom:8px;justify-content:flex-start}.fab{bottom:96px;right:16px}.tiles{grid-template-columns:repeat(2,1fr)}.cmg{grid-template-columns:repeat(2,1fr)}}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -593,7 +608,7 @@ function nextOcc(){const now=new Date();for(let i=0;i<8;i++){const ds=addDays(to
     const st=o.time?startAt(ds,o.time):startAt(ds,'00:00');if(endAt(o)>now&&(o.time||i>0))return o}}return null}
 const VIEWS={};
 let homeTimer=null;
-VIEWS.inicio=(m)=>{
+function homeCompleto(m){
   const c=cfg(),now=new Date(),h=now.getHours(),t=todayS();
   const sau=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   const hoje=itemsOn(t);
@@ -672,6 +687,66 @@ VIEWS.inicio=(m)=>{
     if(q==='tarefas')taskModal(null,()=>render(),{due:t});else if(q==='caderno'){const n=newNote();go('caderno',n.id)}else if(q==='relatorios')newReportModal();else if(q==='slides'){go('slides');setTimeout(newDeckModal,50)}else eventModal(null,{date:t,kind:q},()=>render())});
   $('#bnN')&&($('#bnN').onclick=askNotif);
   $('#bnB')&&($('#bnB').onclick=()=>exportBackup(false));
+  clearInterval(homeTimer);homeTimer=setInterval(()=>{if(route().v==='inicio'&&!$('#modal').classList.contains('on')&&!document.hidden)render();else if(route().v!=='inicio')clearInterval(homeTimer)},60000);
+}
+/* ---- formatos alternativos do Início ---- */
+const HOMES={foco:'Foco no dia',atalhos:'Atalhos',completo:'Completo'};
+function quickCreate(q){const t=todayS();
+  if(q==='tarefas')taskModal(null,()=>render(),{due:t});else if(q==='caderno'){const n=newNote();go('caderno',n.id)}
+  else if(q==='relatorios')newReportModal();else if(q==='slides'){go('slides');setTimeout(newDeckModal,50)}
+  else if(q==='supervisao')newSup('');else if(q==='pacientes')patientModal(null,p=>go('pacientes',p.id));
+  else eventModal(null,{date:t,kind:q},()=>render())}
+function createMenu(){
+  const it=[['atendimento','Atendimento'],['pais','Reunião com pais'],['reuniao','Reunião'],['supervisao','Supervisão'],['tarefas','Tarefa'],['relatorios','Relatório'],['caderno','Anotação'],['pacientes','Paciente'],['slides','Apresentação']];
+  modal('Criar',`<div class="cmg">${it.map(([k,n])=>`<button class="qb" data-q="${k}"><span>${ico(k==='pais'?'pais':k,20)}</span>${n}</button>`).join('')}</div>`,[{label:'Fechar'}],
+   box=>$$('[data-q]',box).forEach(b=>b.onclick=()=>{closeModal();setTimeout(()=>quickCreate(b.dataset.q),0)}));
+}
+function nextBlock(nx,big){const now=new Date(),t=todayS();
+  if(!nx)return `<div class="next${big?' big':''}" style="--c:#9CA3AF"><div class="nxi">${ico('sun',big?30:24)}</div><div><div class="nxl">Próximos 7 dias</div><div class="nxt">Nenhum compromisso marcado</div></div></div>`;
+  const st=nx.time?startAt(nx.ds,nx.time):startAt(nx.ds,'00:00'),live=st<=now&&endAt(nx)>now;
+  const quando=live?'Acontecendo agora':nx.ds===t?untilTxt(st-now):(nx.ds===addDays(t,1)?'Amanhã':fmtLong(nx.ds).replace(/^./,x=>x.toUpperCase()))+(nx.time?' às '+nx.time:'');
+  return `<div class="next clk${big?' big':''}" id="nxC" style="--c:${colorOf(nx)}"><div class="nxi">${ico(icoKey(nx),big?30:24)}</div><div class="sp" style="min-width:0"><div class="nxl">${live?'<span class="live"></span>':''}${esc(quando)}</div>
+    <div class="nxt">${esc(nx.it.title)}</div><div class="nxm">${nx.time?`${ico('clock',14)} ${esc(nx.time)}${nx.k==='ev'&&nx.it.end&&nx.it.end>nx.time?' – '+esc(nx.it.end):''}`:''}${nx.it.place?` &nbsp;${ico('pin',14)} ${esc(nx.it.place)}`:''}</div></div></div>`}
+function bindNext(m,nx){$('#nxC',m)&&($('#nxC',m).onclick=()=>nx.k==='task'?taskModal(nx.it,()=>render()):eventModal(nx.it,{occ:nx.ds},()=>render()))}
+function homeHead(c,extra){const h=new Date().getHours(),t=todayS();const sau=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  let banners='';if('Notification' in window&&Notification.permission==='default')banners=`<div class="banner"><span class="bi">${ico('bell')}</span><div class="sp">Ative os avisos para receber lembretes da agenda neste tablet.</div><button class="btn p sm" id="bnN">Ativar avisos</button></div>`;
+  if(S.items.size>3&&Date.now()-(c.lastBackup||0)>7*864e5)banners+=`<div class="banner"><span class="bi">${ico('download')}</span><div class="sp">Seus dados ficam só neste tablet. Faça uma cópia de segurança.</div><button class="btn sm" id="bnB">Fazer backup</button></div>`;
+  return `<div class="hhd"><div class="sp"><div class="stripe" style="width:120px;margin-bottom:12px"></div><h1>${sau}${c.nome?', '+esc(c.nome.split(' ')[0]):''}!</h1>
+    <p class="sub" style="margin:2px 0 0">${esc(fmtLong(t).replace(/^./,x=>x.toUpperCase()))}${extra?' · '+esc(extra):''}</p></div></div>${banners}`}
+function bindHead(m){$('#bnN',m)&&($('#bnN',m).onclick=askNotif);$('#bnB',m)&&($('#bnB',m).onclick=()=>exportBackup(false))}
+function homeFoco(m){
+  const c=cfg(),t=todayS(),now=new Date(),hoje=itemsOn(t),nx=nextOcc();
+  const tk=all('task').filter(x=>!x.done&&x.due&&x.due<=t).sort(taskSort);
+  const nEv=hoje.filter(o=>o.k==='ev').length;
+  m.innerHTML=homeHead(c,nEv?`${nEv} compromisso${nEv>1?'s':''} hoje`:'Dia livre')+`
+   ${nextBlock(nx,true)}
+   <div class="hgrid" style="margin-top:16px"><div class="card"><div class="row"><h2 class="sp">Hoje</h2><button class="btn sm" data-go="agenda">Agenda ${ico('arrow',14)}</button></div><div id="tl"></div></div>
+    <div class="card"><div class="row"><h2 class="sp">Tarefas de hoje</h2><button class="btn sm" data-go="tarefas">Todas ${ico('arrow',14)}</button></div><div id="tp"></div></div></div>
+   <button class="fab" id="fab" aria-label="Criar">${ico('plus',28)}</button>`;
+  const TL=$('#tl');const evs=hoje.filter(o=>o.k==='ev');
+  if(!evs.length)TL.innerHTML=`<div class="empty"><div style="color:#F5B800">${ico('sun',34)}</div>Nada marcado para hoje.</div>`;
+  else evs.forEach(o=>{const r=occRow(o,()=>render());if(endAt(o)<=now)r.classList.add('past');TL.appendChild(r)});
+  if(tk.length)$('#tp').append(...tk.slice(0,6).map(x=>taskRow(x,()=>render())));else $('#tp').innerHTML=`<div class="empty sm-t"><div style="color:var(--grn)">${ico('done',30)}</div>Nenhuma tarefa para hoje.</div>`;
+  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));$('#fab').onclick=createMenu;bindNext(m,nx);bindHead(m);
+}
+function homeAtalhos(m){
+  const c=cfg(),t=todayS(),nx=nextOcc();
+  const nEv=itemsOn(t).filter(o=>o.k==='ev').length,pend=all('task').filter(x=>!x.done),late=pend.filter(x=>x.due&&x.due<t).length;
+  const mes=t.slice(0,7),supM=all('superv').filter(s=>(s.date||'').startsWith(mes)&&!supEmpty(s)).length;
+  const T=[['agenda','Agenda',nEv?`${nEv} hoje`:'Nada hoje'],['pacientes','Pacientes',`${all('patient').filter(p=>p.ativo!==false).length} ativos`],
+    ['supervisao','Supervisão',`${supM} este mês`],['relatorios','Relatórios',`${all('report').length} no total`],
+    ['tarefas','Tarefas',pend.length?`${pend.length} pendente${pend.length>1?'s':''}${late?` · ${late} atrasada${late>1?'s':''}`:''}`:'Em dia',late>0],
+    ['estudar','Estudar',`${all('material').filter(x=>x.status==='estudando').length} em estudo`],['caderno','Caderno',`${all('note').length} anotaç${all('note').length===1?'ão':'ões'}`],
+    ['slides','Slides',`${all('deck').length} apresentaç${all('deck').length===1?'ão':'ões'}`],['graficos','Gráficos',`${all('chart').length} gráfico${all('chart').length===1?'':'s'}`]];
+  m.innerHTML=homeHead(c)+`${nextBlock(nx,false)}
+   <div class="tiles">${T.map(([k,n,sub,w])=>`<button class="tile" data-go="${k}"><span class="tic2">${ico(k,24)}</span><span class="tn">${n}</span><span class="ts${w?' w':''}">${esc(sub)}</span></button>`).join('')}</div>
+   <button class="fab" id="fab" aria-label="Criar">${ico('plus',28)}</button>`;
+  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));$('#fab').onclick=createMenu;bindNext(m,nx);bindHead(m);
+}
+VIEWS.inicio=(m)=>{
+  const L=cfg().homeLayout||'completo';({foco:homeFoco,atalhos:homeAtalhos}[L]||homeCompleto)(m);
+  m.insertAdjacentHTML('afterbegin',`<div class="hsw"><span class="sm-t mut">Visual:</span>${Object.entries(HOMES).map(([k,n])=>`<button class="chip${k===L?' on':''}" data-hl="${k}">${n}</button>`).join('')}</div>`);
+  $$('[data-hl]',m).forEach(b=>b.onclick=()=>{cfg().homeLayout=b.dataset.hl;saveCfg();render()});
   clearInterval(homeTimer);homeTimer=setInterval(()=>{if(route().v==='inicio'&&!$('#modal').classList.contains('on')&&!document.hidden)render();else if(route().v!=='inicio')clearInterval(homeTimer)},60000);
 };
 function occRow(o,after){
