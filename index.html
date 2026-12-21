@@ -20,6 +20,10 @@ button{cursor:pointer}
 #app{display:flex;height:100%}
 #side{width:232px;flex:none;background:#0B4DA8 url(puzzle.svg) repeat;background-size:200px;display:flex;flex-direction:column;padding:14px 12px;gap:6px;overflow:auto;box-shadow:inset -1px 0 0 rgba(0,0,0,.08)}
 #side .nav{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#side .ngh{margin:8px 4px 0;align-self:flex-start;background:rgba(11,46,102,.88);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px}
+#side .nsr{color:#6B7280}#side .nsr kbd{margin-left:auto;font:600 12px system-ui;border:1px solid #D1D5DB;border-radius:6px;padding:1px 6px;color:#6B7280}
+#side .sp{flex:1;min-height:6px}
+.gsr{margin-top:10px;max-height:60vh;overflow:auto}.gsi{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px}.gsi:hover{background:#F1F5FC}.gic{width:34px;height:34px;border-radius:9px;background:#E8EFFA;color:#0B4DA8;display:grid;place-items:center;flex:none}.gsi mark{background:#FFF3B0;padding:0 1px}
 #side .brand{font-weight:700;font-size:19px;padding:12px 10px;margin-bottom:8px;color:var(--tx);display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #side .brand .lg{width:50px;height:50px;border-radius:12px;margin:-4px}
 .stripe{height:6px;border-radius:6px;background:linear-gradient(90deg,#FFD400 0 25%,#F23D3D 25% 50%,#4BA3F5 50% 75%,#0B4DA8 75%)}
@@ -369,7 +373,7 @@ svg.i{flex:none;vertical-align:-3px}
 @media (max-width:900px){
   #app{flex-direction:column-reverse}
   #side{width:auto;flex-direction:row;padding:8px 6px 6px;overflow-x:auto;gap:4px;flex:none;background-size:120px}
-  #side .brand,#side .stripe,#side .nav .lb2{display:none}
+  #side .brand,#side .stripe,#side .nav .lb2,#side .ngh,#side .sp{display:none}
   .nav .ic{width:34px;height:34px}
   .nav{flex-direction:column;gap:0;font-size:11px;padding:6px 8px;min-width:64px;align-items:center}
   .nav .bd{position:absolute;margin:0 0 0 22px}
@@ -497,15 +501,18 @@ const ICO={
   config:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>'
 };
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-const NAV=[
-  ['inicio','','Início'],['agenda','','Agenda'],['pacientes','','Pacientes'],['supervisao','','Supervisão'],['relatorios','','Relatórios'],['tarefas','','Tarefas'],['estudar','','Estudar'],
-  ['caderno','','Caderno'],['slides','','Slides'],['graficos','','Gráficos'],['config','','Ajustes']
-];
+const NAVG=[['',[['inicio','Início'],['agenda','Agenda'],['tarefas','Tarefas']]],
+  ['Clínica',[['pacientes','Pacientes'],['supervisao','Supervisão'],['relatorios','Relatórios']]],
+  ['Meu espaço',[['estudar','Estudar'],['caderno','Caderno'],['slides','Slides']]]];
+const NAV=[...NAVG.flatMap(([,L])=>L.map(([k,n])=>[k,'',n])),['config','','Ajustes']];
+const NAVPARENT={graficos:'relatorios'};
+const navBtn=(k,n,cur)=>`<button class="nav${cur===k||NAVPARENT[cur]===k?' on':''}" data-go="${k}" aria-label="${n}"><span class="ic">${svgI(k)}</span><span class="lb2">${n}</span>${k==='tarefas'?'<span class="bd" id="bdT" hidden></span>':''}</button>`;
 function renderNav(){
   const cur=route().v;
   $('#side').innerHTML=`<div class="brand"><img src="logo.svg" alt="" class="lg"><div>Integra ABA<small>${esc(cfg().nome?('de '+cfg().nome):'organizador pessoal')}</small></div></div>`+
-   NAV.map(([k,i,n])=>`<button class="nav${cur===k?' on':''}" data-go="${k}" aria-label="${n}"><span class="ic">${svgI(k)}</span><span class="lb2">${n}</span>${k==='tarefas'?'<span class="bd" id="bdT" hidden></span>':''}</button>`).join('');
-  $$('#side .nav').forEach(b=>b.onclick=()=>go(b.dataset.go));
+   `<button class="nav nsr" id="gsB" aria-label="Buscar"><span class="ic">${svgI('search')}</span><span class="lb2">Buscar</span><kbd class="lb2">/</kbd></button>`+
+   NAVG.map(([g,L])=>(g?`<div class="ngh">${g}</div>`:'')+L.map(([k,n])=>navBtn(k,n,cur)).join('')).join('')+'<div class="sp"></div>'+navBtn('config','Ajustes',cur);
+  $$('#side .nav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('#gsB').onclick=searchModal;
   updBadges();
 }
 function updBadges(){const b=$('#bdT');if(!b)return;const t=todayS();const n=all('task').filter(x=>!x.done&&x.due&&x.due<=t).length;b.hidden=!n;b.textContent=n}
@@ -855,7 +862,7 @@ VIEWS.agenda=(m)=>{
   $('#agIcs').onclick=()=>{const list=[...all('event').map(it=>({it,isTask:false})),...all('task').filter(x=>x.due&&!x.done).map(it=>({it,isTask:true}))];
     if(!list.length)return toast('A agenda está vazia.');download('agenda-integra-aba.ics',icsFor(list));toast('Arquivo .ics baixado.')};
 };
-const PATK=['atendimento','pais'];
+const PATK=['atendimento','pais','supervisao'];
 function eventModal(ev,pre={},after){
   const isNew=!ev;const e=Object.assign({},ev||{kind:pre.kind||'reuniao',date:pre.date||todayS(),start:'09:00',end:'10:00',remind:'30',rep:'none',patient:pre.patient||''},pre.draft||{});
   const pn=e.patient&&get(e.patient)?get(e.patient).nome:'';
@@ -1939,6 +1946,7 @@ const splitAlvos=t=>String(t||'').split(/[;\n]/).map(s=>s.trim()).filter(Boolean
 
 /* status do atendimento (por dia, também nos repetidos) */
 function statusPill(o,after){const it=o.it;if(o.k!=='ev'||!PATK.includes(it.kind)||o.ds>todayS())return null;
+  if(it.kind==='supervisao'){const s=all('superv').find(x=>x.ev===it.id&&x.date===o.ds&&!supEmpty(x)),b=document.createElement('button');b.className='stp'+(s?' on':'');if(s){b.style.background='#7E3FBF';b.textContent='Ver registro'}else b.textContent='Registrar supervisão';b.onclick=e=>{e.stopPropagation();supFromEvent(it,o.ds)};return b}
   const st=(it.st||{})[o.ds],b=document.createElement('button');b.className='stp'+(st?' on':'');
   if(st){b.style.background=EST[st][1];b.textContent=EST[st][0]}else b.textContent='Marcar presença';
   b.onclick=e=>{e.stopPropagation();modal('Como foi este atendimento?',`<p class="mut sm-t" style="margin-top:0">${esc(it.title)} · ${esc(fmtD(o.ds))}</p><div class="stg">${Object.entries(EST).map(([k,[n,c]])=>`<button class="btn${st===k?' p':''}" data-st="${k}" style="border-left:6px solid ${c}">${n}</button>`).join('')}</div>`,
@@ -2122,14 +2130,16 @@ VIEWS.supervisao=(m,id)=>{
   L.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.updated-a.updated);
   let lastM='',html='';L.forEach(s=>{const d=parseD(s.date),k=d.getFullYear()+'-'+d.getMonth();if(k!==lastM){html+=`<div class="mh">${MESES[d.getMonth()][0].toUpperCase()+MESES[d.getMonth()].slice(1)} ${d.getFullYear()}</div>`;lastM=k}html+=supCard(s,false)});
   const pp=pats().filter(p=>all('superv').some(s=>s.patient===p.id));
+  const PD=supPending();
   m.innerHTML=`<div class="top"><h1>Supervisão</h1><button class="btn p" id="svNew">${ico('plus',16)} Nova supervisão</button></div>
+   ${PD.length?`<div class="card" style="margin-bottom:14px;border-left:5px solid #7E3FBF"><h2 style="margin-bottom:6px">Marcadas na agenda, sem registro</h2>${PD.map((o,i)=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--ln)"><span class="sp"><b>${esc(o.it.title)}</b> <span class="sm-t mut">· ${esc(fmtD(o.ds))}${o.it.start?' '+esc(o.it.start):''}</span></span><button class="btn sm p" data-pdi="${i}">Registrar</button></div>`).join('')}</div>`:''}
    <div class="card" style="margin-bottom:14px"><div class="row wrap">
      <select class="in" id="svP" style="width:auto;min-width:200px"><option value="">Todos os pacientes</option>${pp.map(p=>`<option value="${p.id}"${p.id===SVF.p?' selected':''}>${esc(p.nome)}</option>`).join('')}</select>
      <select class="in" id="svA" style="width:auto;min-width:160px"><option value="">Todas as ATs</option>${atNames().map(a=>`<option${a===SVF.at?' selected':''}>${esc(a)}</option>`).join('')}</select>
      ${[['','Todas'],['direta','Diretas'],['indireta','Indiretas']].map(([k,n])=>`<button class="chip${SVF.mod===k?' on':''}" data-md="${k}">${n}</button>`).join('')}
      <span class="sm-t mut" style="margin-left:auto">${L.length} registro${L.length!==1?'s':''}</span></div></div>
    ${L.length?html:`<div class="card empty"><div style="color:#7E3FBF">${ico('supervisao',36)}</div>Registre aqui cada supervisão: paciente, modalidade, programas evoluídos, orientações à AT e observações.<br>Tudo fica também na pasta do paciente.</div>`}`;
-  $('#svNew').onclick=()=>newSup(SVF.p||'');
+  $('#svNew').onclick=()=>newSup(SVF.p||'');$$('[data-pdi]',m).forEach(b=>b.onclick=()=>{const o=PD[+b.dataset.pdi];supFromEvent(o.it,o.ds)});
   $('#svP').onchange=e=>{SVF.p=e.target.value;render()};$('#svA').onchange=e=>{SVF.at=e.target.value;render()};
   $$('[data-md]',m).forEach(b=>b.onclick=()=>{SVF.mod=b.dataset.md;render()});
   $$('[data-sv]',m).forEach(e=>e.onclick=ev=>{ev.preventDefault();go('supervisao',e.dataset.sv)});
@@ -2224,7 +2234,7 @@ VIEWS.relatorios=(m,id)=>{
       ${sem.length?`<div class="card clk fold" id="fSem"><span class="fic" style="background:#F3F4F6;color:#6B7280">${ico('folder',26)}</span><div><div class="t" style="font-weight:700">Sem paciente</div><div class="sm-t mut">${sem.length} relatório${sem.length>1?'s':''}</div></div></div>`:''}</div>`}
   else{let L=A;if(RL.sem)L=L.filter(r=>!r.patient||!get(r.patient));L.sort((a,b)=>b.updated-a.updated);
     body=(RL.sem?`<div class="info" style="margin-bottom:12px">Mostrando só relatórios sem paciente. <a href="#" id="rAll">Ver todos</a></div>`:'')+`<div class="grid g3">${L.map(r=>repCard(r,true)).join('')}</div>`}
-  m.innerHTML=`<div class="top"><h1>Relatórios</h1><button class="btn p" id="rNew">${ico('plus',16)} Novo relatório</button></div>
+  m.innerHTML=`<div class="top"><h1>Relatórios</h1><button class="btn" onclick="go('graficos')">${ico('graficos',16)} Gráficos livres</button><button class="btn p" id="rNew">${ico('plus',16)} Novo relatório</button></div>
    ${A.length?`<div class="row" style="gap:8px;margin-bottom:14px"><button class="chip${RL.tab==='pastas'?' on':''}" data-rt="pastas">${ico('folder',15)} Pastas por paciente</button><button class="chip${RL.tab==='todos'?' on':''}" data-rt="todos">Todos os relatórios</button></div>`:''}${body}`;
   $('#rNew').onclick=()=>newReportModal();
   $$('[data-rt]',m).forEach(b=>b.onclick=()=>{RL={tab:b.dataset.rt,sem:false};render()});
@@ -2349,6 +2359,42 @@ function protBox(box,s,onChange){
       <div class="row wrap"><button class="btn sm g" data-dadd="${i}">+ Domínio</button><button class="btn sm p" data-mkp="${i}">${ico('plus',14)} Criar programas desta avaliação</button></div></details>`};
   draw();
 }
+/* ---- busca geral ---- */
+function searchIndex(){const L=[],add=(kind,it,title,text,open,sub)=>L.push({kind,it,title:title||'Sem título',text:text||'',open,sub:sub||''});
+  const pn=id=>{const p=get(id);return p?p.nome:''};
+  all('patient').forEach(p=>add('Paciente',p,p.nome,[p.conv,p.respl,p.diag,p.med,p.at,p.obs].join(' '),()=>go('pacientes',p.id),[p.conv,ageText(p.nasc)].filter(Boolean).join(' · ')));
+  all('report').forEach(r=>add('Relatório',r,r.title,Object.values(r.meta||{}).join(' ')+' '+(r.secs||[]).map(s=>s.title+' '+stripHtml(secHtml(s))).join(' '),()=>go('relatorios',r.id),(TPL[r.tpl]||TPL.branco).n+(r.patient?' · '+pn(r.patient):'')));
+  all('superv').forEach(s=>add('Supervisão',s,'Supervisão – '+(pn(s.patient)||s.pname||'sem paciente'),[s.at,stripHtml(s.prog),stripHtml(s.ori),stripHtml(s.obs)].join(' '),()=>go('supervisao',s.id),fmtD(s.date)+(s.at?' · AT '+s.at:'')));
+  all('prog').forEach(g=>add('Programa',g,g.name,[g.area,g.obj,g.proc,g.ex,(g.alvos||[]).map(a=>a.n).join(' ')].join(' '),()=>{PF.tab='gr';go('pacientes',g.patient);setTimeout(()=>progDetail(g,()=>render()),250)},pn(g.patient)+(g.area?' · '+g.area:'')));
+  all('note').forEach(n=>add('Anotação',n,n.title,stripHtml(n.html),()=>go('caderno',n.id)));
+  all('material').forEach(x=>add('Estudo',x,x.title,[x.fname,x.url,x.notes].join(' '),()=>go('estudar',x.id)));
+  all('deck').forEach(d=>add('Slides',d,d.title,(d.slides||[]).map(s=>Object.values(s).filter(v=>typeof v==='string').join(' ')).join(' '),()=>go('slides',d.id)));
+  all('chart').forEach(c=>add('Gráfico',c,c.title,(c.labels||[]).join(' '),()=>go('graficos',c.id)));
+  all('task').forEach(t=>add('Tarefa',t,t.title,t.notes||'',()=>taskModal(t,()=>render()),t.due?'até '+fmtD(t.due):''));
+  all('event').forEach(e=>add('Agenda',e,e.title,[e.place,e.notes,pn(e.patient)].join(' '),()=>eventModal(e,{},()=>render()),fmtD(e.date)+(e.start?' '+e.start:'')+(e.rep&&e.rep!=='none'?' · repete':'')));
+  return L}
+const SICO={Paciente:'pacientes',Relatório:'relatorios',Supervisão:'supervisao',Programa:'graficos',Anotação:'caderno',Estudo:'estudar',Slides:'slides',Gráfico:'graficos',Tarefa:'tarefas',Agenda:'agenda'};
+function searchModal(){let L=null;
+  modal('Buscar',`<input class="in" id="gsQ" placeholder="Paciente, relatório, programa, anotação…" autocomplete="off" style="font-size:18px"><div id="gsR" class="gsr"><p class="sm-t mut">Digite pelo menos 2 letras. Busca em pacientes, relatórios, supervisões, programas, caderno, estudos, slides, tarefas e agenda.</p></div>`,[{label:'Fechar'}],
+    box=>{const q=$('#gsQ',box),R=$('#gsR',box);setTimeout(()=>q.focus(),60);
+      const run=()=>{const t=norm(q.value).trim();if(t.length<2){R.innerHTML='<p class="sm-t mut">Digite pelo menos 2 letras.</p>';return}
+        L=L||searchIndex();const W=t.split(/\s+/);
+        const hits=L.map(x=>{const a=norm(x.title),b=norm(x.text),c=norm(x.sub);if(!W.every(w=>a.includes(w)||b.includes(w)||c.includes(w)))return null;
+          const sc=(a.startsWith(t)?3:0)+(W.every(w=>a.includes(w))?2:0)+(c.includes(t)?1:0);return Object.assign({sc},x)}).filter(Boolean).sort((a,b)=>b.sc-a.sc||(b.it.updated||0)-(a.it.updated||0)).slice(0,40);
+        if(!hits.length){R.innerHTML='<p class="sm-t mut">Nada encontrado.</p>';return}
+        const snip=x=>{const b=x.text,nb=norm(b),i=nb.indexOf(W[0]);if(i<0||norm(x.title).includes(W[0]))return '';const s=Math.max(0,i-40);return (s?'…':'')+esc(b.slice(s,i))+'<mark>'+esc(b.slice(i,i+W[0].length))+'</mark>'+esc(b.slice(i+W[0].length,i+90))+'…'};
+        R.innerHTML=hits.map((x,i)=>`<div class="gsi clk" data-gi="${i}"><span class="gic">${ico(SICO[x.kind]||'search',18)}</span><div style="min-width:0;flex:1"><div class="ell"><b>${esc(x.title)}</b> <span class="pill">${x.kind}</span></div>${x.sub?`<div class="sm-t mut ell">${esc(x.sub)}</div>`:''}${snip(x)?`<div class="sm-t ell">${snip(x)}</div>`:''}</div></div>`).join('');
+        $$('[data-gi]',R).forEach(e=>e.onclick=()=>{const x=hits[+e.dataset.gi];closeModal();x.open()})};
+      q.oninput=debounce(run,150);q.onkeydown=e=>{if(e.key==='Enter'){const f=$('[data-gi]',R);if(f)f.click()}}})}
+document.addEventListener('keydown',e=>{if(LK.locked)return;const tg=e.target,typing=tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable);
+  if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!typing&&!$('#modal').classList.contains('on'))){e.preventDefault();searchModal()}});
+
+/* ---- supervisão marcada na agenda → registro no setor ---- */
+function supFromEvent(ev,ds){let s=all('superv').find(x=>x.ev===ev.id&&x.date===ds);
+  if(!s){const p=get(ev.patient);s=put({id:uid(),type:'superv',patient:p?p.id:'',pname:p?p.nome:'',date:ds,mod:'direta',at:p&&p.at||'',prog:'',ori:'',obs:'',ev:ev.id})}
+  go('supervisao',s.id)}
+function supPending(){const t=todayS(),out=[];for(let i=-14;i<=0;i++){const ds=addDays(t,i);const nowHM=new Date().toTimeString().slice(0,5);itemsOn(ds).forEach(o=>{if(i===0&&o.time&&o.time>nowHM)return;if(o.k==='ev'&&o.it.kind==='supervisao'&&!all('superv').some(s=>s.ev===o.it.id&&s.date===ds&&!supEmpty(s)))out.push(o)})}return out.reverse()}
+
 /* ---- identidade profissional nos documentos ---- */
 const dataExt=s=>{const d=parseD(s);return d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear()};
 const profTitle=c=>[c.prof||'Psicóloga',c.crp?'CRP '+c.crp:''].filter(Boolean).join(' – ');
@@ -2498,12 +2544,12 @@ function chartPng(c,W=1400,H=788){return new Promise(res=>{const img=new Image()
   img.onerror=()=>res('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 function pickChart(fn,pid){const A=autoCharts(pid),L=[...A,...all('chart')];if(!L.length){modal('Nenhum gráfico ainda','<p>Registre programas, avaliações ou presença na pasta do paciente, ou crie um gráfico na aba <b>Gráficos</b>.</p>',[{label:'Fechar'},{label:'Ir para Gráficos',cls:'p',fn:()=>go('graficos')}]);return}
-  modal('Escolha o gráfico',`<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${L.map((c,i)=>`<div class="chartbox clk" data-ci="${i}">${chartSVG(c)}<div class="sm-t" style="padding:4px">${A.includes(c)?'<span class="pill">Do paciente</span> ':''}${esc(c.title||'Sem título')}</div></div>`).join('')}</div>`,[{label:'Cancelar'}],
+  modal('Escolha o gráfico',`<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${L.map((c,i)=>`<div class="chartbox clk" data-ci="${i}">${chartSVG(c)}<div class="sm-t" style="padding:4px">${A.includes(c)?'<span class="pill">Do paciente</span> ':''}${esc(c.title||'Sem título')}</div></div>`).join('')}</div>`,[{label:'Criar gráfico do zero',fn:()=>go('graficos')},{label:'Cancelar'}],
   box=>$$('[data-ci]',box).forEach(e=>e.onclick=()=>{closeModal();fn(L[+e.dataset.ci])}))}
 VIEWS.graficos=(m,id)=>{
   if(id&&get(id))return chartEditor(m,get(id));
   const L=all('chart').sort((a,b)=>b.updated-a.updated);
-  m.innerHTML=`<div class="top"><h1>Gráficos</h1><button class="btn p" id="cNew">+ Novo gráfico</button></div>
+  m.innerHTML=`<div class="top"><button class="btn" onclick="go('relatorios')">← Relatórios</button><h1>Gráficos livres</h1><button class="btn p" id="cNew">+ Novo gráfico</button></div>
    ${L.length?`<div class="grid g3">${L.map(c=>`<div class="card clk" data-c="${c.id}" style="padding:8px"><div class="chartbox" style="border:0">${chartSVG(c)}</div><div style="font-weight:600;padding:4px 6px">${esc(c.title||'Sem título')}</div></div>`).join('')}</div>`
    :'<div class="card empty"><div class="bigi"><svg class="i" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>Monte gráficos de barras, linha, pizza e gráficos de ABA com linha de base e intervenção.<br>Depois use nos relatórios e slides.</div>'}`;
   $('#cNew').onclick=()=>modal('Novo gráfico',`<p class="mut">Comece por um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(CTPL).map(([k,t])=>`<button class="btn" style="white-space:normal;text-align:left;justify-content:flex-start;min-height:56px" data-t="${k}">${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],

@@ -45,3 +45,9 @@ Decidido: só a Kauane no teste, em tablet, celular, computador da clínica e co
 - Seleção rápida também em "Estratégias e procedimentos" (Evolução): reforçamento, DTT, NET, modelagem…
 - Campo de paciente também no tipo "Supervisão" da agenda.
 - Conferir com a Kauane a lista de protocolos e de instrumentos.
+
+## Bloco 4 — FEITO
+- Menu em grupos (dia a dia, Clínica, Meu espaço) com Ajustes no fim; Gráficos livres foram para dentro de Relatórios (e do "Inserir gráfico").
+- Busca geral (botão Buscar, tecla / ou Ctrl+K) em pacientes, relatórios, supervisões, programas, caderno, estudos, slides, tarefas e agenda.
+- Supervisão marcada na agenda com paciente → "Registrar supervisão" abre o registro já preenchido; o setor de Supervisão lista as marcadas sem registro (últimos 14 dias).
+- Aguardando da Kauane: programas dos níveis 2 e 3 do VB-MAPP (colar em Ajustes → Biblioteca de programas).
