@@ -314,6 +314,26 @@ svg.i{flex:none;vertical-align:-3px}
 .tile .ts.w{color:#C62828;font-weight:600}
 .tile:active{transform:scale(.98)}
 @media (max-width:900px){.hsw{margin-bottom:8px;justify-content:flex-start}.fab{bottom:96px;right:16px}.tiles{grid-template-columns:repeat(2,1fr)}.cmg{grid-template-columns:repeat(2,1fr)}}
+#lock{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:#0B4DA8;overflow:auto}
+#lock .lkbg{position:absolute;inset:0;background:url(puzzle.svg) 0 0/220px;opacity:.22}
+#lock::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(11,77,168,.35),rgba(11,40,96,.85))}
+.lkb{position:relative;z-index:1;text-align:center;width:100%;max-width:380px;background:#fff;border-radius:28px;padding:30px 28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.lkl{width:92px;height:92px;border-radius:24px;box-shadow:0 8px 24px rgba(11,77,168,.25)}
+.lkt{font-size:24px;font-weight:800;color:#0B4DA8;margin-top:12px;letter-spacing:-.01em}
+.lkh{font-size:19px;font-weight:700;color:var(--tx)}
+.lkm{color:var(--mut);margin:4px 0 0;font-size:15px;min-height:22px}
+.lkd{display:flex;gap:14px;justify-content:center;margin:18px 0 22px}
+.lkd i{width:16px;height:16px;border-radius:99px;border:2px solid #0B4DA8;display:block;transition:background .12s}
+.lkd i.on{background:#0B4DA8}
+.lkd.err{animation:shk .4s}
+.lkd.err i{border-color:#E53935}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lkp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:290px;margin:0 auto}
+.lkp button{height:62px;border-radius:99px;border:0;background:#E8EFFA;color:#0B4DA8;font-size:25px;font-weight:700}
+.lkp button:active{background:#0B4DA8;color:#fff;transform:scale(.96)}
+.lkf{border:0;background:none;color:#0B4DA8;font-weight:600;margin-top:16px;padding:8px;font-size:15px}
+.rcode{font:700 24px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;background:#F3F7FE;border:2px dashed #0B4DA8;border-radius:12px;padding:16px;margin:12px 0;color:#0B4DA8}
+.trl{max-height:55vh;overflow:auto}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -394,12 +414,12 @@ function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('meu-espa
 function idbReq(store,mode,fn){return new Promise((res,rej)=>{if(!S.idb)return res(null);try{const t=S.idb.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q?q.result:null);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
 async function loadAll(){const arr=await idbReq('items','readonly',s=>s.getAll());(arr||[]).forEach(i=>S.items.set(i.id,i))}
 function put(it){it.updated=Date.now();if(!it.created)it.created=it.updated;S.items.set(it.id,it);idbReq('items','readwrite',s=>s.put(it)).catch(e=>toast('Não consegui salvar: '+e));updBadges();return it}
-function del(id){S.items.delete(id);idbReq('items','readwrite',s=>s.delete(id)).catch(()=>{});updBadges()}
+function del(id){const it=S.items.get(id);if(!it)return;if(it.type==='settings')return;it.deleted=Date.now();put(it)}
 async function putFile(id,blob){if(!S.idb){S.memFiles.set(id,blob);return}await idbReq('files','readwrite',s=>s.put(blob,id))}
 async function getFile(id){if(!S.idb)return S.memFiles.get(id);return idbReq('files','readonly',s=>s.get(id))}
 async function delFile(id){if(!S.idb){S.memFiles.delete(id);return}await idbReq('files','readwrite',s=>s.delete(id))}
-const all=t=>[...S.items.values()].filter(i=>i.type===t);
-const get=id=>S.items.get(id);
+const all=t=>[...S.items.values()].filter(i=>i.type===t&&!i.deleted);
+const get=id=>{const i=S.items.get(id);return i&&!i.deleted?i:undefined};
 function cfg(){let c=get('settings');if(!c){c={id:'settings',type:'settings',nome:'Kauane Dias',clinica:'',fired:{},lastBackup:0,gcalDone:false};S.items.set(c.id,c)}return c}
 function saveCfg(){put(cfg())}
 
@@ -628,6 +648,7 @@ function homeCompleto(m){
   let banners='';
   if('Notification' in window&&Notification.permission==='default')banners+=`<div class="banner"><span class="bi">${ico('bell')}</span><div class="sp">Ative os avisos para receber lembretes da agenda neste tablet.</div><button class="btn p sm" id="bnN">Ativar avisos</button></div>`;
   if(S.items.size>3&&Date.now()-(c.lastBackup||0)>7*864e5)banners+=`<div class="banner"><span class="bi">${ico('download')}</span><div class="sp">Seus dados ficam só neste tablet. Faça uma cópia de segurança de vez em quando.</div><button class="btn sm" id="bnB">Fazer backup agora</button></div>`;
+  if(!lockOn()&&all('patient').length)banners+=`<div class="banner"><span class="bi">${ico('lock')}</span><div class="sp">Proteja os dados dos pacientes com um PIN.</div><button class="btn sm" id="bnP">Criar PIN</button></div>`;
   const stat=(k,n,l,sub,go2,warn)=>`<div class="stat clk" data-go="${go2}"><span class="si${warn?' w':''}">${ico(k,20)}</span><div><div class="sn">${n}</div><div class="sl2">${l}</div>${sub?`<div class="ss${warn?' w':''}">${sub}</div>`:''}</div></div>`;
   // próximos 7 dias
   const week=[...Array(7)].map((_,i)=>{const ds=addDays(t,i),its=itemsOn(ds).filter(o=>!(o.k==='task'&&o.it.done)),d=parseD(ds);
@@ -686,7 +707,7 @@ function homeCompleto(m){
   $$('[data-q]',m).forEach(b=>b.onclick=()=>{const q=b.dataset.q;
     if(q==='tarefas')taskModal(null,()=>render(),{due:t});else if(q==='caderno'){const n=newNote();go('caderno',n.id)}else if(q==='relatorios')newReportModal();else if(q==='slides'){go('slides');setTimeout(newDeckModal,50)}else eventModal(null,{date:t,kind:q},()=>render())});
   $('#bnN')&&($('#bnN').onclick=askNotif);
-  $('#bnB')&&($('#bnB').onclick=()=>exportBackup(false));
+  $('#bnB')&&($('#bnB').onclick=()=>exportBackup(false,true));$('#bnP')&&($('#bnP').onclick=pinSetupModal);
   clearInterval(homeTimer);homeTimer=setInterval(()=>{if(route().v==='inicio'&&!$('#modal').classList.contains('on')&&!document.hidden)render();else if(route().v!=='inicio')clearInterval(homeTimer)},60000);
 }
 /* ---- formatos alternativos do Início ---- */
@@ -711,9 +732,10 @@ function bindNext(m,nx){$('#nxC',m)&&($('#nxC',m).onclick=()=>nx.k==='task'?task
 function homeHead(c,extra){const h=new Date().getHours(),t=todayS();const sau=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
   let banners='';if('Notification' in window&&Notification.permission==='default')banners=`<div class="banner"><span class="bi">${ico('bell')}</span><div class="sp">Ative os avisos para receber lembretes da agenda neste tablet.</div><button class="btn p sm" id="bnN">Ativar avisos</button></div>`;
   if(S.items.size>3&&Date.now()-(c.lastBackup||0)>7*864e5)banners+=`<div class="banner"><span class="bi">${ico('download')}</span><div class="sp">Seus dados ficam só neste tablet. Faça uma cópia de segurança.</div><button class="btn sm" id="bnB">Fazer backup</button></div>`;
+  if(!lockOn()&&all('patient').length)banners+=`<div class="banner"><span class="bi">${ico('lock')}</span><div class="sp">Proteja os dados dos pacientes com um PIN.</div><button class="btn sm" id="bnP">Criar PIN</button></div>`;
   return `<div class="hhd"><div class="sp"><div class="stripe" style="width:120px;margin-bottom:12px"></div><h1>${sau}${c.nome?', '+esc(c.nome.split(' ')[0]):''}!</h1>
     <p class="sub" style="margin:2px 0 0">${esc(fmtLong(t).replace(/^./,x=>x.toUpperCase()))}${extra?' · '+esc(extra):''}</p></div></div>${banners}`}
-function bindHead(m){$('#bnN',m)&&($('#bnN',m).onclick=askNotif);$('#bnB',m)&&($('#bnB',m).onclick=()=>exportBackup(false))}
+function bindHead(m){$('#bnN',m)&&($('#bnN',m).onclick=askNotif);$('#bnB',m)&&($('#bnB',m).onclick=()=>exportBackup(false,true));$('#bnP',m)&&($('#bnP',m).onclick=pinSetupModal)}
 function homeFoco(m){
   const c=cfg(),t=todayS(),now=new Date(),hoje=itemsOn(t),nx=nextOcc();
   const tk=all('task').filter(x=>!x.done&&x.due&&x.due<=t).sort(taskSort);
@@ -938,7 +960,7 @@ async function viewMaterial(m,x){
   $('#mSt').onchange=e=>{x.status=e.target.value;if(x.status==='concluido')x.progress=1;put(x)};
   $('#mNote').onclick=()=>{const ex=all('note').find(n=>n.material===x.id);if(ex)return go('caderno',ex.id);const n=newNote({title:'Notas: '+x.title,subject:x.subject,material:x.id,kind:'resumo'});go('caderno',n.id)};
   $('#mEd').onclick=()=>modal('Editar material',`<label class="f">Título</label><input class="in" name="title" value="${esc(x.title)}"><label class="f">Matéria</label><select class="in" name="sub">${subjOpts(x.subject)}</select>`,
-    [{label:'Excluir',cls:'d l',fn:()=>{confirmM('Excluir este material do tablet?',async()=>{await delFile(x.id);del(x.id);go('estudar')});return false}},{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{x.title=val(box,'title')||x.title;x.subject=val(box,'sub');put(x);render()}}]);
+    [{label:'Excluir',cls:'d l',fn:()=>{confirmM('Mover este material para a lixeira?',()=>{del(x.id);go('estudar')});return false}},{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{x.title=val(box,'title')||x.title;x.subject=val(box,'sub');put(x);render()}}]);
   const B=$('#mBody');
   if(x.kind==='link'){B.innerHTML=`<div class="card"><p>Este material é um link:</p><p style="word-break:break-all"><b>${esc(x.url)}</b></p><button class="btn p" id="oL">Abrir link</button></div>`;$('#oL').onclick=()=>{if(/^https?:\/\//i.test(x.url))window.open(x.url,'_blank');if(x.status!=='concluido'){x.status='estudando';put(x)}};return}
   const blob=await getFile(x.id);if(!blob){B.innerHTML='<div class="card empty">Arquivo não encontrado neste aparelho (talvez veio de um backup sem arquivos).</div>';return}
@@ -1265,7 +1287,7 @@ function newSup(pid){const p=pid&&get(pid);const s=put({id:uid(),type:'superv',p
 let SVF={p:'',at:'',mod:''};
 VIEWS.supervisao=(m,id)=>{
   if(id&&get(id))return supEditor(m,get(id));
-  all('superv').filter(supEmpty).forEach(s=>del(s.id));
+  all('superv').filter(supEmpty).forEach(s=>delHard(s.id));
   let L=all('superv');if(SVF.p)L=L.filter(s=>s.patient===SVF.p);if(SVF.at)L=L.filter(s=>s.at===SVF.at);if(SVF.mod)L=L.filter(s=>s.mod===SVF.mod);
   L.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.updated-a.updated);
   let lastM='',html='';L.forEach(s=>{const d=parseD(s.date),k=d.getFullYear()+'-'+d.getMonth();if(k!==lastM){html+=`<div class="mh">${MESES[d.getMonth()][0].toUpperCase()+MESES[d.getMonth()].slice(1)} ${d.getFullYear()}</div>`;lastM=k}html+=supCard(s,false)});
@@ -1315,7 +1337,7 @@ function supEditor(m,s){
   $('#svAt').oninput=e=>{s.at=e.target.value;save()};
   $$('.seg button',m).forEach(b=>b.onclick=()=>{s.mod=b.dataset.m;$$('.seg button',m).forEach(x=>x.classList.toggle('on',x===b));save()});
   $$('.ed[data-f]',m).forEach(ed=>ed.oninput=()=>{s[ed.dataset.f]=ed.innerHTML;$('#svSv').textContent='…';save()});
-  $('#svBack').onclick=()=>{if(supEmpty(s))del(s.id);go('supervisao')};
+  $('#svBack').onclick=()=>{if(supEmpty(s))delHard(s.id);go('supervisao')};
   $('#svDel').onclick=()=>confirmM('Excluir este registro de supervisão?',()=>{del(s.id);go('supervisao')});
   const doc=()=>{const pp=get(s.patient);const meta=[['Paciente',pp?pp.nome:(s.pname||'')],['Convênio',pp&&pp.conv||''],['Data da supervisão',fmtD(s.date)],['Modalidade',MODS[s.mod]||''],['AT',s.at||'']].filter(([,v])=>v);
     return ['Registro de Supervisão ABA',meta,SUPF.map(([k,l])=>({title:l,html:s[k]||''}))]};
@@ -1937,43 +1959,168 @@ async function askNotif(){if(!('Notification' in window))return toast('Este nave
    <div class="info" style="margin-top:10px"><b>Pelo Chrome</b><br>⋮ → Configurações → <b>Configurações do site → Notificações</b> → <b>${esc(location.hostname)}</b> → Permitir.</div>
    <div class="info" style="margin-top:10px"><b>No computador</b><br>Clique no cadeado ao lado do endereço → Notificações → Permitir → recarregue a página.</div>
    <p class="sm-t mut">Depois, em Ajustes, use “Testar aviso”. Mesmo sem notificações, os lembretes aparecem na tela com som quando o app está aberto.</p>`,[{label:'Entendi',cls:'p'}]);render()}
-async function exportBackup(withFiles){
+/* =================== SEGURANÇA: PIN, BACKUP CRIPTOGRAFADO, LIXEIRA =================== */
+const TRASH_DAYS=30;
+ICO.trash='<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>';ICO.lock='<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+const LOCKH=[[1,'1 hora'],[4,'4 horas'],[8,'8 horas'],[12,'12 horas'],[24,'24 horas']];
+const lockHours=()=>Number(cfg().lockHours||8);
+const untilGet=()=>Number(localStorage.getItem('iaba_until')||0);
+const untilSet=v=>{try{localStorage.setItem('iaba_until',String(v))}catch(e){}};
+const grant=()=>untilSet(Date.now()+lockHours()*3600000);
+function ab2b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+const b642u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function kekFrom(secret,saltB64){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b642u(saltB64),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encB(key,data){const iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data);return{iv:ab2b64(iv),ct:ab2b64(ct)}}
+async function decB(key,o){return crypto.subtle.decrypt({name:'AES-GCM',iv:b642u(o.iv)},key,b642u(o.ct))}
+const dekKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+const RC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const genRec=()=>[...rnd(16)].map(b=>RC[b%RC.length]).join('').replace(/(.{4})(?=.)/g,'$1-');
+const normRec=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const lockOn=()=>!!(cfg().lock&&cfg().lock.on);
+async function unwrapWith(secret,salt,w){try{return new Uint8Array(await decB(await kekFrom(secret,salt),w))}catch(e){return null}}
+async function setupLock(pin){const dek=rnd(32),salt=ab2b64(rnd(16)),rsalt=ab2b64(rnd(16)),rec=genRec();
+  const wP=await encB(await kekFrom(pin,salt),dek),wR=await encB(await kekFrom(normRec(rec),rsalt),dek);
+  cfg().lock={on:true,salt,rsalt,wP,wR};saveCfg();RDEK=dek;return rec}
+async function rewrapPin(dek,pin){RDEK=dek;const salt=ab2b64(rnd(16));const L=cfg().lock;L.salt=salt;L.wP=await encB(await kekFrom(pin,salt),dek);saveCfg()}
+/* tela de bloqueio */
+let LK={locked:false,fails:0,until:0,last:Date.now(),hiddenAt:0};
+let RDEK=null; // chave dos backups: só na memória, nunca gravada
+function lockNow(){if(!lockOn()||LK.locked)return;LK.locked=true;let el=$('#lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}drawLock('pin')}
+function drawLock(mode){const el=$('#lock');let pin='';
+  const c=cfg(),h=new Date().getHours(),sau=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite',nm=(c.nome||'').split(' ')[0];
+  if(mode==='pin'){el.innerHTML=`<div class="lkbg"></div><div class="lkb"><img src="logo.svg" alt="" class="lkl"><div class="lkt">Integra ABA</div><div class="stripe" style="width:96px;margin:10px auto 18px"></div>
+    <div class="lkh">${esc(sau)}${nm?', '+esc(nm):''}!</div><p class="lkm" id="lkM">Digite seu PIN para entrar</p>
+    <div class="lkd">${[0,1,2,3,4,5].map(i=>`<i data-d="${i}"></i>`).join('')}</div>
+    <div class="lkp">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}">${k}</button>`).join('')}</div>
+    <button class="lkf" id="lkF">Esqueci o PIN</button></div>`;
+    const dots=()=>$$('.lkd i',el).forEach((d,i)=>d.classList.toggle('on',i<pin.length));
+    const press=async k=>{if(Date.now()<LK.until){$('#lkM',el).textContent='Aguarde alguns segundos e tente de novo.';return}
+      if(k==='⌫'){pin=pin.slice(0,-1);dots();return}if(pin.length>=6)return;pin+=k;dots();
+      if(pin.length===6){$('#lkM',el).textContent='Verificando…';const L=cfg().lock;const ok=await unwrapWith(pin,L.salt,L.wP);
+        if(ok){RDEK=ok;grant();LK.locked=false;LK.fails=0;LK.last=Date.now();el.remove();document.removeEventListener('keydown',kb);render()}
+        else{LK.fails++;pin='';dots();el.querySelector('.lkd').classList.add('err');setTimeout(()=>el.querySelector('.lkd')?.classList.remove('err'),500);
+          if(LK.fails>=5){LK.until=Date.now()+30000;LK.fails=0;$('#lkM',el).textContent='Muitas tentativas. Aguarde 30 segundos.'}else $('#lkM',el).textContent='PIN incorreto. Tente de novo.'}}};
+    $$('[data-k]',el).forEach(b=>b.onclick=()=>press(b.dataset.k));
+    const kb=e=>{if(!LK.locked)return;if(/^\d$/.test(e.key))press(e.key);if(e.key==='Backspace')press('⌫')};document.addEventListener('keydown',kb);
+    $('#lkF',el).onclick=()=>{document.removeEventListener('keydown',kb);drawLock('rec')};return}
+  el.innerHTML=`<div class="lkbg"></div><div class="lkb" style="max-width:420px"><img src="logo.svg" alt="" class="lkl" style="width:64px;height:64px"><h2 style="margin-top:12px">Recuperar acesso</h2><p class="mut sm-t">Digite o código de recuperação de 16 letras e números que apareceu quando o PIN foi criado.</p>
+    <input class="in" id="lkR" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="text-align:center;letter-spacing:.1em;text-transform:uppercase">
+    <label class="f">Novo PIN (6 números)</label><input class="in" id="lkN" inputmode="numeric" maxlength="6" type="password" style="text-align:center;letter-spacing:.4em">
+    <p class="sm-t" id="lkE" style="color:var(--red);min-height:20px"></p>
+    <div class="row" style="justify-content:center"><button class="btn" id="lkB">Voltar</button><button class="btn p" id="lkO">Recuperar</button></div></div>`;
+  $('#lkB',el).onclick=()=>drawLock('pin');
+  $('#lkO',el).onclick=async()=>{const rec=normRec($('#lkR',el).value),np=$('#lkN',el).value.trim();
+    if(!/^\d{6}$/.test(np)){$('#lkE',el).textContent='O novo PIN precisa ter 6 números.';return}
+    $('#lkE',el).textContent='Verificando…';const L=cfg().lock;const dek=await unwrapWith(rec,L.rsalt,L.wR);
+    if(!dek){$('#lkE',el).textContent='Código de recuperação incorreto.';return}
+    await rewrapPin(dek,np);grant();LK.locked=false;el.remove();toast('PIN redefinido.');render()};
+}
+function checkSession(){if(lockOn()&&!LK.locked&&Date.now()>=untilGet())lockNow()}
+function trackActivity(){setInterval(checkSession,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession()})}
+function pinSetupModal(){
+  modal('Proteger o app com PIN',`<p class="sm-t">Depois de digitar o PIN, o acesso fica liberado por ${lockHours()} horas, mesmo fechando e abrindo o app. Quando vence, o app pede o PIN de novo. Os backups passam a sair criptografados.</p>
+    <div class="two"><div><label class="f">PIN (6 números)</label><input class="in" name="p1" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em"></div>
+    <div><label class="f">Repita o PIN</label><input class="in" name="p2" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em"></div></div>`,
+  [{label:'Cancelar'},{label:'Criar PIN',cls:'p',fn:async box=>{const a=val(box,'p1'),b=val(box,'p2');
+    if(!/^\d{6}$/.test(a)){toast('O PIN precisa ter 6 números.');return false}if(a!==b){toast('Os dois PINs não são iguais.');return false}
+    if(/^(\d)\1{5}$/.test(a)||a==='123456'||a==='654321'){toast('Escolha um PIN menos óbvio.');return false}
+    const rec=await setupLock(a);grant();setTimeout(()=>showRecovery(rec),0)}}]);
+}
+function showRecovery(rec){
+  modal('Guarde o código de recuperação',`<p>Se esquecer o PIN, este código libera o app de novo. Ele também abre os backups.</p>
+    <div class="rcode">${esc(rec)}</div>
+    <div class="note-hint"><b>Anote no papel e guarde em local seguro.</b> Ele aparece só agora. Sem o PIN e sem este código, não dá para abrir o app nem os backups.</div>
+    <label class="row" style="margin-top:12px"><input type="checkbox" id="rcOk" style="width:20px;height:20px"> Anotei o código</label>`,
+  [{label:'Concluir',cls:'p',fn:box=>{if(!$('#rcOk',box).checked){toast('Confirme que anotou o código.');return false}toast('PIN ativado.');render()}}]);
+}
+function pinCheckModal(title,then){
+  modal(title,`<label class="f" style="margin-top:0">PIN atual</label><input class="in" name="p" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em">`,
+  [{label:'Cancelar'},{label:'Continuar',cls:'p',fn:async box=>{const L=cfg().lock;const dek=await unwrapWith(val(box,'p'),L.salt,L.wP);if(!dek){toast('PIN incorreto.');return false}setTimeout(()=>then(dek),0)}}]);
+}
+/* lixeira */
+const TLAB={patient:'Paciente',report:'Relatório',superv:'Supervisão',note:'Anotação',event:'Compromisso',task:'Tarefa',deck:'Apresentação',chart:'Gráfico',material:'Material de estudo',subject:'Matéria'};
+const TICO={patient:'pacientes',report:'relatorios',superv:'supervisao',note:'caderno',event:'agenda',task:'tarefas',deck:'slides',chart:'graficos',material:'estudar',subject:'estudar'};
+const trashList=()=>[...S.items.values()].filter(i=>i.deleted).sort((a,b)=>b.deleted-a.deleted);
+function itemLabel(i){if(i.type==='patient')return i.nome;if(i.type==='subject')return i.name;if(i.type==='superv')return 'Supervisão – '+(i.pname||'sem paciente')+' – '+fmtD(i.date);return i.title||'Sem título'}
+async function delHard(id){const it=S.items.get(id);S.items.delete(id);await idbReq('items','readwrite',s=>s.delete(id)).catch(()=>{});if(it&&it.type==='material')await delFile(id).catch(()=>{});updBadges()}
+function purgeTrash(){const lim=Date.now()-TRASH_DAYS*864e5;trashList().filter(i=>i.deleted<lim).forEach(i=>delHard(i.id))}
+function trashModal(){const L=trashList();
+  modal('Lixeira',L.length?`<p class="sm-t mut" style="margin-top:0">Itens excluídos ficam aqui por ${TRASH_DAYS} dias e depois somem de vez.</p>
+    <div class="trl">${L.map(i=>`<div class="li" data-id="${i.id}"><span class="lic">${ico(TICO[i.type]||'outro',18)}</span><div class="sp" style="min-width:0"><div class="t ell">${esc(itemLabel(i))}</div>
+      <div class="sm-t mut">${esc(TLAB[i.type]||'Item')} · excluído em ${fmtWhen(i.deleted)} · some em ${Math.max(0,Math.ceil((i.deleted+TRASH_DAYS*864e5-Date.now())/864e5))} dias</div></div>
+      <button class="btn sm g" data-res="${i.id}">Restaurar</button><button class="icb" data-kill="${i.id}" title="Excluir de vez" style="color:var(--red)">${ico('trash',18)}</button></div>`).join('')}</div>`
+   :'<div class="empty">A lixeira está vazia.</div>',
+  [...(L.length?[{label:'Esvaziar lixeira',cls:'d l',fn:()=>{confirmM('Excluir de vez todos os itens da lixeira? Isso não tem volta.',async()=>{for(const i of trashList())await delHard(i.id);toast('Lixeira esvaziada.');render()},'Esvaziar');return false}}]:[]),{label:'Fechar'}],
+  box=>{$$('[data-res]',box).forEach(b=>b.onclick=()=>{const it=S.items.get(b.dataset.res);if(!it)return;delete it.deleted;put(it);toast('Restaurado: '+itemLabel(it));trashModal();render()});
+    $$('[data-kill]',box).forEach(b=>b.onclick=()=>{const it=S.items.get(b.dataset.kill);confirmM('Excluir de vez “'+itemLabel(it)+'”? Isso não tem volta.',async()=>{await delHard(it.id);setTimeout(trashModal,0)},'Excluir de vez')})});
+}
+/* backup */
+async function buildBackup(withFiles){
   const items=[...S.items.values()];const files={};
   if(withFiles){toast('Preparando arquivos…');for(const it of items.filter(x=>x.type==='material'&&x.kind!=='link')){const b=await getFile(it.id);if(b)files[it.id]={t:b.type,d:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}}}
-  const data={app:'meu-espaco',v:1,at:new Date().toISOString(),items,files};
-  download('backup-integra-aba-'+todayS()+'.json',new Blob([JSON.stringify(data)],{type:'application/json'}));
-  cfg().lastBackup=Date.now();saveCfg();toast('Backup baixado. Guarde no Drive ou no e-mail.');
+  const data={app:'meu-espaco',v:1,at:new Date().toISOString(),items,files};let out=data;
+  if(lockOn()){const L=cfg().lock;out={app:'integra-aba',enc:1,v:2,at:data.at,salt:L.salt,rsalt:L.rsalt,wP:L.wP,wR:L.wR,payload:null};
+    const dek=RDEK;if(!dek)return null;out.payload=await encB(await dekKey(dek),new TextEncoder().encode(JSON.stringify(data)))}
+  return new File([JSON.stringify(out)],'backup-integra-aba-'+todayS()+(withFiles?'-completo':'')+'.json',{type:'application/json'});
+}
+async function exportBackup(withFiles,share){
+  if(lockOn()&&!RDEK){pinCheckModal('Confirme o PIN para gerar o backup',dek=>{RDEK=dek;exportBackup(withFiles,share)});return}
+  const f=await buildBackup(withFiles);if(!f)return;
+  if(share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Backup Integra ABA'});cfg().lastBackup=Date.now();saveCfg();toast('Backup enviado.');render();return}catch(e){if(e&&e.name==='AbortError')return}}
+  download(f.name,f);cfg().lastBackup=Date.now();saveCfg();toast(lockOn()?'Backup criptografado baixado.':'Backup baixado. Guarde no Drive.');render();
 }
 async function importBackup(file){
-  try{const data=JSON.parse(await file.text());if(data.app!=='meu-espaco')throw 0;
-    for(const it of data.items||[]){S.items.set(it.id,it);await idbReq('items','readwrite',s=>s.put(it))}
-    for(const[id,f]of Object.entries(data.files||{})){const b=await (await fetch(f.d)).blob();await putFile(id,b)}
-    toast('Backup restaurado!');render()}catch(e){toast('Esse arquivo não parece um backup do app.')}
+  let data;try{data=JSON.parse(await file.text())}catch(e){return toast('Esse arquivo não parece um backup do app.')}
+  const apply=async d=>{if(d.app!=='meu-espaco')return toast('Esse arquivo não parece um backup do app.');
+    for(const it of d.items||[]){if(it.id==='settings'){const c=cfg();Object.assign(c,{nome:it.nome||c.nome,clinica:it.clinica||c.clinica,convs:it.convs||c.convs,picks:it.picks||c.picks,homeLayout:it.homeLayout||c.homeLayout});saveCfg();continue}
+      S.items.set(it.id,it);await idbReq('items','readwrite',s=>s.put(it))}
+    for(const[id,f]of Object.entries(d.files||{})){const b=await (await fetch(f.d)).blob();await putFile(id,b)}
+    toast('Backup restaurado!');render()};
+  if(!data.enc)return apply(data);
+  modal('Backup protegido',`<p class="sm-t" style="margin-top:0">Este backup é criptografado. Digite o PIN que estava em uso quando ele foi feito, ou o código de recuperação.</p>
+    <label class="f">PIN ou código de recuperação</label><input class="in" name="s" autocomplete="off">`,
+  [{label:'Cancelar'},{label:'Restaurar',cls:'p',fn:async box=>{const s=val(box,'s');let dek=/^\d{6}$/.test(s)?await unwrapWith(s,data.salt,data.wP):null;
+    if(!dek)dek=await unwrapWith(normRec(s),data.rsalt,data.wR);if(!dek){toast('PIN ou código incorreto.');return false}
+    try{const raw=await decB(await dekKey(dek),data.payload);setTimeout(()=>apply(JSON.parse(new TextDecoder().decode(raw))),0)}catch(e){toast('Não consegui abrir o backup.');return false}}}]);
 }
 VIEWS.config=(m)=>{
-  const c=cfg();const perm='Notification' in window?Notification.permission:'indisponível';
-  m.innerHTML=`<h1>Ajustes</h1><p class="sub">Tudo fica guardado só neste tablet, nada vai para a internet (só o que você mandar ao Google Agenda).</p>
+  const c=cfg();const perm='Notification' in window?Notification.permission:'indisponível';const nT=trashList().length;
+  m.innerHTML=`<h1>Ajustes</h1><p class="sub">Tudo fica guardado só neste tablet, nada vai para a internet (só o que você mandar ao Google Agenda ou ao Drive).</p>
   <div class="grid g2">
    <div class="card"><h2>Você</h2><label class="f">Seu nome</label><input class="in" id="cN" value="${esc(c.nome)}"><label class="f">Clínica (aparece nos relatórios)</label><input class="in" id="cC" value="${esc(c.clinica)}"></div>
+   <div class="card"><h2>Proteção</h2>
+     ${lockOn()?`<p class="sm-t"><span class="pill" style="background:#DCFCE7;color:#166534">PIN ativado</span> Depois de entrar, o acesso fica liberado pelo tempo abaixo. Os backups saem criptografados.</p>
+       <label class="f">Pedir o PIN de novo depois de</label><select class="in" id="lkH" style="max-width:220px">${opts(LOCKH,lockHours())}</select>
+       <p class="sm-t mut" style="margin:6px 0 10px">Acesso liberado até ${(d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+' às '+pad(d.getHours())+':'+pad(d.getMinutes()))(new Date(untilGet()))}.</p>
+       <div class="row wrap"><button class="btn sm" id="lkNow">Bloquear agora</button><button class="btn sm" id="lkCh">Trocar PIN</button><button class="btn sm d" id="lkOff">Desativar PIN</button></div>`
+     :`<p class="sm-t">Proteja os dados dos pacientes com um PIN de 6 números. Os backups também passam a sair criptografados.</p><button class="btn p sm" id="lkOn">${ico('lock',16)} Criar PIN</button>`}</div>
+   <div class="card"><h2>Cópia de segurança</h2><p class="sm-t">Os dados ficam só neste tablet. Envie uma cópia para o Google Drive com frequência.${lockOn()?' O backup sai <b>criptografado</b>: só abre com o PIN ou o código de recuperação.':' <b>Sem PIN, o backup não é criptografado.</b>'}</p>
+     <div class="row wrap"><button class="btn p sm" id="bS">${ico('download',16)} Enviar para o Drive</button><button class="btn sm" id="bA">${ico('download',16)} Baixar backup</button><button class="btn sm" id="bF">Backup completo (com PDFs e vídeos)</button>
+     <label class="btn sm">Restaurar backup<input type="file" id="bI" accept=".json,application/json" hidden></label></div>
+     <p class="mut sm-t">Último backup: ${c.lastBackup?fmtWhen(c.lastBackup):'nunca'}</p><p class="mut sm-t" id="stq"></p></div>
    <div class="card"><h2>Lembretes</h2>
      <p class="sm-t">Avisos no tablet: <b>${perm==='granted'?'ativados ✓':perm==='denied'?'bloqueados':'desativados'}</b></p>
      <div class="row wrap"><button class="btn p sm" id="nA" ${perm==='granted'?'disabled':''}>Ativar avisos</button><button class="btn sm" id="nT">Testar aviso</button></div>
-     ${perm==='denied'?'<p class="mut sm-t">Para liberar: no Chrome, toque no cadeado ao lado do endereço → Permissões → Notificações → Permitir.</p>':''}
-     <div class="info" style="margin-top:12px">Os avisos do tablet aparecem com o app aberto (ou em segundo plano). <b>Para receber por e-mail</b>, salve os compromissos no Google Agenda pelo botão “Salvar no Google Agenda” e ative “Notificação por e-mail” lá. <button class="btn sm" id="gH" style="margin-top:8px">Ver como configurar</button></div></div>
-   <div class="card"><h2>Cópia de segurança</h2><p class="sm-t">Se o histórico do navegador for apagado, os dados somem. Faça backup e guarde no Google Drive.</p>
-     <div class="row wrap"><button class="btn p sm" id="bA"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Backup (sem arquivos)</button><button class="btn sm" id="bF"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Backup completo (com PDFs e vídeos)</button>
-     <label class="btn sm"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Restaurar backup<input type="file" id="bI" accept=".json,application/json" hidden></label></div>
-     <p class="mut sm-t">Último backup: ${c.lastBackup?fmtWhen(c.lastBackup):'nunca'}</p><p class="mut sm-t" id="stq"></p></div>
-   <div class="card"><h2>Privacidade</h2><p class="sm-t">Este app guarda dados sensíveis de saúde. Boas práticas:</p>
-     <ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com senha/biometria.</li><li>Guarde backups em local com acesso restrito.</li></ul>
+     <div class="info" style="margin-top:12px">Para receber por e-mail, salve os compromissos no Google Agenda e ative “Notificação por e-mail” lá. <button class="btn sm" id="gH" style="margin-top:8px">Ver como configurar</button></div></div>
+   <div class="card"><h2>Lixeira</h2><p class="sm-t">Itens excluídos ficam ${TRASH_DAYS} dias na lixeira antes de sumirem de vez.</p><button class="btn sm" id="trB">Abrir lixeira${nT?` (${nT})`:''}</button></div>
+   <div class="card"><h2>Privacidade</h2><ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com bloqueio de tela.</li><li>Guarde o código de recuperação do PIN em papel, em local seguro.</li><li>Registros psicológicos devem ser guardados por no mínimo 5 anos (Resolução CFP 01/2009): mantenha os backups.</li></ul>
      <button class="btn d sm" id="wipe" style="margin-top:14px">Apagar todos os dados</button></div>
   </div>`;
   $('#cN').oninput=debounce(e=>{c.nome=e.target.value;saveCfg();renderNav()},400);
   $('#cC').oninput=debounce(e=>{c.clinica=e.target.value;saveCfg()},400);
   $('#nA').onclick=askNotif;$('#nT').onclick=()=>notify('Teste de lembrete','Se você está vendo isto, os avisos funcionam!');
   $('#gH').onclick=()=>{cfg().gcalDone=false;sendToGcalHelp()};
-  $('#bA').onclick=()=>exportBackup(false);$('#bF').onclick=()=>exportBackup(true);
+  $('#bS').onclick=()=>exportBackup(false,true);$('#bA').onclick=()=>exportBackup(false);$('#bF').onclick=()=>exportBackup(true,true);
   $('#bI').onchange=e=>e.target.files[0]&&importBackup(e.target.files[0]);
+  $('#trB').onclick=trashModal;
+  $('#lkOn')&&($('#lkOn').onclick=pinSetupModal);
+  $('#lkNow')&&($('#lkNow').onclick=()=>{untilSet(0);lockNow()});
+  $('#lkH')&&($('#lkH').onchange=e=>{cfg().lockHours=Number(e.target.value);saveCfg();grant();render()});
+  $('#lkCh')&&($('#lkCh').onclick=()=>pinCheckModal('Trocar PIN',dek=>modal('Novo PIN',`<label class="f" style="margin-top:0">Novo PIN (6 números)</label><input class="in" name="p1" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em"><label class="f">Repita</label><input class="in" name="p2" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em">`,
+    [{label:'Cancelar'},{label:'Salvar',cls:'p',fn:async box=>{const a=val(box,'p1');if(!/^\d{6}$/.test(a)||a!==val(box,'p2')){toast('Confira o novo PIN (6 números, iguais nos dois campos).');return false}await rewrapPin(dek,a);toast('PIN trocado.')}}])));
+  $('#lkOff')&&($('#lkOff').onclick=()=>pinCheckModal('Desativar PIN',()=>{RDEK=null;untilSet(0);cfg().lock={on:false};saveCfg();toast('PIN desativado.');render()}));
   $('#wipe').onclick=()=>confirmM('Apagar TODOS os dados deste app no tablet? Isso não tem volta. Faça um backup antes.',async()=>{await idbReq('items','readwrite',s=>s.clear());await idbReq('files','readwrite',s=>s.clear());S.items.clear();toast('Tudo apagado.');go('inicio');render()},'Apagar tudo');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{const s=$('#stq');if(s)s.textContent='Espaço usado: '+(e.usage/1048576).toFixed(1)+' MB de '+(e.quota/1073741824).toFixed(1)+' GB disponíveis'});
 };
@@ -1986,7 +2133,7 @@ function sendToGcalHelp(){modal('Lembretes por e-mail',`<div class="info"><b>Con
 (async function boot(){
   await idbOpen();
   if(!S.idb)toast('Atenção: este navegador não deixou guardar dados. Abra pelo Chrome.',8000);
-  await loadAll();cfg();
+  await loadAll();cfg();purgeTrash();trackActivity();checkSession();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   render();checkReminders();setInterval(checkReminders,20000);
