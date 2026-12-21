@@ -3848,12 +3848,18 @@ const APPTHEMES={
   pastel:{n:'Pastel',d:'Lavanda, sálvia e pêssego',ac:'#6D5BB8',pri:'#7C6BC9',bg:'#F7F5FB',hdr:HDR.pastel,sw:['#E9E3F7','#CDE8DC','#FBD9C9','#6D5BB8']},
   sobrio:{n:'Sóbrio',d:'Grafite com detalhe verde',ac:'#0F766E',pri:'#0F766E',bg:'#F4F5F7',hdr:HDR.sobrio,sw:['#1F2937','#374151','#0F766E','#F4F5F7']},
   escuro:{n:'Escuro',d:'Para usar à noite',ac:'#60A5FA',pri:'#3B82F6',dark:true,hdr:HDR.escuro,sw:['#111827','#1F2937','#60A5FA','#E5E7EB']}};
+/* cor escolhida clara demais (ex.: branco) some no fundo branco: escurece até ficar legível; no modo escuro, clareia */
+function fitAc(hx,dark){if(!/^#[0-9a-f]{6}$/i.test(hx))return hx;let [r,g,b]=[1,3,5].map(i=>parseInt(hx.substr(i,2),16));
+  const L=(r,g,b)=>[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+  for(let k=0;k<40;k++){const l=L(r,g,b);if(!dark&&l<=.15)break;if(dark&&l>=.12)break;const f=dark?1.08:.92;
+    if(dark){r=Math.min(255,r*f+6);g=Math.min(255,g*f+6);b=Math.min(255,b*f+6)}else{r*=f;g*=f;b*=f}}
+  return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
 function themeCfg(){const c=cfg();const t=Object.assign({id:'puzzle',ac:'',dark:null,fs:100,bgs:{},bgWhere:'todas'},c.theme||{});
   if(t.img&&t.imgBg&&!t.bgs[t.id]){t.bgs=Object.assign({},t.bgs,{[t.id]:t.img})}return t}
 const bgOf=t=>(t.bgs||{})[t.id]||'';
 function applyTheme(){const t=themeCfg(),P=APPTHEMES[t.id]||APPTHEMES.puzzle,R=document.documentElement.style;
-  const ac=t.ac||P.ac,pri=t.ac||P.pri,dark=t.dark==null?!!P.dark:!!t.dark;
+  const dark=t.dark==null?!!P.dark:!!t.dark,ac=t.ac?fitAc(t.ac,dark):P.ac,pri=t.ac?ac:P.pri;
   const V={'--ac':ac,'--pri':pri,'--ac2':hexA(ac,dark?.2:.1),'--pri2':hexA(pri,dark?.2:.12),'--hdr':P.hdr,'--bg':dark?DARKV.bg:(P.bg||'#F5F6FA'),
     '--card':dark?DARKV.card:'#fff','--tx':dark?DARKV.tx:'#1E2333','--mut':dark?DARKV.mut:'#6B7280','--ln':dark?DARKV.ln:'#E5E7EB','--soft':dark?DARKV.soft:'#F3F4F6','--in':dark?DARKV.in:'#fff'};
   if(P.vars&&dark&&!t.ac)Object.entries(P.vars).forEach(([k,v])=>V['--'+k]=v);
