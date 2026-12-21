@@ -552,9 +552,9 @@ const NAVG=[['',[['inicio','Início'],['agenda','Agenda'],['tarefas','Tarefas']]
   ['Meu espaço',[['estudar','Estudar'],['caderno','Caderno'],['slides','Slides']]]];
 const NAV=[...NAVG.flatMap(([,L])=>L.map(([k,n])=>[k,'',n])),['config','','Ajustes']];
 const NAVPARENT={graficos:'relatorios'};
-const V2=(()=>{try{const q=new URLSearchParams(location.search).get('visual');if(q!==null){if(/^[abc]$/.test(q))localStorage.setItem('iaba_visual',q);else localStorage.removeItem('iaba_visual')}return localStorage.getItem('iaba_visual')||'c'}catch(e){return 'c'}})();
+const V2='c';try{localStorage.removeItem('iaba_visual');localStorage.removeItem('iaba_prev')}catch(e){}
 if(V2)document.documentElement.classList.add('v2','v2-'+V2);
-const PX=(()=>{try{const q=new URLSearchParams(location.search).get('prev');if(q==='1')localStorage.removeItem('iaba_prev');if(q==='0')localStorage.setItem('iaba_prev','0');return localStorage.getItem('iaba_prev')!=='0'}catch(e){return true}})();
+const PX=true;
 if(PX)document.documentElement.classList.add('px');
 function setupCard(c){const it=[
    ['bell','Ativar avisos da agenda','Lembretes no tablet antes de cada compromisso.',!('Notification' in window)||Notification.permission!=='default','bnN','Ativar'],
