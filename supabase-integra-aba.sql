@@ -12,6 +12,7 @@ create table if not exists public.items (
 );
 create index if not exists items_user_synced on public.items (user_id, synced_at);
 
+grant select, insert, update, delete on public.items to authenticated;
 alter table public.items enable row level security;
 drop policy if exists "cada um so ve o seu" on public.items;
 create policy "cada um so ve o seu" on public.items for all to authenticated

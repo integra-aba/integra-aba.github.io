@@ -4638,8 +4638,8 @@ function sendToGcalHelp(){modal('Lembretes por e-mail',`<div class="info"><b>Con
 /* =================== NUVEM: LOGIN E SINCRONIZAÇÃO (Supabase) ===================
    Tudo que sobe é criptografado aqui no aparelho com a chave do PIN (AES-GCM).
    O servidor só guarda texto embaralhado: sem o PIN ou o código de recuperação ninguém lê. */
-const SB_URL='';   // ex.: https://xxxx.supabase.co
-const SB_KEY='';   // chave anon public / publishable
+const SB_URL='https://otpueddkyyxwgteuyxmx.supabase.co';   // ex.: https://xxxx.supabase.co
+const SB_KEY='sb_publishable_5pFSMzUgkuq7ybI4w5M8FA__ftCVxB0';   // chave anon public / publishable
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 const SY={busy:false,again:false,t:null,last:Number(localStorage.getItem('iaba_sylast')||0),err:'',cursor:localStorage.getItem('iaba_sycur')||''};
 const lsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
