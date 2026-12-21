@@ -576,6 +576,7 @@ Object.assign(ICO,{
   tEvol:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
   tAval:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
   tAnam:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  tBlank:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/>',
   tAcad:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>'
 });
 ICO.pais='<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>';
@@ -1272,7 +1273,7 @@ const TPL={
     secs:[['Pauta',''],['Discussão',''],['Decisões',''],['Responsáveis e prazos','']]},
   academico:{ic:'tAcad',n:'Trabalho acadêmico',meta:[['curso','Disciplina / curso'],['autor','Autor(a)'],['data','Data']],
     secs:[['Introdução',''],['Objetivos',''],['Método',''],['Resultados',''],['Discussão',''],['Considerações finais',''],['Referências','']]},
-  branco:{n:'Em branco',meta:[],secs:[['Seção 1','']]}
+  branco:{ic:'tBlank',n:'Em branco',meta:[],secs:[['Seção 1','']]}
 };
 let RL={tab:'pastas',sem:false};
 const repCard=(r,showP)=>{const p=r.patient&&get(r.patient);return `<div class="card clk" data-r="${r.id}"><div class="pill">${esc((TPL[r.tpl]||TPL.branco).n)}</div><div style="font-weight:600;margin:8px 0 4px">${esc(r.title||'Sem título')}</div>${showP?`<div class="sm-t mut" style="display:flex;gap:4px;align-items:center">${ico('folder',13)} ${p?esc(p.nome):'Sem paciente'}</div>`:''}<div class="sm-t mut">Editado ${fmtWhen(r.updated)}</div></div>`};
