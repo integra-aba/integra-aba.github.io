@@ -23,6 +23,25 @@ button{cursor:pointer}
 #side .ngh{margin:8px 4px 0;align-self:flex-start;background:rgba(11,46,102,.88);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px}
 #side .nsr{color:#6B7280}#side .nsr kbd{margin-left:auto;font:600 12px system-ui;border:1px solid #D1D5DB;border-radius:6px;padding:1px 6px;color:#6B7280}
 #side .sp{flex:1;min-height:6px}
+#side .nmore{display:none}
+/* ===== prévia das melhorias (px) ===== */
+.px .reped{max-width:860px!important;padding:52px 64px 60px;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 40px rgba(15,30,60,.12);border:1px solid #E5E7EB}
+.px .rphead{display:flex;align-items:center;gap:14px;padding-bottom:14px;margin-bottom:18px;border-bottom:1.5px solid #CBD5E1}.px .rphead img{max-height:56px;max-width:110px;object-fit:contain}.px .rphead b{display:block;font-size:15px}.px .rphead span{font-size:12.5px;color:#64748B}.px .rphead .rpd{margin-left:auto}
+.px .reped .ttl{font-size:26px;border:0;padding:0}
+.px .reped .meta{gap:0;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;grid-template-columns:repeat(2,1fr)}.px .reped .meta>div{padding:6px 12px;border-bottom:1px solid #EEF2F7}.px .reped .meta label.f{margin:0;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#94A3B8}.px .reped .meta .in{border:0;padding:2px 0;min-height:30px;background:transparent}
+.px .reped .sec{border:0;border-radius:0;padding:4px 0 10px;margin:14px 0 0;box-shadow:none;background:none}
+.px .reped .sec .sh input{flex:1;width:100%;font-size:17px;font-weight:700;color:#0F2A4A;border-bottom:1.5px solid #E2E8F0;padding-bottom:6px;border-radius:0}
+.px .reped .sec .sh .btn,.px .reped .sec .sh .icb{opacity:0;transition:opacity .15s}.px .reped .sec:hover .sh .btn,.px .reped .sec:hover .sh .icb,.px .reped .sec:focus-within .sh .btn,.px .reped .sec:focus-within .sh .icb{opacity:1}
+.px .reped .sec .ed{border:0;padding:6px 0 0;min-height:48px;font-size:15.5px;line-height:1.65;font-family:Georgia,'Times New Roman',serif}
+.px #main>*{max-width:1140px;margin-left:auto;margin-right:auto}
+.px .empty::before{content:"";display:block;width:84px;height:84px;margin:0 auto 12px;background:#F1F5FC url(logo.svg) center/62% no-repeat;border-radius:24px;opacity:.9}.px .empty .bigi,.px .empty>div:first-child:has(svg){display:none}
+.px #modal{display:flex;opacity:0;pointer-events:none;transition:opacity .16s}.px #modal.on{opacity:1;pointer-events:auto}.px #modal .box{transform:translateY(8px) scale(.985);transition:transform .18s}.px #modal.on .box{transform:none}
+.px #main>*{animation:pxin .22s ease-out}@keyframes pxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msh{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.msi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:1px solid #E5E7EB;border-radius:14px;background:#fff;font-size:14px;color:#334155}.msi .ic{color:#0B4DA8}.msi svg{width:24px;height:24px}
+@media (max-width:900px){.px #side .nav[data-go=tarefas],.px #side .nav[data-go=supervisao],.px #side .nav[data-go=estudar],.px #side .nav[data-go=caderno],.px #side .nav[data-go=slides],.px #side .nav[data-go=config]{display:none}
+  .px #side .nmore{display:flex}.px #side{justify-content:space-around}.px #side .nav .lb2{display:block!important;font-size:11px}.px.v2 #side .nsr{border:0;background:none;margin:0}.px #side .nsr kbd{display:none!important}
+  .px #modal .box.sheet{position:fixed;left:0;right:0;bottom:0;border-radius:18px 18px 0 0;width:100%}
+  .px .reped{padding:28px 22px}}
 .icb svg,.btn svg{flex:none}.icb{display:inline-grid;place-items:center;color:#64748B}.icb:hover{color:#0B4DA8}.icb[data-a=rm]:hover,.icb[title=Remover]:hover,.icb[title=Apagar]:hover{color:#DC2626}
 /* ===== prévia visual (v2) ===== */
 .v2 #side{background:#fff;box-shadow:1px 0 0 #E5E7EB;gap:2px;padding:14px 10px}
@@ -535,6 +554,8 @@ const NAV=[...NAVG.flatMap(([,L])=>L.map(([k,n])=>[k,'',n])),['config','','Ajust
 const NAVPARENT={graficos:'relatorios'};
 const V2=(()=>{try{const q=new URLSearchParams(location.search).get('visual');if(q!==null){if(/^[abc]$/.test(q))localStorage.setItem('iaba_visual',q);else localStorage.removeItem('iaba_visual')}return localStorage.getItem('iaba_visual')||'c'}catch(e){return 'c'}})();
 if(V2)document.documentElement.classList.add('v2','v2-'+V2);
+const PX=(()=>{try{const q=new URLSearchParams(location.search).get('prev');if(q==='1')localStorage.setItem('iaba_prev','1');if(q==='0')localStorage.removeItem('iaba_prev');return localStorage.getItem('iaba_prev')==='1'}catch(e){return false}})();
+if(PX)document.documentElement.classList.add('px');
 function setupCard(c){const it=[
    ['bell','Ativar avisos da agenda','Lembretes no tablet antes de cada compromisso.',!('Notification' in window)||Notification.permission!=='default','bnN','Ativar'],
    ['lock','Proteger com PIN','Os dados dos pacientes ficam bloqueados por senha.',lockOn(),'bnP','Criar PIN'],
@@ -542,13 +563,16 @@ function setupCard(c){const it=[
   const done=it.filter(x=>x[3]).length;if(done===it.length)return '';
   return `<div class="card stc"><div class="row"><div class="sp"><b>Primeiros passos</b><div class="sm-t mut">${done} de ${it.length} concluídos</div></div><div class="stbar"><i style="width:${done/it.length*100}%"></i></div></div>
     ${it.map(([ic,t,d,ok,id,lb])=>`<div class="sti${ok?' ok':''}"><span class="stk">${ok?ico('check',14):ico(ic,16)}</span><div class="sp"><b>${t}</b><div class="sm-t mut">${d}</div></div>${ok?'<span class="sm-t" style="color:#16A34A;font-weight:600">Feito</span>':`<button class="btn sm" id="${id}">${lb}</button>`}</div>`).join('')}</div>`}
+function moreSheet(){const L=[['tarefas','Tarefas'],['supervisao','Supervisão'],['estudar','Estudar'],['caderno','Caderno'],['slides','Slides'],['config','Ajustes']];
+  modal('Mais',`<div class="msh">${L.map(([k,n])=>`<button class="msi" data-mg="${k}"><span class="ic">${svgI(k)}</span>${n}</button>`).join('')}</div>`,[{label:'Fechar'}],box=>{box.classList.add('sheet');$$('[data-mg]',box).forEach(b=>b.onclick=()=>{closeModal();go(b.dataset.mg)})})}
 const navBtn=(k,n,cur)=>`<button class="nav${cur===k||NAVPARENT[cur]===k?' on':''}" data-go="${k}" aria-label="${n}"><span class="ic">${svgI(k)}</span><span class="lb2">${n}</span>${k==='tarefas'?'<span class="bd" id="bdT" hidden></span>':''}</button>`;
 function renderNav(){
   const cur=route().v;
   $('#side').innerHTML=`<div class="brand"><img src="logo.svg" alt="" class="lg"><div>Integra ABA<small>${esc(cfg().nome?('de '+cfg().nome):'organizador pessoal')}</small></div></div>`+
    `<button class="nav nsr" id="gsB" aria-label="Buscar"><span class="ic">${svgI('search')}</span><span class="lb2">Buscar</span><kbd class="lb2">/</kbd></button>`+
-   NAVG.map(([g,L])=>(g?`<div class="ngh">${g}</div>`:'')+L.map(([k,n])=>navBtn(k,n,cur)).join('')).join('')+'<div class="sp"></div>'+navBtn('config','Ajustes',cur);
-  $$('#side .nav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('#gsB').onclick=searchModal;
+   NAVG.map(([g,L])=>(g?`<div class="ngh">${g}</div>`:'')+L.map(([k,n])=>navBtn(k,n,cur)).join('')).join('')+'<div class="sp"></div>'+navBtn('config','Ajustes',cur)+
+   `<button class="nav nmore${['tarefas','supervisao','estudar','caderno','slides','config','graficos'].includes(cur)?' on':''}" id="nMore" aria-label="Mais"><span class="ic">${svgI('more')}</span><span class="lb2">Mais</span></button>`;
+  $$('#side .nav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('#gsB').onclick=searchModal;$('#nMore').onclick=moreSheet;
   updBadges();
 }
 function updBadges(){const b=$('#bdT');if(!b)return;const t=todayS();const n=all('task').filter(x=>!x.done&&x.due&&x.due<=t).length;b.hidden=!n;b.textContent=n}
@@ -563,7 +587,7 @@ function toast(msg,ms=3200){const t=document.createElement('div');t.className='t
 function remToast(title,body){const t=document.createElement('div');t.className='toast rem';t.innerHTML=`<b style="display:flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> ${esc(title)}</b>${esc(body)}<div style="margin-top:8px"><button class="btn sm">OK</button></div>`;$('button',t).onclick=()=>t.remove();$('#toasts').appendChild(t);setTimeout(()=>t.remove(),60000)}
 function modal(title,html,acts=[],onOpen){
   const box=$('#modal .box');
-  box.classList.remove('wide');box.innerHTML=`<h2>${esc(title)}</h2><div class="mb">${html}</div><div class="acts"></div>`;
+  box.classList.remove('wide','sheet');box.innerHTML=`<h2>${esc(title)}</h2><div class="mb">${html}</div><div class="acts"></div>`;
   const a=$('.acts',box);
   acts.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.cls||'');b.innerHTML=x.label;b.onclick=async()=>{const r=await x.fn?.(box);if(r!==false)closeModal()};a.appendChild(b)});
   $('#modal').classList.add('on');onOpen&&onOpen(box);
@@ -693,6 +717,7 @@ Object.assign(ICO,{
   done:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'
 });
 ICO.estudo=ICO.estudar;
+ICO.more='<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 ICO.check='<path d="M20 6 9 17l-5-5"/>';
 ICO.image='<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>';
 ICO.camera='<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>';
@@ -3522,7 +3547,7 @@ function reportEditor(m,r){
   const save=debounce(()=>{put(r);const s=$('#rSv');if(s)s.textContent='Salvo ✓'},500);
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('relatorios')"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Relatórios</button><span class="sp"></span><span class="sm-t mut" id="rSv"></span>
     <button class="btn" id="rCh"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg> Inserir gráfico</button><button class="btn" id="rPr"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Imprimir / PDF</button><button class="btn" id="rDoc"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Word</button><button class="btn" id="rDup"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><button class="btn d" id="rDel"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
-   <div class="card" style="max-width:900px;margin:0 auto">
+   <div class="card reped" style="max-width:900px;margin:0 auto">${PX?(()=>{const c=cfg();return `<div class="rphead">${c.logo?`<img src="${c.logo}" alt="">`:''}<div><b>${esc(c.clinica||'Sua clínica')}</b><span>${esc(c.nome?profLine(c):'Seu nome – CRP')}</span></div><span class="rpd">${esc(fmtD(todayS()))}</span></div>`})():''}
    <input class="ttl" id="rT" value="${esc(r.title)}" placeholder="Título do relatório">
    ${t.meta.length?`${t.metaTitle?`<h3 class="mt">${esc(t.metaTitle)}</h3>`:''}<div class="meta">${t.meta.map(([k,l,ty])=>`<div><label class="f">${esc(l)}</label>${ty==='auto'?`<input class="in" readonly tabindex="-1" style="background:#F3F4F6" placeholder="Preencha nome e CRP em Ajustes" value="${esc(metaVal(r,k,ty))}">`:ty==='age'?`<input class="in" data-age="${k}" readonly tabindex="-1" style="background:#F3F4F6" placeholder="Calculada pela data de nascimento" value="${esc(metaVal(r,k,ty))}">`:`<input class="in" data-k="${k}" ${ty==='date'?'type="date"':''} value="${esc(r.meta[k]||'')}">`}</div>`).join('')}</div>`:''}
    <div id="secs" style="margin-top:16px"></div>
