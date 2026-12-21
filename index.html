@@ -23,6 +23,8 @@ button{cursor:pointer}
 #side .ngh{margin:8px 4px 0;align-self:flex-start;background:rgba(11,46,102,.88);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px}
 #side .nsr{color:#6B7280}#side .nsr kbd{margin-left:auto;font:600 12px system-ui;border:1px solid #D1D5DB;border-radius:6px;padding:1px 6px;color:#6B7280}
 #side .sp{flex:1;min-height:6px}
+#cam{position:fixed;inset:0;z-index:200;background:rgba(10,15,30,.92);display:grid;place-items:center;padding:16px}.camb{width:min(520px,100%)}
+.camv{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000}.camv video{width:100%;height:100%;object-fit:cover}.camr{position:absolute;inset:12%;border:3px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
 img.av{border-radius:50%;display:inline-block;flex:none;background:#E5E7EB}
 .pfav{position:relative;border:0;background:none;padding:0;cursor:pointer;flex:none;border-radius:50%}.pfav span{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#0B4DA8;color:#fff;display:grid;place-items:center;border:2px solid #fff}
 .gsr{margin-top:10px;max-height:60vh;overflow:auto}.gsi{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px}.gsi:hover{background:#F1F5FC}.gic{width:34px;height:34px;border-radius:9px;background:#E8EFFA;color:#0B4DA8;display:grid;place-items:center;flex:none}.gsi mark{background:#FFF3B0;padding:0 1px}
@@ -659,6 +661,7 @@ Object.assign(ICO,{
   done:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'
 });
 ICO.estudo=ICO.estudar;
+ICO.image='<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>';
 ICO.camera='<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>';
 ICO.tPsi='<path d="M20 19.5v.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8.5L18 5.5"/><path d="M8 18h1"/><path d="M18.42 9.61a2.1 2.1 0 1 1 2.97 2.97L16.95 17 13 18l.99-3.95 4.43-4.44Z"/>';
 Object.assign(ICO,{
@@ -1212,7 +1215,21 @@ const avatar=(p,sz=40)=>{const n=(p&&p.nome)||'?';const ini=n.trim().split(/\s+/
 /* foto do paciente: recorte quadrado, 320px, JPEG leve */
 async function photoFrom(file){const img=await loadImg(file);const m=Math.min(img.width,img.height),S=320,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);
   x.drawImage(img,(img.width-m)/2,(img.height-m)/2.6,m,m,0,0,S,S);return cv.toDataURL('image/jpeg',.82)}
-function photoPick(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{cb(await photoFrom(f))}catch(e){toast('Não consegui abrir essa imagem.')}};i.click()}
+function photoPick(cb,cap){const i=document.createElement('input');i.type='file';i.accept='image/*';if(cap)i.setAttribute('capture',cap);i.onchange=async()=>{const f=i.files[0];if(!f)return;try{cb(await photoFrom(f))}catch(e){toast('Não consegui abrir essa imagem.')}};i.click()}
+/* câmera dentro do app (tela própria, por cima de qualquer janela) */
+async function cameraShot(cb){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return photoPick(cb,'user');
+  let face='user',st=null;const ov=document.createElement('div');ov.id='cam';
+  ov.innerHTML=`<div class="camb"><div class="camv"><video playsinline autoplay muted></video><div class="camr"></div></div><p class="sm-t" id="camM" style="color:#fff;text-align:center;margin:8px 0 0">Abrindo a câmera…</p>
+    <div class="row" style="justify-content:center;gap:12px;margin-top:12px"><button class="btn" id="camX">Cancelar</button><button class="btn" id="camS">${ico('repeat',16)} Trocar câmera</button><button class="btn p" id="camC">${ico('camera',18)} Tirar foto</button></div></div>`;
+  document.body.appendChild(ov);const v=$('video',ov);
+  const stop=()=>{if(st)st.getTracks().forEach(t=>t.stop());st=null};const close=()=>{stop();ov.remove()};
+  const start=async()=>{stop();try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280},height:{ideal:1280}},audio:false});v.srcObject=st;v.style.transform=face==='user'?'scaleX(-1)':'';$('#camM',ov).textContent='Centralize o rosto no círculo.'}
+    catch(e){close();if(e&&e.name==='NotAllowedError')modal('Câmera bloqueada','<p>O app não recebeu permissão para usar a câmera.</p><p class="sm-t">No Chrome do tablet: toque no cadeado ao lado do endereço → <b>Permissões</b> → <b>Câmera</b> → <b>Permitir</b>. Depois tente de novo.</p>',[{label:'Usar a galeria',fn:()=>photoPick(cb)},{label:'Entendi',cls:'p'}]);else photoPick(cb,'user')}};
+  $('#camX',ov).onclick=close;$('#camS',ov).onclick=()=>{face=face==='user'?'environment':'user';start()};
+  $('#camC',ov).onclick=()=>{if(!st||!v.videoWidth)return;const m=Math.min(v.videoWidth,v.videoHeight),S=320,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');
+    if(face==='user'){x.translate(S,0);x.scale(-1,1)}x.drawImage(v,(v.videoWidth-m)/2,(v.videoHeight-m)/2,m,m,0,0,S,S);const u=cv.toDataURL('image/jpeg',.85);close();cb(u)};
+  start()}
+function photoMenu(cb){modal('Foto do paciente','<p class="sm-t" style="margin-top:0">Tire uma foto agora ou escolha uma da galeria.</p>',[{label:'Cancelar'},{label:ico('image',16)+' Galeria',fn:()=>photoPick(cb)},{label:ico('camera',16)+' Tirar foto',cls:'p',fn:()=>cameraShot(cb)}])}
 const patInfo=p=>[p.nasc?ageText(p.nasc):'',p.conv||''].filter(Boolean).join(' · ');
 const repsOf=pid=>all('report').filter(r=>r.patient===pid);
 const supsOf=pid=>all('superv').filter(s=>s.patient===pid);
@@ -1248,7 +1265,7 @@ function patientModal(p,after,pre={}){
   const cl=convList();const known=!e.conv||cl.includes(e.conv);
   let foto=e.foto||'';
   modal(isNew?'Novo paciente':'Editar paciente',`
-    <div class="row" style="gap:14px;margin-bottom:6px"><div id="pmAv">${avatar(Object.assign({},e,{foto}),72)}</div><div class="row wrap" style="gap:6px"><button class="btn sm" id="pmF" type="button">${ico('camera',15)} ${foto?'Trocar foto':'Adicionar foto'}</button><button class="btn sm d" id="pmFx" type="button"${foto?'':' hidden'}>Remover</button></div></div>
+    <div class="row" style="gap:14px;margin-bottom:6px"><div id="pmAv">${avatar(Object.assign({},e,{foto}),72)}</div><div class="row wrap" style="gap:6px"><button class="btn sm" id="pmC" type="button">${ico('camera',15)} Tirar foto</button><button class="btn sm" id="pmF" type="button">${ico('image',15)} Galeria</button><button class="btn sm d" id="pmFx" type="button" style="${foto?'':'display:none'}">Remover</button></div></div>
     <label class="f" style="margin-top:0">Nome completo *</label><input class="in" name="nome" value="${esc(e.nome||'')}">
     <div class="two"><div><label class="f">Data de nascimento</label><input class="in" type="date" name="nasc" value="${esc(e.nasc||'')}"></div>
       <div><label class="f">Idade</label><input class="in" id="pmAge" readonly tabindex="-1" style="background:#F3F4F6" value="${esc(ageText(e.nasc))}" placeholder="Calculada pela data"></div></div>
@@ -1273,8 +1290,8 @@ function patientModal(p,after,pre={}){
      const it=Object.assign(e.id?e:{id:uid(),type:'patient'},{nome,nasc:val(box,'nasc'),conv,cart:val(box,'cart'),respl:val(box,'respl'),tel:val(box,'tel'),diag:val(box,'diag'),med:val(box,'med'),enc:val(box,'enc'),at:val(box,'at'),obs:val(box,'obs'),ativo:isNew?true:val(box,'ativo'),foto});
      put(it);toast(isNew?'Paciente cadastrado.':'Cadastro atualizado.');after&&after(it)}}],
   box=>{$('[name=nasc]',box).oninput=ev=>{$('#pmAge',box).value=ageText(ev.target.value)};
-    const drawF=()=>{$('#pmAv',box).innerHTML=avatar({nome:val(box,'nome')||e.nome,foto},72);$('#pmF',box).innerHTML=ico('camera',15)+(foto?' Trocar foto':' Adicionar foto');$('#pmFx',box).hidden=!foto};
-    $('#pmF',box).onclick=()=>photoPick(u=>{foto=u;drawF()});$('#pmFx',box).onclick=()=>{foto='';drawF()};$('[name=nome]',box).addEventListener('input',()=>{if(!foto)drawF()});
+    const drawF=()=>{$('#pmAv',box).innerHTML=avatar({nome:val(box,'nome')||e.nome,foto},72);$('#pmFx',box).style.display=foto?'':'none'};
+    $('#pmF',box).onclick=()=>photoPick(u=>{foto=u;drawF()});$('#pmC',box).onclick=()=>cameraShot(u=>{foto=u;drawF()});$('#pmFx',box).onclick=()=>{foto='';drawF()};$('[name=nome]',box).addEventListener('input',()=>{if(!foto)drawF()});
     $('[name=conv]',box).onchange=ev=>{const o=$('[name=convo]',box);o.style.display=ev.target.value==='__outro'?'':'none';if(ev.target.value==='__outro')o.focus()}});
 }
 let PF={tab:'rel'},PL={q:'',st:'ativos',conv:''};
@@ -1326,7 +1343,7 @@ function patientFolder(m,p){
   $$('[data-r]',m).forEach(e=>e.onclick=()=>go('relatorios',e.dataset.r));
   $$('[data-sv]',m).forEach(e=>e.onclick=ev=>{ev.preventDefault();go('supervisao',e.dataset.sv)});
   $$('[data-tab]',m).forEach(b=>b.onclick=()=>{PF.tab=b.dataset.tab;render()});
-  $('#pfEd').onclick=()=>patientModal(p,()=>render());$('#pfAv').onclick=()=>photoPick(u=>{p.foto=u;put(p);render();toast('Foto atualizada.')});
+  $('#pfEd').onclick=()=>patientModal(p,()=>render());$('#pfAv').onclick=()=>photoMenu(u=>{p.foto=u;put(p);render();toast('Foto atualizada.')});
   $('#pfRel').onclick=()=>newReportModal(p.id);
   $('#pfSup').onclick=()=>newSup(p.id);
   $('#pfHist')&&($('#pfHist').onclick=()=>printSupHistory(p));
