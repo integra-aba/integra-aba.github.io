@@ -195,7 +195,9 @@ textarea.in{min-height:90px;resize:vertical}
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stg .btn{justify-content:flex-start;min-height:52px}
 .scb{margin:6px 0 10px;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;background:#FAFBFF}.scb summary{cursor:pointer;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
 .scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px;margin:10px 0}.scg label{display:flex;align-items:center;gap:8px;font-size:13px}.scg span{flex:1}.scg .in{width:72px;padding:6px 8px;min-height:36px}
-.pfe{display:grid;grid-template-columns:1fr 1.3fr 1.1fr 1.3fr;gap:6px;margin-bottom:6px}
+.pfe{display:grid;grid-template-columns:1fr 1.6fr 1.3fr;gap:6px}.pfe [data-fn]{grid-column:2}.pfr{border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:8px}.pfo{margin-top:6px;color:#374151}
+.lbi{padding:8px 10px;border-radius:8px;margin:4px 0;background:#F8FAFC}.lbi:hover{background:#EEF2FF}
+.ssv{display:flex;align-items:center;gap:8px}.ssv .big{min-width:54px;text-align:center;font-size:22px;font-weight:700}.ssv input{width:90px}
 #modal .box.wide{width:min(980px,100%)}
 .apr{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.apn{width:170px;flex:none;display:flex;flex-direction:column}.api{display:flex;flex-wrap:wrap;gap:6px}
 .apc{width:46px;height:46px;border-radius:10px;border:2px solid #CBD5E1;background:#fff;font-weight:700;color:#475569;cursor:pointer;position:relative;overflow:hidden}
@@ -1310,6 +1312,478 @@ function patientFolder(m,p){
 }
 
 /* =================== PROTOCOLOS, PROGRAMAS, ALVOS E GRÁFICOS =================== */
+/* ---- biblioteca de programas (texto da Kauane: “Mando 1M”, “Tato 2M”…) ---- */
+const LIB_TXT=`Mando 1M
+Objetivo: emitir dois pedidos diferentes, podendo receber dicas ecoicas, imitativas ou outras, exceto físicas.
+
+Quantidade de alvos: 2.
+
+Procedimento: identificar itens de interesse da criança, criar oportunidades de pedido e fornecer auxílio, se necessário. Entregar o item após a resposta.
+
+Exemplos: bola, massinha, carrinho e bolhas de sabão.
+
+Mando 2M
+Objetivo: emitir quatro pedidos diferentes sem auxílio, sendo permitida a presença do item e a pergunta “O que você quer?”.
+
+Quantidade de alvos: 4.
+
+Procedimento: criar oportunidades de pedidos diante da motivação da criança, aguardar a resposta e disponibilizar o item solicitado.
+
+Exemplos: água, bola, massinha e música.
+
+Mando 3M
+Objetivo: generalizar seis pedidos entre duas pessoas, dois ambientes e dois exemplares de cada reforçador.
+
+Quantidade de alvos: 6.
+
+Procedimento: criar oportunidades de pedidos, variando as pessoas, os ambientes e os exemplares dos itens.
+
+Exemplos: solicitar bola para diferentes terapeutas, pedir massinha em diferentes salas e solicitar carrinhos de diferentes modelos.
+
+Mando 4M
+Objetivo: emitir cinco pedidos espontâneos, sem dicas verbais, durante 60 minutos.
+
+Registro: frequência durante 60 minutos.
+
+Procedimento: criar oportunidades naturais de comunicação e aguardar a iniciativa da criança, sem perguntas ou dicas verbais.
+
+Exemplos: solicitar brinquedo, música, ajuda ou continuidade de uma brincadeira.
+
+Mando 5M
+Objetivo: emitir dez pedidos diferentes sem auxílio, sendo permitida a presença do item e a pergunta “O que você quer?”.
+
+Quantidade de alvos: 10.
+
+Procedimento: criar oportunidades de pedidos durante atividades estruturadas e naturalísticas, favorecendo respostas independentes.
+
+Exemplos: bola, massinha, tinta, livro, carrinho, música, balanço, água, adesivo e quebra-cabeça.
+
+
+Tato 1M
+Objetivo: nomear dois estímulos, podendo receber dicas ecoicas ou imitativas.
+
+Quantidade de alvos: 2.
+
+Procedimento: apresentar o estímulo, solicitar sua nomeação e fornecer auxílio, se necessário, retirando-o gradualmente.
+
+Exemplos: bola, cachorro, mamãe e carrinho.
+
+Tato 2M
+Objetivo: nomear quatro estímulos sem dicas ecoicas ou imitativas.
+
+Quantidade de alvos: 4.
+
+Procedimento: apresentar o estímulo, perguntar “O que é isso?” e aguardar a nomeação independente.
+
+Exemplos: gato, carro, boneca e banana.
+
+Tato 3M
+Objetivo: nomear seis estímulos que não sejam reforçadores para a criança.
+
+Quantidade de alvos: 6.
+
+Procedimento: apresentar objetos ou figuras que não sejam de interesse imediato da criança e solicitar sua nomeação.
+
+Exemplos: pente, meia, prato, toalha, escova e chave.
+
+Tato 4M
+Objetivo: nomear espontaneamente dois estímulos diferentes, sem dicas verbais.
+
+Registro: frequência durante 60 minutos.
+
+Procedimento: favorecer o contato com diferentes estímulos e observar a nomeação espontânea, sem realizar perguntas.
+
+Exemplos: falar “avião” ao observar um avião ou “cachorro” ao visualizar um cachorro.
+
+Tato 5M
+Objetivo: nomear dez estímulos diferentes de maneira independente.
+
+Quantidade de alvos: 10.
+
+Procedimento: apresentar diferentes estímulos, solicitar sua nomeação e reforçar as respostas corretas.
+
+Exemplos: mesa, cadeira, nariz, mão, sapato, gato, banana, copo, porta e livro.
+
+Ouvinte 1M
+Objetivo: demonstrar atenção à voz de outra pessoa, orientando-se em direção ao interlocutor em cinco oportunidades.
+
+Quantidade de respostas: 5.
+
+Procedimento: falar próximo à criança durante interações naturais e favorecer sua orientação em direção ao interlocutor.
+
+Exemplos: direcionar o olhar ou virar a cabeça ao ouvir a terapeuta.
+
+Ouvinte 2M
+Objetivo: responder ao próprio nome em cinco oportunidades.
+
+Quantidade de respostas: 5.
+
+Procedimento: chamar a criança pelo nome, aguardar sua resposta e reforçar a orientação em direção ao interlocutor.
+
+Exemplos: virar a cabeça ou direcionar o olhar ao ouvir seu nome.
+
+Ouvinte 3M
+Objetivo: identificar cinco pessoas, animais ou itens de interesse, selecionando corretamente entre duas opções.
+
+Quantidade de alvos: 5.
+
+Quantidade de estímulos por apresentação: 2.
+
+Procedimento: apresentar dois estímulos, solicitar a identificação de um deles e variar suas posições entre as tentativas.
+
+Exemplos: “Cadê a mamãe?”, “Mostre o cachorro”, “Cadê a bola?”.
+
+Ouvinte 4M
+Objetivo: executar quatro ações motoras diferentes mediante instrução verbal, sem dicas visuais.
+
+Quantidade de alvos: 4.
+
+Procedimento: apresentar a instrução verbal sem demonstrar o movimento, aguardar a execução e reforçar a resposta correta.
+
+Exemplos: bater palmas, pular, levantar os braços e bater os pés.
+
+Ouvinte 5M
+Objetivo: identificar vinte objetos ou figuras diferentes, selecionando corretamente entre quatro opções.
+
+Quantidade de alvos: 20.
+
+Quantidade de estímulos por apresentação: 4.
+
+Procedimento: apresentar quatro estímulos, solicitar a identificação do alvo e variar a posição dos itens entre as tentativas.
+
+Exemplos: “Mostre o gato”, “Toque no sapato”, “Pegue a colher”, “Mostre a maçã”.
+
+
+MTS 1M
+Objetivo: acompanhar visualmente estímulos em movimento por dois segundos, em cinco oportunidades.
+
+Quantidade de respostas: 5.
+
+Procedimento: movimentar um estímulo de interesse da criança e observar seu acompanhamento visual.
+
+Exemplos: bolhas de sabão, carrinho em movimento, bola e brinquedos luminosos.
+
+MTS 2M
+Objetivo: pegar pequenos objetos utilizando o movimento de pinça, em cinco oportunidades.
+
+Quantidade de respostas: 5.
+
+Procedimento: disponibilizar pequenos objetos seguros, favorecendo sua apreensão com os dedos indicador e polegar.
+
+Exemplos: adesivos, pedaços de papel e pequenos alimentos adequados à criança.
+
+MTS 3M
+Objetivo: manter a atenção visual em um brinquedo ou livro por 30 segundos.
+
+Registro: duração.
+
+Procedimento: disponibilizar materiais de interesse e registrar o tempo de atenção visual.
+
+Exemplos: livro ilustrado, brinquedo musical e livro sensorial.
+
+MTS 4M
+Objetivo: realizar ações de encaixe, empilhamento ou colocação de objetos em recipientes, utilizando cinco itens.
+
+Quantidade de itens: 5.
+
+Procedimento: disponibilizar materiais que possibilitem essas ações, favorecendo sua execução independente.
+
+Exemplos: colocar blocos em um pote, empilhar cubos e encaixar argolas.
+
+MTS 5M
+Objetivo: parear dez estímulos idênticos.
+
+Quantidade de alvos: 10.
+
+Procedimento: apresentar um estímulo modelo e solicitar que a criança o coloque junto ao estímulo correspondente, variando a posição dos estímulos de comparação.
+
+Exemplos: bola com bola, colher com colher e figura de gato com figura de gato.
+
+
+Brincar Independente 1M
+Objetivo: explorar e manipular objetos de maneira independente durante um minuto.
+
+Registro: duração.
+
+Procedimento: disponibilizar brinquedos variados e favorecer sua exploração independente.
+
+Exemplos: manipular chocalhos, blocos e brinquedos sensoriais.
+
+
+Brincar Independente 2M
+Objetivo: demonstrar variedade no brincar independente, utilizando cinco objetos diferentes.
+
+Quantidade de alvos: 5.
+
+Procedimento: disponibilizar diferentes brinquedos e favorecer a exploração independente de cada um.
+
+Exemplos: carrinho, boneca, bola, blocos e instrumentos musicais.
+
+Brincar Independente 3M
+Objetivo: generalizar o brincar exploratório para ambientes novos durante dois minutos.
+
+Registro: duração.
+
+Procedimento: disponibilizar brinquedos em diferentes ambientes e observar a exploração independente.
+
+Exemplos: explorar brinquedos na brinquedoteca, em outra sala ou em casa.
+Brincar Independente 4M
+Objetivo: envolver-se de maneira independente em brincadeiras que envolvam movimentos corporais durante dois minutos.
+
+Registro: duração.
+
+Procedimento: disponibilizar recursos que favoreçam atividades motoras e registrar o tempo de envolvimento.
+
+Exemplos: balanço, escorregador, dança e pula-pula.
+
+
+Brincar Independente 5M
+Objetivo: envolver-se de maneira independente em brincadeiras de causa e efeito durante dois minutos.
+
+Registro: duração.
+
+Procedimento: disponibilizar brinquedos que produzam efeitos a partir das ações da criança.
+
+Exemplos: apertar botões para produzir sons, acionar brinquedos luminosos e utilizar brinquedos de pop-up.
+
+Brincar Social 1M
+Objetivo: direcionar o olhar ao interlocutor como forma de solicitação em cinco oportunidades.
+
+Quantidade de respostas: 5.
+
+Procedimento: criar oportunidades naturais de interação e observar quando a criança direciona espontaneamente o olhar ao interlocutor para solicitar algo.
+
+Exemplos: olhar para a terapeuta para solicitar a continuidade de uma brincadeira.
+
+Brincar Social 2M
+Objetivo: demonstrar espontaneamente interesse em interações físicas com outras pessoas em duas oportunidades.
+
+Quantidade de respostas: 2.
+
+Procedimento: favorecer brincadeiras interativas de interesse da criança, respeitando sua aceitação e iniciativa.
+
+Exemplos: solicitar colo, iniciar uma brincadeira de cócegas ou pedir para ser balançada.
+
+Brincar Social 3M
+Objetivo: direcionar espontaneamente o olhar para outras crianças em cinco oportunidades.
+
+Quantidade de respostas: 5.
+
+Procedimento: favorecer momentos de convivência com pares e observar o interesse espontâneo pelas outras crianças.
+
+Exemplos: observar um colega brincando, correndo ou manipulando um brinquedo.
+
+Brincar Social 4M
+Objetivo: brincar próximo a outras crianças, de maneira independente, durante dois minutos.
+
+Registro: duração.
+
+Procedimento: organizar situações de brincar paralelo, disponibilizando materiais para cada criança.
+
+Exemplos: brincar de massinha, blocos ou carrinho ao lado de um colega.
+
+Brincar Social 5M
+Objetivo: seguir espontaneamente outras crianças ou imitar suas ações motoras em duas oportunidades.
+
+Quantidade de respostas: 2.
+
+Procedimento: favorecer situações de interação com pares e observar a ocorrência espontânea dessas respostas.
+
+Exemplos: pular após observar um colega pulando ou acompanhar outra criança durante uma brincadeira.
+
+Imitação 1M
+Objetivo: imitar dois movimentos motores grossos mediante instrução e modelo.
+
+Quantidade de alvos: 2.
+
+Procedimento: apresentar a instrução “Faça igual”, demonstrar o movimento e aguardar a imitação.
+
+Exemplos: bater palmas e levantar os braços.
+
+Imitação 2M
+Objetivo: imitar quatro movimentos motores grossos mediante instrução e modelo.
+
+Quantidade de alvos: 4.
+
+Procedimento: apresentar a instrução “Faça igual” acompanhada do modelo motor, variando os movimentos.
+
+Exemplos: bater palmas, pular, bater os pés e tocar a cabeça.
+
+Imitação 3M
+Objetivo: imitar oito movimentos motores, sendo pelo menos dois realizados com objetos.
+
+Quantidade de alvos: 8.
+
+Procedimento: demonstrar movimentos com e sem objetos, solicitando que a criança reproduza as ações.
+
+Exemplos: levantar os braços, bater palmas, tocar a cabeça, bater os pés, pular, acenar, tocar tambor e empurrar carrinho.
+
+
+Imitação 4M
+Objetivo: imitar espontaneamente cinco ações motoras de outras pessoas.
+
+Quantidade de respostas: 5.
+
+Procedimento: realizar diferentes ações durante atividades naturalísticas, sem solicitar diretamente a imitação.
+
+Exemplos: imitar uma dança, empilhar blocos após observar outra pessoa ou reproduzir gestos durante uma música.
+
+
+Imitação 5M
+Objetivo: imitar vinte movimentos motores, incluindo movimentos finos, grossos e com objetos.
+
+Quantidade de alvos: 20.
+
+Procedimento: apresentar diferentes modelos motores acompanhados da instrução “Faça igual”, favorecendo a reprodução independente.
+
+Exemplos: bater palmas, apontar, abrir e fechar as mãos, pular, tocar tambor e movimentar um carrinho.
+
+Ecoico 1M
+Objetivo: alcançar 2 pontos na avaliação de habilidades ecoicas iniciais (EESA).
+
+Procedimento: apresentar modelos vocais simples e favorecer sua reprodução.
+
+Exemplos: “a”, “u”, “i”.
+
+Ecoico 2M
+Objetivo: alcançar 5 pontos na avaliação de habilidades ecoicas iniciais (EESA).
+
+Procedimento: apresentar modelos vocais, ampliando gradualmente a variedade de sons.
+
+Exemplos: “ma”, “pa”, “ba”.
+
+
+Ecoico 3M
+Objetivo: alcançar 10 pontos na avaliação de habilidades ecoicas iniciais (EESA).
+
+Procedimento: apresentar modelos de sons e combinações silábicas, reforçando sua reprodução.
+
+Exemplos: “mama”, “papa”, “baba”.
+
+
+Ecoico 4M
+Objetivo: alcançar 15 pontos na avaliação de habilidades ecoicas iniciais (EESA).
+
+Procedimento: ampliar a variedade e a complexidade dos modelos vocais apresentados.
+
+Exemplos: combinações de vogais, consoantes e sílabas.
+
+
+Ecoico 5M
+Objetivo: alcançar 25 pontos na avaliação de habilidades ecoicas iniciais (EESA), considerando também os critérios específicos do grupo de sons.
+
+Procedimento: trabalhar a reprodução de diferentes modelos vocais, conforme os grupos de habilidades do EESA.
+
+Exemplos: sons, combinações silábicas e palavras simples.
+
+Observação: os alvos devem ser selecionados conforme o desempenho da criança no EESA. Os exemplos acima não correspondem necessariamente aos estímulos oficiais do instrumento.
+
+
+Vocalização Espontânea 1M
+Objetivo: emitir cinco vocalizações espontâneas por hora.
+
+Registro: frequência durante 60 minutos.
+
+Procedimento: favorecer interações e brincadeiras que estimulem a produção vocal, sem solicitar a repetição de sons.
+
+Exemplos: sons de vogais e balbucios espontâneos.
+
+
+Vocalização Espontânea 2M
+Objetivo: emitir cinco sons diferentes espontaneamente, totalizando dez vocalizações por hora.
+
+Registro: variedade e frequência durante 60 minutos.
+
+Procedimento: favorecer a produção de diferentes sons durante atividades de interesse da criança.
+
+Exemplos: “a”, “u”, “ma”, “ba”, “pa”.
+
+
+Vocalização Espontânea 3M
+Objetivo: emitir dez sons diferentes espontaneamente, totalizando 25 vocalizações por hora.
+
+Registro: variedade e frequência durante 60 minutos.
+
+Procedimento: ampliar as oportunidades de vocalização durante brincadeiras e interações naturais.
+
+Exemplos: vogais, sílabas e diferentes combinações de sons.
+
+
+Vocalização Espontânea 4M
+Objetivo: emitir cinco aproximações de palavras diferentes espontaneamente.
+
+Quantidade de alvos: 5.
+
+Procedimento: favorecer situações naturais de comunicação e reforçar as iniciativas vocais da criança.
+
+Exemplos: “bo” para bola, “á” para água e “ma” para mamãe.
+
+
+Vocalização Espontânea 5M
+Objetivo: emitir quinze palavras ou frases simples diferentes espontaneamente.
+
+Quantidade de alvos: 15.
+
+Procedimento: favorecer oportunidades naturais de comunicação, sem solicitar diretamente a repetição de palavras.
+
+Exemplos: “bola”, “água”, “mamãe”, “quero mais” e “vamos brincar”.`;
+const NUMW={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,quinze:15,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60};
+const NUMRX='(\\d+|um|uma|dois|duas|três|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta|sessenta)';
+const numOf=t=>{const x=String(t||'').toLowerCase(),m=x.match(new RegExp('(?:^|[^a-zà-ú0-9])'+NUMRX+'(?![a-zà-ú0-9])'));if(!m)return null;let v=+m[1]||NUMW[m[1]];
+  if(v>=20&&v%10===0&&!/\d/.test(m[1])){const u=x.slice(m.index+m[0].length).match(/^\s+e\s+(um|uma|dois|duas|três|tres|quatro|cinco|seis|sete|oito|nove)(?![a-zà-ú])/);if(u)v+=NUMW[u[1]]}return v};
+const DOMFIX={'mts':'MTS','pv/mts':'MTS','pv-mts':'MTS','brincar independente':'Brincar independente','brincar social':'Brincar social','social':'Brincar social','imitação':'Imitação','imitação motora':'Imitação','vocalização espontânea':'Vocalização espontânea','vocal espontâneo':'Vocalização espontânea','ecoico':'Ecoico','mando':'Mando','tato':'Tato','ouvinte':'Ouvinte','lrffc':'LRFFC','intraverbal':'Intraverbal','rotinas de grupo':'Rotinas de grupo','estrutura linguística':'Estrutura linguística','leitura':'Leitura','escrita':'Escrita','matemática':'Matemática'};
+const REG={tent:'Tentativas (% de acerto)',freq:'Frequência (contagem)',dur:'Duração (segundos)',pont:'Pontuação'};
+function parseLib(txt){const out=[];let cur=null,field=null;
+  String(txt||'').split(/\r?\n/).forEach(raw=>{const l=raw.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').trim();if(!l)return;
+    const h=l.match(/^([A-Za-zÀ-ú\/\- ]{2,40}?)\s+(\d{1,2})\s*M\s*$/i);
+    if(h){const d=h[1].trim();cur={dom:DOMFIX[d.toLowerCase()]||d.charAt(0).toUpperCase()+d.slice(1),marco:+h[2]};cur.nivel=Math.ceil(cur.marco/5);cur.cod=cur.dom+' '+cur.marco+'M';out.push(cur);field=null;return}
+    if(!cur)return;
+    const f=l.match(/^(Objetivo|Quantidade de alvos|Quantidade de respostas|Quantidade de itens|Quantidade de estímulos por apresentação|Registro|Procedimento|Exemplos|Observação)\s*:\s*(.*)$/i);
+    if(f){const k=f[1].toLowerCase();
+      if(k.startsWith('quantidade de estímulos')){cur.estim=numOf(f[2]);field=null;return}
+      if(k.startsWith('quantidade')){cur.qtd=numOf(f[2]);cur.qtdL=k.replace('quantidade de ','');field=null;return}
+      field={objetivo:'obj',registro:'regT',procedimento:'proc',exemplos:'ex','observação':'obs'}[k];cur[field]=f[2];return}
+    if(field)cur[field]+=' '+l});
+  out.forEach(libType);return out}
+function libType(e){const r=(e.regT||'').toLowerCase(),o=(e.obj||'').toLowerCase();
+  if(/eesa|\bpontos\b/.test(o)){e.reg='pont';e.meta=numOf(o.split('alcançar')[1]||o);e.unit='pontos'}
+  else if(/frequ/.test(r)){e.reg='freq';e.win=+((r.match(/(\d+)\s*min/)||[])[1]||60);e.meta=/totalizando/.test(o)?numOf(o.split('totalizando')[1]):numOf(o);e.unit='em '+e.win+' min'}
+  else if(/dura/.test(r)){e.reg='dur';const m=o.match(new RegExp(NUMRX+'\\s*(segundo|minuto)'));e.meta=m?(+m[1]||NUMW[m[1]])*(m[2].startsWith('min')?60:1):null;e.unit='segundos'}
+  else{e.reg='tent';e.meta=e.qtd||null;e.unit=e.qtdL||'alvos'}
+  return e}
+let _libBase=null;
+const libBase=()=>_libBase||(_libBase=parseLib(LIB_TXT).map(e=>Object.assign(e,{base:true})));
+function libAll(){const m=new Map();libBase().forEach(e=>m.set(e.cod,e));(cfg().lib||[]).forEach(e=>{if(e.del)m.delete(e.cod);else m.set(e.cod,e)});
+  return [...m.values()].sort((a,b)=>a.dom.localeCompare(b.dom)||a.marco-b.marco)}
+const libFor=d=>libAll().filter(e=>e.dom===d);
+const libGet=c=>libAll().find(e=>e.cod===c);
+const exList=e=>{const x=String(e&&e.ex||'').replace(/\.$/,'').split(/,\s*|\s+e\s+/).map(s=>s.trim()).filter(Boolean);return x.every(s=>s.length<=24)?x:[]};
+/* valor de cada registro conforme o tipo */
+const regOf=g=>g&&g.reg||'tent';
+const recVal=(g,r)=>regOf(g)==='tent'?r.pct:r.val;
+function fmtVal(g,v){if(v===''||v==null)return '—';const t=regOf(g);if(t==='tent')return fmtN(v)+'%';if(t==='dur')return v>=60?(Math.floor(v/60)+' min'+(v%60?' '+(v%60)+' s':'')):v+' s';if(t==='freq')return fmtN(v)+' '+(g.unit||'');return fmtN(v)+' pts'}
+const metaTxt=g=>{const t=regOf(g);if(!g.meta)return '';if(t==='tent')return g.meta+' '+(g.unit||'alvos');return 'meta '+fmtVal(g,g.meta)};
+function libApply(g,e){Object.assign(g,{cod:e.cod,area:e.dom,proto:'VB-MAPP',obj:e.obj||'',proc:e.proc||'',ex:e.ex||'',reg:e.reg,meta:e.meta||'',unit:e.unit||'',win:e.win||''});if(!g.name)g.name=e.cod;return g}
+function libEditModal(e,after){e=e||{};const isNew=!e.cod;
+  modal(isNew?'Novo programa na biblioteca':'Editar '+e.cod,`<div class="three"><div><label class="f" style="margin-top:0">Domínio *</label><input class="in" name="dom" list="lbD" value="${esc(e.dom||'')}"><datalist id="lbD">${[...new Set([...libAll().map(x=>x.dom),...domsOf('VB-MAPP')])].map(d=>`<option value="${esc(d)}">`).join('')}</datalist></div>
+     <div><label class="f" style="margin-top:0">Marco *</label><input class="in" name="marco" inputmode="numeric" value="${esc(e.marco||'')}"></div>
+     <div><label class="f" style="margin-top:0">Tipo de registro</label><select class="in" name="reg">${opts(Object.entries(REG),e.reg||'tent')}</select></div></div>
+    <label class="f">Objetivo</label><textarea class="in" name="obj" style="min-height:60px">${esc(e.obj||'')}</textarea>
+    <div class="two"><div><label class="f">Meta (número)</label><input class="in" name="meta" inputmode="numeric" value="${esc(e.meta||'')}"></div><div><label class="f">Unidade</label><input class="in" name="unit" placeholder="alvos, respostas, segundos…" value="${esc(e.unit||'')}"></div></div>
+    <label class="f">Procedimento</label><textarea class="in" name="proc" style="min-height:70px">${esc(e.proc||'')}</textarea>
+    <label class="f">Exemplos</label><input class="in" name="ex" value="${esc(e.ex||'')}">`,
+    [...(!isNew?[{label:'Remover',cls:'d',fn:()=>{const c=cfg();c.lib=(c.lib||[]).filter(x=>x.cod!==e.cod);c.lib.push({cod:e.cod,del:true});saveCfg();after&&after()}}]:[]),{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{const dom=val(box,'dom'),marco=parseInt(val(box,'marco'));if(!dom||!marco){toast('Informe domínio e marco.');return false}
+      const n={dom,marco,nivel:Math.ceil(marco/5),cod:dom+' '+marco+'M',obj:val(box,'obj'),proc:val(box,'proc'),ex:val(box,'ex'),reg:val(box,'reg'),meta:+val(box,'meta')||'',unit:val(box,'unit')};if(n.reg==='freq'&&!n.unit)n.unit='em 60 min';
+      const c=cfg();c.lib=(c.lib||[]).filter(x=>x.cod!==n.cod&&x.cod!==e.cod);if(e.cod&&e.cod!==n.cod)c.lib.push({cod:e.cod,del:true});c.lib.push(n);saveCfg();after&&after()}}],box=>box.classList.add('wide'))}
+function libModal(){const draw=()=>{const L=libAll(),D=[...new Set(L.map(e=>e.dom))];
+  modal('Biblioteca de programas',`<p class="sm-t mut" style="margin-top:0">${L.length} programas. Cada código (ex.: Mando 1M) é um objetivo diferente. Ao criar programas a partir da avaliação, o app usa estes textos.</p>
+    ${D.map(d=>`<details class="hx"><summary><b>${esc(d)}</b> <span class="mut sm-t">(${L.filter(e=>e.dom===d).length})</span></summary>${L.filter(e=>e.dom===d).map(e=>`<div class="lbi clk" data-lc="${esc(e.cod)}"><b>${esc(e.cod)}</b> <span class="pill">${esc(REG[e.reg].split(' (')[0])}${e.meta?' · '+esc(metaTxt(e)):''}</span><div class="sm-t">${esc(e.obj||'')}</div></div>`).join('')}</details>`).join('')}`,
+    [{label:'Colar programas',fn:()=>{libPaste(draw);return false}},{label:'+ Programa',fn:()=>libEditModal(null,draw)},{label:'Fechar',cls:'p'}],
+    box=>{box.classList.add('wide');$$('[data-lc]',box).forEach(x=>x.onclick=()=>libEditModal(libGet(x.dataset.lc),draw))})};draw()}
+function libPaste(after){modal('Colar programas',`<p class="sm-t" style="margin-top:0">Cole o texto no mesmo formato (por exemplo, os programas do nível 2 ou 3). Cada programa começa com o nome e o marco, como <b>Mando 6M</b>, seguido de Objetivo, Quantidade de alvos ou Registro, Procedimento e Exemplos.</p><textarea class="in" name="t" style="min-height:260px" placeholder="Mando 6M&#10;Objetivo: …&#10;&#10;Quantidade de alvos: 5.&#10;&#10;Procedimento: …&#10;&#10;Exemplos: …"></textarea>`,
+  [{label:'Cancelar'},{label:'Importar',cls:'p',fn:box=>{const L=parseLib(val(box,'t'));if(!L.length){toast('Não encontrei programas. Confira se cada um começa com o nome e o marco, como “Tato 6M”.');return false}
+    const c=cfg();const cods=new Set(L.map(e=>e.cod));c.lib=(c.lib||[]).filter(x=>!cods.has(x.cod));c.lib.push(...L);saveCfg();toast(L.length+' programas importados para a biblioteca.');after&&after()}}],box=>box.classList.add('wide'))}
+
 const DICAS=['Independente','Dica verbal','Dica gestual','Dica de modelo','Física parcial','Física total'];
 const PSTAT={ativo:'Em andamento',aprendido:'Aprendido',pausado:'Pausado'};
 const ALST={base:['Linha de base','#6B7280'],treino:['Em treino','#2563EB'],adq:['Adquirido','#16A34A'],man:['Manutenção','#7C3AED']};
@@ -1320,9 +1794,9 @@ const PDOM={'ABLLS-R':['A Cooperação e reforçadores','B Desempenho visual','C
   'Portage':['Socialização','Linguagem','Cognição','Autocuidados','Desenvolvimento motor'],
   'IDADI':['Cognitivo','Comunicação e linguagem receptiva','Comunicação e linguagem expressiva','Motricidade ampla','Motricidade fina','Socioemocional','Comportamento adaptativo']};
 /* protocolos aplicados item a item */
-const VBL=[[1,['Mando','Tato','Ouvinte','PV/MTS','Brincar independente','Social','Imitação motora','Ecoico','Vocal espontâneo']],
-  [2,['Mando','Tato','Ouvinte','PV/MTS','Brincar independente','Social','Imitação motora','Ecoico','LRFFC','Intraverbal','Rotinas de grupo','Estrutura linguística']],
-  [3,['Mando','Tato','Ouvinte','PV/MTS','Brincar independente','Social','Leitura','Escrita','LRFFC','Intraverbal','Rotinas de grupo','Estrutura linguística','Matemática']]];
+const VBL=[[1,['Mando','Tato','Ouvinte','MTS','Brincar independente','Brincar social','Imitação','Ecoico','Vocalização espontânea']],
+  [2,['Mando','Tato','Ouvinte','MTS','Brincar independente','Brincar social','Imitação','Ecoico','LRFFC','Intraverbal','Rotinas de grupo','Estrutura linguística']],
+  [3,['Mando','Tato','Ouvinte','MTS','Brincar independente','Brincar social','Leitura','Escrita','LRFFC','Intraverbal','Rotinas de grupo','Estrutura linguística','Matemática']]];
 const CARS_IT=['Relacionamento com pessoas','Imitação','Resposta emocional','Uso corporal','Uso de objetos','Resposta a mudanças','Resposta visual','Resposta auditiva','Paladar, olfato e tato','Medo ou nervosismo','Comunicação verbal','Comunicação não verbal','Nível de atividade','Resposta intelectual','Impressões gerais'];
 const BUILTIN={'VB-MAPP':{name:'VB-MAPP',scale:[0,.5,1],unit:'marco',items:VBL.flatMap(([l,D])=>D.flatMap(d=>[1,2,3,4,5].map(k=>{const n=(l-1)*5+k;return {d,l,k:d+'|'+n,n:String(n)}})))},
   'CARS':{name:'CARS',scale:[1,1.5,2,2.5,3,3.5,4],unit:'item',total:true,items:CARS_IT.map((d,i)=>({d,k:'c'+(i+1),n:String(i+1)}))}};
@@ -1362,7 +1836,9 @@ const progsOf=pid=>all('prog').filter(g=>g.patient===pid).sort((a,b)=>(a.status=
 const fmtS=ds=>{const d=parseD(ds);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
 const recsOf=g=>[...(g.recs||[])].sort((a,b)=>a.date.localeCompare(b.date));
 const evalDate=r=>r.meta&&r.meta.data||ymd(new Date(r.created||r.updated));
-function progChart(g){const R=recsOf(g),A=(g.alvos||[]).filter(a=>R.some(r=>r.al&&r.al[a.id]));
+function progChart(g){const R=recsOf(g),t=regOf(g);
+  if(t!=='tent')return {title:g.name,ct:'line',labels:R.map(r=>fmtS(r.date)),series:[{name:{freq:'Frequência',dur:'Duração (s)',pont:'Pontuação'}[t],values:R.map(r=>r.val)}],ylabel:{freq:'Ocorrências '+(g.unit||''),dur:'Segundos',pont:'Pontos'}[t],crit:g.meta||'',critL:g.meta?'Meta '+fmtVal(g,g.meta):''};
+  const A=(g.alvos||[]).filter(a=>R.some(r=>r.al&&r.al[a.id]));
   const series=A.length?A.slice(0,6).map(a=>({name:a.n,values:R.map(r=>r.al&&r.al[a.id]?r.al[a.id].pct:'')})):[{name:'% de acerto',values:R.map(r=>r.pct)}];
   return {title:g.name,ct:'line',labels:R.map(r=>fmtS(r.date)),series,ymax:100,ylabel:'% de acerto',crit:g.crit||''}}
 function protData(pid){const by={};
@@ -1392,18 +1868,24 @@ function autoCharts(pid){if(!pid)return[];return [...protCharts(pid),...progsOf(
 function progsFromEval(sec,x){const r=all('report').find(r=>(r.secs||[]).includes(sec));const pn=protName(x),df=protDef(pn);
   if(!r||!r.patient){toast('Escolha o paciente da lista no campo “Paciente” antes de criar programas.');return}
   const D=[...new Set([...Object.keys(x.sc||{}),...domsOf(pn)])],made=all('prog').filter(g=>g.rid===r.id);
-  const where=d=>df&&x.it&&d?stopAt(df,x.it,d):'';
-  const row=(d='')=>`<div class="pfe"><select class="in" data-fd><option value="">Domínio…</option>${D.map(o=>`<option${o===d?' selected':''}>${esc(o)}</option>`).join('')}</select><input class="in" data-fn placeholder="Nome do programa"><input class="in" data-fs placeholder="Ponto de partida" value="${esc(where(d))}"><input class="in" data-fa placeholder="Alvos (separe por ;)"></div>`;
+  const stopN=d=>{if(!df||!x.it)return null;const L=df.items.filter(i=>i.d===d);const it=L.find(i=>!(+x.it[i.k]>=smax(df)));return it?+it.n:null};
+  const optsFor=(d,sel)=>{const L=pn==='VB-MAPP'?libFor(d):[];return L.map(e=>`<option value="${esc(e.cod)}"${e.cod===sel?' selected':''}>${esc(e.cod)}${e.obj?' – '+esc(e.obj.length>60?e.obj.slice(0,58)+'…':e.obj):''}</option>`).join('')+`<option value=""${sel?'':' selected'}>Outro (escrever o nome)</option>`};
+  const row=(d='')=>{const n=stopN(d),c=n&&libGet(d+' '+n+'M')?d+' '+n+'M':'';return `<div class="pfr"><div class="pfe"><select class="in" data-fd><option value="">Domínio…</option>${D.map(o=>`<option${o===d?' selected':''}>${esc(o)}</option>`).join('')}</select>
+    <select class="in" data-fc>${optsFor(d,c)}</select><input class="in" data-fn placeholder="Nome do programa" style="${c?'display:none':''}"><input class="in" data-fa placeholder="Alvos (separe por ;)" value="${esc(c?exList(libGet(c)).slice(0,libGet(c).reg==='tent'&&libGet(c).unit==='alvos'?libGet(c).meta||99:0).join('; '):'')}"></div><div class="pfo sm-t">${c?libInfo(libGet(c)):''}</div></div>`};
   modal('Programas a partir da avaliação',`<p class="sm-t mut" style="margin-top:0">${esc(pn)} · ${esc(fmtD(evalDate(r)))} · ${esc((get(r.patient)||{}).nome||'')}</p>
     ${made.length?`<p class="sm-t"><b>Já criados desta avaliação:</b> ${made.map(g=>esc(g.name)).join('; ')}</p>`:''}
     <div id="pfeL">${row(Object.keys(x.sc||{})[0]||'')}</div><button class="btn sm g" id="pfeA" style="margin-top:6px">+ Outro programa</button>
-    <p class="sm-t mut">${df?'O ponto de partida vem preenchido com o primeiro '+df.unit+' não atingido do domínio. ':''}Cada programa ganha seu próprio gráfico na pasta do paciente, e cada alvo uma linha.</p>`,
-    [{label:'Cancelar'},{label:'Criar programas',cls:'p',fn:box=>{const rows=$$('.pfe',box).map(e=>({area:$('[data-fd]',e).value,name:$('[data-fn]',e).value.trim(),start:$('[data-fs]',e).value.trim(),al:$('[data-fa]',e).value})).filter(x=>x.name);
-      if(!rows.length){toast('Escreva o nome de pelo menos um programa.');return false}
-      rows.forEach(o=>put({id:uid(),type:'prog',patient:r.patient,name:o.name,area:o.area,proto:protList().includes(pn)?pn:'',start:o.start,rid:r.id,crit:80,critN:3,status:'ativo',recs:[],alvos:splitAlvos(o.al)}));
+    <p class="sm-t mut">${df?'O programa vem escolhido no primeiro '+df.unit+' não atingido do domínio, com objetivo, procedimento e meta da biblioteca. ':''}Os alvos vêm dos exemplos: troque pelos da criança.</p>`,
+    [{label:'Cancelar'},{label:'Criar programas',cls:'p',fn:box=>{const rows=$$('.pfr',box).map(e=>({area:$('[data-fd]',e).value,cod:$('[data-fc]',e).value,name:$('[data-fn]',e).value.trim(),al:$('[data-fa]',e).value})).filter(o=>o.cod||o.name);
+      if(!rows.length){toast('Escolha ou escreva pelo menos um programa.');return false}
+      rows.forEach(o=>{const n=stopN(o.area),g={id:uid(),type:'prog',patient:r.patient,name:o.cod||o.name,area:o.area,proto:protList().includes(pn)?pn:'',start:n?(df.items.find(i=>i.d===o.area&&+i.n===n).l?'Nível '+Math.ceil(n/5)+', ':'')+df.unit+' '+n:'',rid:r.id,crit:80,critN:3,status:'ativo',recs:[],alvos:splitAlvos(o.al)};
+        if(o.cod)libApply(g,libGet(o.cod));put(g)});
       toast(rows.length+(rows.length>1?' programas criados':' programa criado')+' na pasta do paciente.')}}],
-    box=>{box.classList.add('wide');const bind=()=>$$('[data-fd]',box).forEach(s=>s.onchange=()=>{const f=$('[data-fs]',s.parentNode);if(f&&(!f.value||f.dataset.auto)){f.value=where(s.value);f.dataset.auto=1}});bind();
-      $('#pfeA',box).onclick=()=>{$('#pfeL',box).insertAdjacentHTML('beforeend',row());bind();const l=$$('[data-fn]',box);l[l.length-1].focus()}})}
+    box=>{box.classList.add('wide');const bind=()=>{$$('.pfr',box).forEach(rw=>{const fd=$('[data-fd]',rw),fc=$('[data-fc]',rw),fn=$('[data-fn]',rw),fa=$('[data-fa]',rw),fo=$('.pfo',rw);
+        fd.onchange=()=>{rw.outerHTML=row(fd.value);bind()};
+        fc.onchange=()=>{const e=libGet(fc.value);fn.style.display=e?'none':'';fo.innerHTML=e?libInfo(e):'';fa.value=e&&e.reg==='tent'&&e.unit==='alvos'?exList(e).slice(0,e.meta||99).join('; '):'';if(!e)fn.focus()}})};bind();
+      $('#pfeA',box).onclick=()=>{$('#pfeL',box).insertAdjacentHTML('beforeend',row());bind()}})}
+const libInfo=e=>`<b>${esc(e.cod)}:</b> ${esc(e.obj||'')} <span class="pill">${esc(REG[e.reg].split(' (')[0])}${e.meta?' · '+esc(metaTxt(e)):''}</span>`;
 const splitAlvos=t=>String(t||'').split(/[;\n]/).map(s=>s.trim()).filter(Boolean).map(n=>({id:uid(),n,st:'treino',d0:todayS()}));
 
 /* status do atendimento (por dia, também nos repetidos) */
@@ -1417,18 +1899,23 @@ function statusPill(o,after){const it=o.it;if(o.k!=='ev'||!PATK.includes(it.kind
 
 /* programa: cadastro */
 function progModal(pid,g,after){const p=get(pid);g=g||{};
-  modal(g.id?'Editar programa':'Novo programa',`<label class="f" style="margin-top:0">Nome do programa *</label><input class="in" name="name" placeholder="Ex.: Mando por itens preferidos" value="${esc(g.name||'')}">
+  modal(g.id?'Editar programa':'Novo programa',`${g.id?'':`<label class="f" style="margin-top:0">Da biblioteca</label><select class="in" name="lib"><option value="">— escrever do zero —</option>${[...new Set(libAll().map(e=>e.dom))].map(d=>`<optgroup label="${esc(d)}">${libFor(d).map(e=>`<option value="${esc(e.cod)}">${esc(e.cod)}${e.obj?' – '+esc(e.obj.slice(0,60)):''}</option>`).join('')}</optgroup>`).join('')}</select>`}
+    <label class="f"${g.id?' style="margin-top:0"':''}>Nome do programa *</label><input class="in" name="name" placeholder="Ex.: Mando por itens preferidos" value="${esc(g.name||'')}">
     <div class="two"><div><label class="f">Área / domínio</label><input class="in" name="area" list="pgA" placeholder="Ex.: Mando" value="${esc(g.area||'')}"><datalist id="pgA">${[...new Set([...protList().flatMap(domsOf),...all('prog').map(x=>x.area).filter(Boolean)])].map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
      <div><label class="f">Protocolo de origem</label><select class="in" name="proto"><option value="">—</option>${protList().filter(x=>x!=='Outro').map(x=>`<option${x===g.proto?' selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
     <label class="f">Objetivo</label><input class="in" name="obj" placeholder="O que se espera que o paciente faça" value="${esc(g.obj||'')}">
+    <label class="f">Procedimento</label><textarea class="in" name="proc" style="min-height:60px">${esc(g.proc||'')}</textarea>
+    <label class="f">Exemplos</label><input class="in" name="ex" value="${esc(g.ex||'')}">
+    <div class="three"><div><label class="f">Tipo de registro</label><select class="in" name="reg">${opts(Object.entries(REG),regOf(g))}</select></div><div><label class="f">Meta</label><input class="in" name="meta" inputmode="numeric" placeholder="Ex.: 2" value="${esc(g.meta||'')}"></div><div><label class="f">Unidade</label><input class="in" name="unit" placeholder="alvos, segundos…" value="${esc(g.unit||'')}"></div></div>
     <label class="f">Ponto de partida (onde parou na avaliação)</label><input class="in" name="start" placeholder="Ex.: Nível 1, marco 3" value="${esc(g.start||'')}">
     ${g.id?'':`<label class="f">Alvos (um por linha)</label><textarea class="in" name="alvos" style="min-height:80px" placeholder="Ex.:&#10;Pedir água&#10;Pedir bola"></textarea>`}
     <div class="three"><div><label class="f">Critério (%)</label><input class="in" name="crit" inputmode="numeric" value="${esc(g.crit??80)}"></div><div><label class="f">Em sessões seguidas</label><input class="in" name="critN" inputmode="numeric" value="${esc(g.critN??3)}"></div>
      <div><label class="f">Situação</label><select class="in" name="status">${opts(Object.entries(PSTAT),g.status||'ativo')}</select></div></div>
     ${p?`<p class="sm-t mut">Paciente: ${esc(p.nome)}</p>`:''}`,
     [{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{const name=val(box,'name');if(!name){toast('Dê um nome ao programa.');return false}
-      const crit=+String(val(box,'crit')).replace(',','.'),cn=parseInt(val(box,'critN'));const it=Object.assign(g.id?g:{id:uid(),type:'prog',patient:pid,recs:[],alvos:splitAlvos(val(box,'alvos'))},{name,area:val(box,'area'),proto:val(box,'proto'),obj:val(box,'obj'),start:val(box,'start'),crit:crit>0&&crit<=100?crit:'',critN:cn>0?cn:3,status:val(box,'status')});put(it);after&&after(it)}}])}
-function recModal(g,rec,after){rec=rec||{};
+      const crit=+String(val(box,'crit')).replace(',','.'),cn=parseInt(val(box,'critN'));const it=Object.assign(g.id?g:{id:uid(),type:'prog',patient:pid,recs:[],alvos:splitAlvos(val(box,'alvos')),cod:val(box,'lib')||''},{name,area:val(box,'area'),proto:val(box,'proto'),obj:val(box,'obj'),proc:val(box,'proc'),ex:val(box,'ex'),reg:val(box,'reg'),meta:+val(box,'meta')||'',unit:val(box,'unit')||(val(box,'reg')==='freq'?'em 60 min':''),start:val(box,'start'),crit:crit>0&&crit<=100?crit:'',critN:cn>0?cn:3,status:val(box,'status')});put(it);after&&after(it)}}],
+    box=>{const L=$('[name=lib]',box);if(L)L.onchange=()=>{const e=libGet(L.value);if(!e)return;const set=(n,v)=>{const f=$(`[name=${n}]`,box);if(f)f.value=v??''};set('name',e.cod);set('area',e.dom);set('proto','VB-MAPP');set('obj',e.obj);set('proc',e.proc);set('ex',e.ex);set('reg',e.reg);set('meta',e.meta);set('unit',e.unit);if(e.reg==='tent'&&e.unit==='alvos')set('alvos',exList(e).slice(0,e.meta||99).join('\n'))}})}
+function recModal(g,rec,after){rec=rec||{};if(regOf(g)!=='tent')return valModal(g,rec,after);
   modal('Registrar: '+g.name,`<div class="two"><div><label class="f" style="margin-top:0">Data</label><input class="in" type="date" name="date" value="${esc(rec.date||todayS())}"></div>
      <div><label class="f" style="margin-top:0">Onde foi registrado</label><select class="in" name="src">${opts(Object.entries(SRC),rec.src||'sessao')}</select></div></div>
     <div class="three"><div><label class="f">Acertos</label><input class="in" name="ac" inputmode="numeric" value="${esc(rec.ac??'')}"></div><div><label class="f">Tentativas</label><input class="in" name="tt" inputmode="numeric" value="${esc(rec.tt??'')}"></div>
@@ -1441,12 +1928,12 @@ function recModal(g,rec,after){rec=rec||{};
       const r=Object.assign(rec.id?rec:{id:uid()},{date:val(box,'date')||todayS(),src:val(box,'src'),ac:ac!=null&&tt?ac:'',tt:ac!=null&&tt?tt:'',pct,dica:val(box,'dica'),obs:val(box,'obs')});
       g.recs=g.recs||[];if(!rec.id)g.recs.push(r);put(g);after&&after()}}])}
 function progDetail(g,after){const draw=()=>{const R=recsOf(g).reverse(),A=g.alvos||[];
-  modal(g.name,`<div class="sm-t mut" style="margin:-6px 0 8px">${[g.area,g.proto,PSTAT[g.status||'ativo'],g.crit?'Critério '+g.crit+'% em '+(g.critN||3)+' sessões':''].filter(Boolean).map(esc).join(' · ')}</div>${g.obj?`<p class="sm-t" style="margin-top:0">${esc(g.obj)}</p>`:''}${g.start||g.rid?`<p class="sm-t" style="margin-top:0"><b>Ponto de partida:</b> ${esc(g.start||'—')}${g.rid&&get(g.rid)?` · <a href="#relatorios/${g.rid}">ver avaliação</a>`:''}</p>`:''}
+  modal(g.name,`<div class="sm-t mut" style="margin:-6px 0 8px">${[g.area,g.proto,PSTAT[g.status||'ativo'],REG[regOf(g)].split(' (')[0],metaTxt(g),regOf(g)==='tent'&&g.crit?'Critério '+g.crit+'% em '+(g.critN||3)+' sessões':''].filter(Boolean).map(esc).join(' · ')}</div>${g.obj?`<p class="sm-t" style="margin-top:0"><b>Objetivo:</b> ${esc(g.obj)}</p>`:''}${g.proc?`<p class="sm-t" style="margin-top:0"><b>Procedimento:</b> ${esc(g.proc)}</p>`:''}${g.ex?`<p class="sm-t" style="margin-top:0"><b>Exemplos:</b> ${esc(g.ex)}</p>`:''}${g.start||g.rid?`<p class="sm-t" style="margin-top:0"><b>Ponto de partida:</b> ${esc(g.start||'—')}${g.rid&&get(g.rid)?` · <a href="#relatorios/${g.rid}">ver avaliação</a>`:''}</p>`:''}
     <div class="chartbox">${R.length?chartSVG(progChart(g)):'<div class="empty sm-t">Sem registros ainda. Use “Aplicar sessão” na pasta do paciente.</div>'}</div>
     <div class="pkh" style="margin-top:12px">Alvos</div>
     ${A.length?`<table class="dt rt"><tr><th>Alvo</th><th style="width:150px">Situação</th><th>Desde</th><th></th></tr>${A.map(a=>`<tr><td><b>${esc(a.n)}</b></td><td><select class="in" data-as="${a.id}" style="min-height:34px;padding:4px 6px;border-left:5px solid ${ALST[a.st||'treino'][1]}">${opts(Object.entries(ALST).map(([k,[n]])=>[k,n]),a.st||'treino')}</select></td><td class="sm-t">${a.st==='adq'||a.st==='man'?fmtD(a.dA):fmtD(a.d0)}</td><td><button class="icb" data-ax="${a.id}" title="Remover">✕</button></td></tr>`).join('')}</table>`:'<div class="mut sm-t">Sem alvos. O programa é registrado como um todo.</div>'}
     <div class="row" style="margin-top:6px;gap:6px"><input class="in" id="alN" placeholder="Novo alvo" style="flex:1"><button class="btn sm" id="alA">+ Alvo</button></div>
-    ${R.length?`<div class="pkh" style="margin-top:14px">Registros</div><table class="dt rt"><tr><th>Data</th><th>Acerto</th><th>Dica</th><th>Onde</th><th></th></tr>${R.map(r=>`<tr><td>${fmtD(r.date)}</td><td><b>${fmtN(r.pct)}%</b>${r.tt?` <span class="mut">(${r.ac}/${r.tt})</span>`:''}${r.al?`<div class="mut sm-t">${Object.entries(r.al).map(([id,v])=>{const a=A.find(x=>x.id===id);return a?esc(a.n)+' '+fmtN(v.pct)+'%':''}).filter(Boolean).join(' · ')}</div>`:''}</td><td>${esc(r.dica||'—')}</td><td>${esc(SRC[r.src]||'')}${r.obs?`<div class="mut sm-t">${esc(r.obs)}</div>`:''}</td><td style="white-space:nowrap">${r.al?'':`<button class="icb" data-re="${r.id}" title="Editar">✎</button>`}<button class="icb" data-rd="${r.id}" title="Apagar">✕</button></td></tr>`).join('')}</table>`:''}`,
+    ${R.length?`<div class="pkh" style="margin-top:14px">Registros</div><table class="dt rt"><tr><th>Data</th><th>Acerto</th><th>Dica</th><th>Onde</th><th></th></tr>${R.map(r=>`<tr><td>${fmtD(r.date)}</td><td><b>${fmtVal(g,recVal(g,r))}</b>${r.tt?` <span class="mut">(${r.ac}/${r.tt})</span>`:''}${r.al?`<div class="mut sm-t">${Object.entries(r.al).map(([id,v])=>{const a=A.find(x=>x.id===id);return a?esc(a.n)+' '+fmtN(v.pct)+'%':''}).filter(Boolean).join(' · ')}</div>`:''}</td><td>${esc(r.dica||'—')}</td><td>${esc(SRC[r.src]||'')}${r.obs?`<div class="mut sm-t">${esc(r.obs)}</div>`:''}</td><td style="white-space:nowrap">${r.al||r.trials?'':`<button class="icb" data-re="${r.id}" title="Editar">✎</button>`}<button class="icb" data-rd="${r.id}" title="Apagar">✕</button></td></tr>`).join('')}</table>`:''}`,
     [{label:'Excluir programa',cls:'d',fn:()=>{confirmM('Excluir o programa “'+g.name+'” e seus registros?',()=>{del(g.id);after&&after()});}},{label:'Editar',fn:()=>progModal(g.patient,g,()=>{after&&after();progDetail(g,after)})},
      ...(R.length?[{label:'Baixar imagem',fn:async()=>{const u=await chartPng(progChart(g));download(safeName(g.name)+'.png',await (await fetch(u)).blob());return false}}]:[]),
      {label:'+ Registrar',cls:'p',fn:()=>recModal(g,null,()=>{after&&after();progDetail(g,after)})}],
@@ -1456,6 +1943,15 @@ function progDetail(g,after){const draw=()=>{const R=recsOf(g).reverse(),A=g.alv
       $$('[data-ax]',box).forEach(b=>b.onclick=()=>{g.alvos=A.filter(x=>x.id!==b.dataset.ax);put(g);after&&after();draw()});
       const add=()=>{const v=$('#alN',box).value.trim();if(!v)return;g.alvos=[...A,...splitAlvos(v)];put(g);after&&after();draw()};$('#alA',box).onclick=add;$('#alN',box).onkeydown=e=>{if(e.key==='Enter')add()}})};draw()}
 
+function valModal(g,rec,after){const t=regOf(g);
+  modal('Registrar: '+g.name,`<div class="two"><div><label class="f" style="margin-top:0">Data</label><input class="in" type="date" name="date" value="${esc(rec.date||todayS())}"></div>
+     <div><label class="f" style="margin-top:0">Onde foi registrado</label><select class="in" name="src">${opts(Object.entries(SRC),rec.src||'sessao')}</select></div></div>
+    <label class="f">${{freq:'Quantas vezes ocorreu',dur:'Duração (em segundos)',pont:'Pontuação'}[t]}${g.meta?' · '+esc(metaTxt(g)):''}</label><input class="in" name="v" inputmode="decimal" value="${esc(rec.val??'')}">
+    ${t==='freq'?`<label class="f">Minutos observados</label><input class="in" name="win" inputmode="numeric" value="${esc(rec.win||g.win||60)}">`:''}
+    <label class="f">Observação</label><input class="in" name="obs" value="${esc(rec.obs||'')}">`,
+    [{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{const v=+String(val(box,'v')).replace(',','.');if(val(box,'v')===''||isNaN(v)||v<0){toast('Informe o valor.');return false}
+      const r=Object.assign(rec.id?rec:{id:uid()},{date:val(box,'date')||todayS(),src:val(box,'src'),val:v,obs:val(box,'obs')});if(t==='freq')r.win=+val(box,'win')||60;
+      g.recs=g.recs||[];if(!rec.id)g.recs.push(r);put(g);after&&after()}}])}
 /* aplicar sessão: registro rápido tentativa a tentativa */
 function sessionModal(p,after){const G=progsOf(p.id).filter(g=>g.status==='ativo');
   if(!G.length){toast('Cadastre ou crie programas a partir da avaliação primeiro.');return}
@@ -1464,26 +1960,39 @@ function sessionModal(p,after){const G=progsOf(p.id).filter(g=>g.status==='ativo
   const rowH=(g,a)=>{const k=key(g,a),s=tl(k);return `<div class="ssr"><div class="ssn">${esc(a?a.n:'Programa todo')}${a&&a.st==='base'?' <span class="pill">linha de base</span>':''}</div>
     <div class="ssb"><button class="ss i" data-t="i" data-k="${k}">✓<small>Indep.</small></button><button class="ss d" data-t="d" data-k="${k}">D<small>Com dica</small></button><button class="ss e" data-t="e" data-k="${k}">✗<small>Erro</small></button><button class="ss u" data-t="u" data-k="${k}" title="Desfazer">↶</button></div>
     <div class="sst" data-st="${k}">${s.n?`<b>${s.pct}%</b><span>${s.i}/${s.n}</span>`:'<span class="mut">—</span>'}</div></div>`};
+  const V={},SW={};
+  const valH=g=>{const t=regOf(g);return `<div class="ssr"><div class="ssn">${esc({freq:'Ocorrências',dur:'Duração',pont:'Pontuação'}[t])}${g.meta?` <span class="mut sm-t">(${esc(metaTxt(g))})</span>`:''}</div>
+    ${t==='freq'?`<div class="ssv"><button class="ss u" data-vm="${g.id}">−</button><span class="big" data-vv="${g.id}">0</span><button class="ss i" data-vp="${g.id}">+1</button><label class="sm-t">em <input class="in" data-vw="${g.id}" inputmode="numeric" value="${g.win||60}" style="width:60px;display:inline-block"> min</label></div>`
+    :t==='dur'?`<div class="ssv"><button class="ss i" data-sw="${g.id}" style="width:128px;font-size:15px;flex-direction:row;gap:6px">▶ Iniciar</button><input class="in" data-vi="${g.id}" inputmode="numeric" placeholder="seg"><span class="sm-t">segundos</span></div>`
+    :`<div class="ssv"><input class="in" data-vi="${g.id}" inputmode="decimal" placeholder="pontos"></div>`}</div>`};
   modal('Aplicar sessão – '+p.nome,`<div class="row wrap" style="gap:10px;margin-bottom:8px"><label class="sm-t">Data <input class="in" type="date" id="ssD" value="${todayS()}" style="width:auto;display:inline-block"></label><span class="sm-t mut">✓ acerto independente · D acerto com dica · ✗ erro ou sem resposta</span></div>
-    ${G.map(g=>{const A=(g.alvos||[]).filter(a=>a.st==='treino'||a.st==='base');return `<div class="ssg"><div class="row"><b class="sp">${esc(g.name)}</b><select class="in" data-dc="${g.id}" style="width:auto;min-height:34px;padding:4px 8px"><option value="">Dica mais usada…</option>${DICAS.slice(1).map(d=>`<option>${d}</option>`).join('')}</select></div>${(A.length?A:[null]).map(a=>rowH(g,a)).join('')}</div>`}).join('')}`,
+    ${G.map(g=>{const A=(g.alvos||[]).filter(a=>a.st==='treino'||a.st==='base'),tent=regOf(g)==='tent';return `<div class="ssg"><div class="row"><b class="sp">${esc(g.name)}${g.obj?`<div class="sm-t mut" style="font-weight:400">${esc(g.obj)}</div>`:''}</b>${tent?`<select class="in" data-dc="${g.id}" style="width:auto;min-height:34px;padding:4px 8px"><option value="">Dica mais usada…</option>${DICAS.slice(1).map(d=>`<option>${d}</option>`).join('')}</select>`:''}</div>${tent?(A.length?A:[null]).map(a=>rowH(g,a)).join(''):valH(g)}</div>`}).join('')}`,
     [{label:'Cancelar'},{label:'Salvar sessão',cls:'p',fn:box=>{const date=$('#ssD',box).value||todayS();let n=0;const hit=[];
-      G.forEach(g=>{const A=(g.alvos||[]).filter(a=>a.st==='treino'||a.st==='base');const parts=(A.length?A:[null]).map(a=>[a,tl(key(g,a))]).filter(([,s])=>s.n);if(!parts.length)return;
+      Object.values(SW).forEach(w=>w.stop&&w.stop());
+      G.filter(g=>regOf(g)!=='tent').forEach(g=>{const t=regOf(g);let v=t==='freq'?V[g.id]:(()=>{const f=$(`[data-vi="${g.id}"]`,box);return f&&f.value!==''?+String(f.value).replace(',','.'):null})();if(t==='freq'&&!v)return;if(v==null||isNaN(v))return;
+        const r={id:uid(),date,src:'sessao',val:v};if(t==='freq')r.win=+$(`[data-vw="${g.id}"]`,box).value||60;g.recs=g.recs||[];g.recs.push(r);put(g);n++;
+        const N=g.critN||3,L=recsOf(g).slice(-N);if(g.meta&&L.length>=N&&L.every(x=>+x.val>=+g.meta))hit.push({g,a:null})});
+      G.filter(g=>regOf(g)==='tent').forEach(g=>{const A=(g.alvos||[]).filter(a=>a.st==='treino'||a.st==='base');const parts=(A.length?A:[null]).map(a=>[a,tl(key(g,a))]).filter(([,s])=>s.n);if(!parts.length)return;
         const ac=parts.reduce((x,[,s])=>x+s.i,0),tt=parts.reduce((x,[,s])=>x+s.n,0);const r={id:uid(),date,src:'sessao',ac,tt,pct:Math.round(ac/tt*1000)/10,dica:$(`[data-dc="${g.id}"]`,box).value};
         if(A.length){r.al={};parts.forEach(([a,s])=>r.al[a.id]={ac:s.i,tt:s.n,pct:s.pct})}g.recs=g.recs||[];g.recs.push(r);put(g);n++;
         const N=g.critN||3,C=g.crit||80,R=recsOf(g);
         if(A.length)A.forEach(a=>{if(a.st!=='treino')return;const L=R.filter(x=>x.al&&x.al[a.id]).slice(-N);if(L.length>=N&&L.every(x=>x.al[a.id].pct>=C))hit.push({g,a})});
         else{const L=R.slice(-N);if(L.length>=N&&L.every(x=>x.pct>=C)&&g.status==='ativo')hit.push({g,a:null})}});
-      if(!n){toast('Nenhuma tentativa marcada.');return false}
+      if(!n){toast('Nada foi registrado nesta sessão.');return false}
       toast(n+(n>1?' programas registrados.':' programa registrado.'));after&&after();if(hit.length)setTimeout(()=>critModal(hit,after),300)}}],
     box=>{box.closest('.box')&&box.closest('.box').classList.add('wide');
-      $$('.ss',box).forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=T[k]=T[k]||[];if(b.dataset.t==='u')t.pop();else t.push(b.dataset.t);const s=tl(k);$(`[data-st="${k}"]`,box).innerHTML=s.n?`<b>${s.pct}%</b><span>${s.i}/${s.n}</span>`:'<span class="mut">—</span>'})})}
+      $$('[data-vp],[data-vm]',box).forEach(b=>b.onclick=()=>{const id=b.dataset.vp||b.dataset.vm;V[id]=Math.max(0,(V[id]||0)+(b.dataset.vp?1:-1));$(`[data-vv="${id}"]`,box).textContent=V[id]});
+      $$('[data-sw]',box).forEach(b=>{const id=b.dataset.sw,f=$(`[data-vi="${id}"]`,box);let t0=0,base=0,tm=null;
+        const stop=()=>{if(!tm)return;clearInterval(tm);tm=null;base+=Math.round((Date.now()-t0)/1000);f.value=base;b.innerHTML='▶ Continuar'};
+        SW[id]={stop};b.onclick=()=>{if(tm)return stop();base=+f.value||0;t0=Date.now();tm=setInterval(()=>{f.value=base+Math.round((Date.now()-t0)/1000)},250);b.innerHTML='⏸ Parar'}});
+      $$('.ss[data-k]',box).forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=T[k]=T[k]||[];if(b.dataset.t==='u')t.pop();else t.push(b.dataset.t);const s=tl(k);$(`[data-st="${k}"]`,box).innerHTML=s.n?`<b>${s.pct}%</b><span>${s.i}/${s.n}</span>`:'<span class="mut">—</span>'})})}
 function critModal(hit,after){modal('Critério atingido',`<p class="sm-t" style="margin-top:0">Estes alcançaram o critério nas últimas sessões. Marcar como adquiridos?</p>${hit.map((h,i)=>`<label class="row" style="gap:8px;margin:6px 0"><input type="checkbox" data-h="${i}" checked style="width:20px;height:20px"> <span><b>${esc(h.a?h.a.n:h.g.name)}</b>${h.a?` <span class="mut sm-t">· ${esc(h.g.name)}</span>`:' <span class="mut sm-t">· programa todo</span>'}</span></label>`).join('')}`,
   [{label:'Agora não'},{label:'Marcar como adquiridos',cls:'p',fn:box=>{$$('[data-h]',box).forEach(c=>{if(!c.checked)return;const h=hit[+c.dataset.h];if(h.a){h.a.st='adq';h.a.dA=todayS()}else h.g.status='aprendido';put(h.g)});after&&after()}}])}
 
 /* PTI: plano terapêutico individual a partir dos programas */
 function makePTI(p){const G=progsOf(p.id).filter(g=>g.status!=='pausado');if(!G.length){toast('Este paciente ainda não tem programas.');return}
   const by={};G.forEach(g=>{(by[g.area||'Outros']=by[g.area||'Outros']||[]).push(g)});
-  const secs=[{id:uid(),title:'Objetivo geral',html:''},...Object.entries(by).map(([a,L])=>({id:uid(),title:a,html:L.map(g=>`<p><b>${esc(g.name)}</b>${g.proto?' ('+esc(g.proto)+')':''}</p><ul>${g.obj?`<li>Objetivo: ${esc(g.obj)}</li>`:''}${g.start?`<li>Ponto de partida: ${esc(g.start)}</li>`:''}${g.crit?`<li>Critério: ${g.crit}% em ${g.critN||3} sessões seguidas</li>`:''}${(g.alvos||[]).length?`<li>Alvos: ${g.alvos.map(x=>esc(x.n)+' ('+ALST[x.st||'treino'][0].toLowerCase()+')').join('; ')}</li>`:''}</ul>`).join('')})),
+  const secs=[{id:uid(),title:'Objetivo geral',html:''},...Object.entries(by).map(([a,L])=>({id:uid(),title:a,html:L.map(g=>`<p><b>${esc(g.name)}</b>${g.proto?' ('+esc(g.proto)+')':''}</p><ul>${g.obj?`<li>Objetivo: ${esc(g.obj)}</li>`:''}${g.proc?`<li>Procedimento: ${esc(g.proc)}</li>`:''}${g.start?`<li>Ponto de partida: ${esc(g.start)}</li>`:''}<li>Registro: ${esc(REG[regOf(g)].split(' (')[0].toLowerCase())}${g.meta?' – '+esc(metaTxt(g)):''}</li>${regOf(g)==='tent'&&g.crit?`<li>Critério: ${g.crit}% em ${g.critN||3} sessões seguidas</li>`:''}${(g.alvos||[]).length?`<li>Alvos: ${g.alvos.map(x=>esc(x.n)+' ('+ALST[x.st||'treino'][0].toLowerCase()+')').join('; ')}</li>`:''}</ul>`).join('')})),
     {id:uid(),title:'Orientações à família',html:''},{id:uid(),title:'Reavaliação prevista',html:''}];
   const r=put({id:uid(),type:'report',tpl:'pti',title:'Plano Terapêutico Individual – '+p.nome,meta:{data:todayS()},secs});linkReport(r,p);go('relatorios',r.id)}
 
@@ -1513,8 +2022,8 @@ function chartsTab(B,p){const G=progsOf(p.id),PC=protCharts(p.id),FC=freqChart(p
      ${G.length?`<div class="grid g3" style="margin-top:8px">${G.map(g=>{const R=recsOf(g),last=R[R.length-1],A=g.alvos||[];return `<div class="card pgc clk" data-pg="${g.id}"><div class="row" style="gap:6px"><b class="sp ell">${esc(g.name)}</b>${g.status&&g.status!=='ativo'?`<span class="pill">${esc(PSTAT[g.status])}</span>`:''}</div>
        <div class="sm-t mut ell">${esc([g.area,g.proto,g.start?'início: '+g.start:''].filter(Boolean).join(' · ')||' ')}</div>
        <div class="chartbox mini">${R.length?chartSVG(Object.assign(progChart(g),{title:'',ylabel:''}),420,250):'<div class="empty sm-t">Sem registros</div>'}</div>
-       ${A.length?`<div class="sm-t">${A.filter(a=>a.st==='adq'||a.st==='man').length} de ${A.length} alvos adquiridos</div>`:''}
-       <div class="row"><span class="sm-t sp">${last?`Último: <b>${fmtN(last.pct)}%</b> em ${fmtS(last.date)}`:''}</span><button class="btn sm" data-rg="${g.id}">+ Registrar</button></div></div>`}).join('')}</div>`
+       ${A.length?`<div class="sm-t">${A.filter(a=>a.st==='adq'||a.st==='man').length} de ${regOf(g)==='tent'&&g.meta&&g.unit==='alvos'?g.meta:A.length} alvos adquiridos</div>`:regOf(g)!=='tent'&&g.meta?`<div class="sm-t">${esc(metaTxt(g))}</div>`:''}
+       <div class="row"><span class="sm-t sp">${last?`Último: <b>${fmtVal(g,recVal(g,last))}</b> em ${fmtS(last.date)}`:''}</span><button class="btn sm" data-rg="${g.id}">+ Registrar</button></div></div>`}).join('')}</div>`
       :'<div class="empty sm-t">Crie os programas a partir da avaliação (botão “Criar programas” na pontuação) ou aqui, um por um, com seus alvos. Em “Aplicar sessão” você marca cada tentativa e o gráfico se atualiza sozinho.</div>'}</div>
    ${AC?`<div class="card" style="margin-top:12px"><h2>Alvos adquiridos</h2><div class="chartbox">${chartSVG(AC)}</div></div>`:''}
    <div class="card" style="margin-top:12px"><h2>Frequência nos atendimentos</h2>${FC?`<div class="chartbox">${chartSVG(FC)}</div><p class="sm-t">Últimos 6 meses: <b>${tot.realizado||0}</b> realizados, <b>${tot.falta||0}</b> faltas, <b>${tot.cancelado||0}</b> cancelados, <b>${tot.reposicao||0}</b> reposições${base?` · presença de <b>${Math.round(((tot.realizado||0)+(tot.reposicao||0))/base*100)}%</b>`:''}.</p>`
@@ -1528,13 +2037,13 @@ function chartsTab(B,p){const G=progsOf(p.id),PC=protCharts(p.id),FC=freqChart(p
 
 /* registro dos programas dentro da supervisão */
 function supProgBox(box,s){const draw=()=>{const p=get(s.patient);
-  if(!p){box.innerHTML='<div class="mut sm-t">Escolha o paciente para registrar a % de acerto dos programas.</div>';return}
+  if(!p){box.innerHTML='<div class="mut sm-t">Escolha o paciente para registrar a resultado dos programas.</div>';return}
   const G=progsOf(p.id).filter(g=>g.status!=='pausado');
-  box.innerHTML=(G.length?`<table class="dt spt"><tr><th>Programa</th><th style="width:110px">% acerto</th><th style="width:170px">Dica</th></tr>${G.map(g=>{const r=(g.recs||[]).find(x=>x.ref===s.id)||{};return `<tr><td><b>${esc(g.name)}</b><div class="mut sm-t">${esc(g.area||'')}</div></td><td><input class="in" data-pp="${g.id}" inputmode="decimal" placeholder="—" value="${esc(r.pct??'')}"></td><td><select class="in" data-pd="${g.id}"><option value="">—</option>${DICAS.map(d=>`<option${d===r.dica?' selected':''}>${d}</option>`).join('')}</select></td></tr>`}).join('')}</table>`
+  box.innerHTML=(G.length?`<table class="dt spt"><tr><th>Programa</th><th style="width:130px">Resultado</th><th style="width:170px">Dica</th></tr>${G.map(g=>{const r=(g.recs||[]).find(x=>x.ref===s.id)||{};return `<tr><td><b>${esc(g.name)}</b><div class="mut sm-t">${esc(g.area||'')}</div></td><td><input class="in" data-pp="${g.id}" inputmode="decimal" placeholder="${regOf(g)==='tent'?'%':{freq:'vezes',dur:'segundos',pont:'pontos'}[regOf(g)]}" value="${esc((regOf(g)==='tent'?r.pct:r.val)??'')}"></td><td>${regOf(g)!=='tent'?`<span class="sm-t mut">${esc(metaTxt(g))}</span>`:''}<select class="in" data-pd="${g.id}"${regOf(g)!=='tent'?' hidden':''}><option value="">—</option>${DICAS.map(d=>`<option${d===r.dica?' selected':''}>${d}</option>`).join('')}</select></td></tr>`}).join('')}</table>`
     :'<div class="mut sm-t">Este paciente ainda não tem programas cadastrados.</div>')+`<button class="btn sm g" id="spNew" style="margin-top:8px">${ico('plus',14)} Novo programa</button>`;
   const upd=id=>{const g=get(id);const pv=$(`[data-pp="${id}"]`,box).value.replace(',','.').trim(),dv=$(`[data-pd="${id}"]`,box).value;g.recs=g.recs||[];let r=g.recs.find(x=>x.ref===s.id);
-    if(pv===''||isNaN(+pv)||+pv<0||+pv>100){if(r&&pv===''){g.recs=g.recs.filter(x=>x!==r);put(g)}return}
-    if(!r){r={id:uid(),ref:s.id,src:'sup'};g.recs.push(r)}Object.assign(r,{date:s.date||todayS(),pct:+pv,dica:dv});put(g)};
+    const tent=regOf(g)==='tent';if(pv===''||isNaN(+pv)||+pv<0||(tent&&+pv>100)){if(r&&pv===''){g.recs=g.recs.filter(x=>x!==r);put(g)}return}
+    if(!r){r={id:uid(),ref:s.id,src:'sup'};g.recs.push(r)}Object.assign(r,tent?{date:s.date||todayS(),pct:+pv,dica:dv}:{date:s.date||todayS(),val:+pv});put(g)};
   $$('[data-pp]',box).forEach(e=>e.oninput=debounce(()=>upd(e.dataset.pp),400));$$('[data-pd]',box).forEach(e=>e.onchange=()=>upd(e.dataset.pd));
   $('#spNew',box).onclick=()=>progModal(p.id,null,draw)};
   draw();return draw}
@@ -1588,7 +2097,7 @@ function supEditor(m,s){
       <div><label class="f" style="margin-top:0">Modalidade</label><div class="seg"><button data-m="direta" class="${s.mod==='direta'?'on':''}">Direta</button><button data-m="indireta" class="${s.mod==='indireta'?'on':''}">Indireta</button></div></div>
       <div><label class="f">AT</label><input class="in" id="svAt" list="svAtL" placeholder="Nome da AT" value="${esc(s.at||'')}"><datalist id="svAtL">${atNames().map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
     </div>
-    ${SUPF.map(([k,l,ph])=>`<div class="sec" style="margin-top:14px"><div class="sh"><b style="flex:1;font-size:17px">${esc(l)}</b></div>${k==='prog'?`<div class="pk"><div class="pkh">% de acerto dos programas (vai para os gráficos)</div><div id="svPg"></div></div>`:''}<div class="ed" contenteditable="true" data-f="${k}" data-ph="${esc(ph)}">${s[k]||''}</div></div>`).join('')}
+    ${SUPF.map(([k,l,ph])=>`<div class="sec" style="margin-top:14px"><div class="sh"><b style="flex:1;font-size:17px">${esc(l)}</b></div>${k==='prog'?`<div class="pk"><div class="pkh">Resultado dos programas (vai para os gráficos)</div><div id="svPg"></div></div>`:''}<div class="ed" contenteditable="true" data-f="${k}" data-ph="${esc(ph)}">${s[k]||''}</div></div>`).join('')}
    </div>
    <div class="card suph"><h2>${p?'Supervisões anteriores':'Histórico'}</h2><div id="svH"></div></div></div>`;
   const hist=()=>{const H=$('#svH');const pp=get(s.patient);if(!pp){H.innerHTML='<div class="mut sm-t">Escolha o paciente para ver as supervisões anteriores e as orientações já dadas.</div>';return}
@@ -1907,7 +2416,7 @@ function chartSVG(c,W=800,H=450){
     return o+'</svg>';
   }
   const L=70,R=24,T=56,Bm=(S.length>1?96:72),pw=W-L-R,ph=H-T-Bm;
-  const all=S.flatMap(s=>s.values.map(v=>+v||0));const mx=c.ymax?+c.ymax:niceMax(Math.max(...all,0));const n=lab.length||1;
+  const all=S.flatMap(s=>s.values.map(v=>+v||0));const mx=c.ymax?+c.ymax:niceMax(Math.max(...all,+c.crit||0,0));const n=lab.length||1;
   for(let i=0;i<=5;i++){const y=T+ph-ph*i/5;o+=`<line x1="${L}" x2="${L+pw}" y1="${y}" y2="${y}" stroke="#E5E7EB"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="13" fill="#6B7280">${fmtN(mx*i/5)}</text>`}
   o+=`<line x1="${L}" x2="${L+pw}" y1="${T+ph}" y2="${T+ph}" stroke="#9CA3AF"/>`;
   if(c.ylabel)o+=`<text transform="translate(18,${T+ph/2}) rotate(-90)" text-anchor="middle" font-size="14" fill="#374151">${e(c.ylabel)}</text>`;
@@ -1915,7 +2424,7 @@ function chartSVG(c,W=800,H=450){
   lab.forEach((l,i)=>{const x=L+gw*i+gw/2,y=T+ph+18;o+=rot?`<text transform="translate(${x},${y}) rotate(-40)" text-anchor="end" font-size="12" fill="#4B5563">${e(l)}</text>`:`<text x="${x}" y="${y}" text-anchor="middle" font-size="13" fill="#4B5563">${e(l)}</text>`});
   if(c.xlabel)o+=`<text x="${L+pw/2}" y="${T+ph+(rot?62:42)}" text-anchor="middle" font-size="14" fill="#374151">${e(c.xlabel)}</text>`;
   const yv=v=>T+ph-Math.min(Math.max(+v||0,0),mx)/mx*ph;
-  if(c.crit&&+c.crit<=mx){const y=yv(c.crit);o+=`<line x1="${L}" x2="${L+pw}" y1="${y}" y2="${y}" stroke="#16A34A" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+pw-4}" y="${y-6}" text-anchor="end" font-size="12" fill="#16A34A">Critério ${fmtN(+c.crit)}%</text>`}
+  if(c.crit&&+c.crit<=mx){const y=yv(c.crit);o+=`<line x1="${L}" x2="${L+pw}" y1="${y}" y2="${y}" stroke="#16A34A" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+pw-4}" y="${y-6}" text-anchor="end" font-size="12" fill="#16A34A">${e(c.critL||'Critério '+fmtN(+c.crit)+'%')}</text>`}
   // fases (ABA)
   const ph2=(c.phases||[]).filter(p=>p.after>=0&&p.after<n-1).sort((a,b)=>a.after-b.after);
   if(ph2.length||c.phase0){const bounds=[-1,...ph2.map(p=>p.after),n-1];const names=[c.phase0||'',...ph2.map(p=>p.name||'')];
@@ -2488,6 +2997,7 @@ VIEWS.config=(m)=>{
      <p class="sm-t">Avisos no tablet: <b>${perm==='granted'?'ativados ✓':perm==='denied'?'bloqueados':'desativados'}</b></p>
      <div class="row wrap"><button class="btn p sm" id="nA" ${perm==='granted'?'disabled':''}>Ativar avisos</button><button class="btn sm" id="nT">Testar aviso</button></div>
      <div class="info" style="margin-top:12px">Para receber por e-mail, salve os compromissos no Google Agenda e ative “Notificação por e-mail” lá. <button class="btn sm" id="gH" style="margin-top:8px">Ver como configurar</button></div></div>
+   <div class="card"><h2>Biblioteca de programas</h2><p class="sm-t">${libAll().length} programas (Mando 1M, Tato 2M…) com objetivo, procedimento, exemplos e meta. Usados ao criar programas a partir da avaliação.</p><div class="row wrap"><button class="btn sm" id="lbO">Ver e editar</button><button class="btn sm" id="lbP">Colar programas (nível 2, 3…)</button></div></div>
    <div class="card"><h2>Protocolos da clínica</h2><p class="sm-t">Cadastre protocolos próprios, com domínios e itens, para aplicar nas avaliações e gerar gráficos.</p>${customProts().length?`<div class="row wrap" style="gap:6px;margin-bottom:8px">${customProts().map((p,i)=>`<button class="chip" data-cp="${i}">${esc(p.name)}</button>`).join('')}</div>`:''}<button class="btn sm" id="cpN">${ico('plus',14)} Cadastrar protocolo</button></div>
    <div class="card"><h2>Lixeira</h2><p class="sm-t">Itens excluídos ficam ${TRASH_DAYS} dias na lixeira antes de sumirem de vez.</p><button class="btn sm" id="trB">Abrir lixeira${nT?` (${nT})`:''}</button></div>
    <div class="card"><h2>Privacidade</h2><ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com bloqueio de tela.</li><li>Guarde o código de recuperação do PIN em papel, em local seguro.</li><li>Registros psicológicos devem ser guardados por no mínimo 5 anos (Resolução CFP 01/2009): mantenha os backups.</li></ul>
@@ -2499,6 +3009,7 @@ VIEWS.config=(m)=>{
   $('#idLogoX')&&($('#idLogoX').onclick=()=>{c.logo='';c.docCor='';saveCfg();render()});$('#idSigX')&&($('#idSigX').onclick=()=>{delete c.sig;saveCfg();render()});
   $('#idSigOn')&&($('#idSigOn').onchange=e=>{c.sigOn=e.target.checked;saveCfg()});
   $('#idTest').onclick=sampleDoc;
+  $('#lbO').onclick=libModal;$('#lbP').onclick=()=>libPaste(()=>render());
   $('#cpN').onclick=()=>protEditModal(null,()=>render());$$('[data-cp]',m).forEach(b=>b.onclick=()=>protEditModal(customProts()[+b.dataset.cp],()=>render()));
   $('#nA').onclick=askNotif;$('#nT').onclick=()=>notify('Teste de lembrete','Se você está vendo isto, os avisos funcionam!');
   $('#gH').onclick=()=>{cfg().gcalDone=false;sendToGcalHelp()};
