@@ -1567,6 +1567,28 @@ const THEMES={
     dc:()=>DOTS(`<circle cx="95" cy="5" r="3" fill="#FF5D73"/><circle cx="89" cy="3" r="1.8" fill="#2BB673"/><circle cx="97" cy="12" r="1.6" fill="#2B59C3"/><circle cx="91" cy="9" r="1.2" fill="#FF8A00"/>`),
     dv:()=>DOTS(`<circle cx="90" cy="12" r="10" fill="#FF5D73"/><circle cx="78" cy="6" r="5" fill="#2BB673"/><circle cx="96" cy="30" r="6" fill="#2B59C3"/><circle cx="82" cy="46" r="8" fill="#ffffff" opacity=".7"/><circle cx="8" cy="50" r="5" fill="#FF8A00"/>`)}
 };
+Object.assign(THEMES,{
+  natureza:{n:'Natureza',d:'Verde suave e calmo',
+    c:{bg:'#F7FBF6',fg:'#1F2D24',ti:'#2E6B47',ac:'#5FA24F',ac2:'#E0A100',mu:'#5F6F64',cd:'#FFFFFF'},
+    v:{bg:'#2E6B47',fg:'#FFFFFF',ti:'#FFFFFF',ac:'#BFE3A8',ac2:'#FFD400',mu:'#CFE5D4',cd:'rgba(255,255,255,.12)'},
+    dc:()=>DOTS(`<ellipse cx="99" cy="54" rx="12" ry="7" fill="#DCEFD3" transform="rotate(-30 99 54)"/><ellipse cx="92" cy="58" rx="8" ry="4.5" fill="#BFE3A8" transform="rotate(-50 92 58)"/>`),
+    dv:()=>DOTS(`<ellipse cx="88" cy="46" rx="26" ry="14" fill="#ffffff" opacity=".08" transform="rotate(-35 88 46)"/><ellipse cx="96" cy="12" rx="16" ry="8" fill="#BFE3A8" opacity=".3" transform="rotate(-25 96 12)"/><ellipse cx="76" cy="58" rx="12" ry="6" fill="#FFD400" opacity=".35" transform="rotate(-40 76 58)"/>`)},
+  lavanda:{n:'Lavanda',d:'Lilás delicado',
+    c:{bg:'#FBF9FF',fg:'#2E2A3B',ti:'#5B3FA0',ac:'#9B7BDB',ac2:'#F28C6B',mu:'#6E6880',cd:'#F1ECFB'},
+    v:{bg:'#EDE6FA',fg:'#2E2A3B',ti:'#5B3FA0',ac:'#9B7BDB',ac2:'#F28C6B',mu:'#6E6880',cd:'#FFFFFF'},
+    dc:()=>DOTS(`<circle cx="100" cy="0" r="9" fill="#E4D9F7"/><circle cx="93" cy="2" r="3" fill="#F7D3C7"/>`),
+    dv:()=>DOTS(`<circle cx="90" cy="16" r="20" fill="#D9CCF3"/><circle cx="74" cy="50" r="10" fill="#F7D3C7"/><circle cx="100" cy="48" r="13" fill="#C9B6EE"/>`),pad:'0 36cqw 0 8cqw'},
+  oceano:{n:'Oceano',d:'Azul-turquesa com ondas',
+    c:{bg:'#FFFFFF',fg:'#12303A',ti:'#0B6E8A',ac:'#13A5B8',ac2:'#F5B800',mu:'#5B7580',cd:'#ECF7F9'},
+    v:{bg:'linear-gradient(135deg,#0B5F78,#13A5B8)',fg:'#FFFFFF',ti:'#FFFFFF',ac:'#FFD400',ac2:'#BDEFF5',mu:'#D2F1F5',cd:'rgba(255,255,255,.14)'},
+    dc:()=>DOTS(`<path d="M0 52 Q 12 48 25 52 T 50 52 T 75 52 T 100 52 V56.25 H0Z" fill="#DDF3F6"/><path d="M0 54.5 Q 12 51.5 25 54.5 T 50 54.5 T 75 54.5 T 100 54.5 V56.25 H0Z" fill="#B7E6EC"/>`),
+    dv:()=>DOTS(`<path d="M0 44 Q 15 38 30 44 T 60 44 T 100 42 V56.25 H0Z" fill="#ffffff" opacity=".14"/><path d="M0 49 Q 15 44 30 49 T 60 49 T 100 47 V56.25 H0Z" fill="#ffffff" opacity=".18"/><circle cx="88" cy="12" r="6" fill="#FFD400" opacity=".9"/>`)},
+  minimal:{n:'Minimalista',d:'Preto e branco, elegante',
+    c:{bg:'#FFFFFF',fg:'#18181B',ti:'#18181B',ac:'#18181B',ac2:'#71717A',mu:'#71717A',cd:'#F4F4F5'},
+    v:{bg:'#18181B',fg:'#FFFFFF',ti:'#FFFFFF',ac:'#FFFFFF',ac2:'#A1A1AA',mu:'#A1A1AA',cd:'rgba(255,255,255,.08)'},
+    dc:()=>`<div style="position:absolute;left:7cqw;right:7cqw;bottom:3.4cqw;height:.12cqw;background:#18181B"></div>`,
+    dv:()=>`<div style="position:absolute;left:7cqw;bottom:6cqw;width:10cqw;height:.5cqw;background:#fff"></div>`}
+});
 const LAYOUTS={
   capa:{n:'Capa',g:'v',b:'Subtítulo (opcional)'},
   agenda:{n:'Agenda',b:'Itens da agenda (um por linha)'},
@@ -1610,7 +1632,7 @@ function slideHTML(dk,s){
   else if(L==='final')inner=`${T3}<div class="bd">${para}</div>`;
   else if(L==='texto')inner=`${T3}<div class="bd" style="max-width:85%">${para}</div>`;
   else if(L==='agenda')inner=`${T3}<ol class="agenda">${ls.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`;
-  else if(L==='numeros')inner=`${T3}<div class="nums">${ls.slice(0,4).map(l=>{const[a,...b]=l.split('|');return `<div><div class="nb">${esc(a.trim())}</div><div class="nl">${esc(b.join('|').trim())}</div></div>`}).join('')}</div>`;
+  else if(L==='numeros')inner=`${T3}<div class="nums">${ls.slice(0,4).map(l=>{const[a,...b]=l.split('|');const A=a.trim(),fs=A.length<=4?'':A.length<=7?' style="font-size:5.4cqw"':' style="font-size:4.2cqw"';return `<div><div class="nb"${fs}>${esc(A)}</div><div class="nl">${esc(b.join('|').trim())}</div></div>`}).join('')}</div>`;
   else if(L==='cards')inner=`${T3}<div class="cards">${ls.slice(0,4).map((l,i)=>{const k=l.indexOf(':');const a=k>0?l.slice(0,k):l,b=k>0?l.slice(k+1):'';return `<div class="card2"><div class="nb">${i+1}</div><b>${esc(a.trim())}</b><span>${esc(b.trim())}</span></div>`}).join('')}</div>`;
   else if(L==='duas')inner=`${T3}<div class="two"><div><h4>${esc(s.h1||'')}</h4>${ul(ls)}</div><div><h4>${esc(s.h2||'')}</h4>${ul(lines(s.body2))}</div></div>`;
   else if(L==='citacao'){const a=ls.length>1&&/^[—–-]/.test(ls[ls.length-1])?ls.pop():'';inner=`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 4cqw"><div class="quote">${esc(ls.join(' '))}</div>${a?`<div class="qa">${esc(a)}</div>`:''}</div>`}
@@ -1665,6 +1687,76 @@ const DECKS={
     {layout:'texto',title:'Referências',body:'SOBRENOME, Nome. Título. Cidade: Editora, ano.'}]},
   branco:{n:'Em branco',d:'Só a capa',theme:'classic',slides:t=>[{layout:'capa',title:t,body:''}]}
 };
+Object.assign(DECKS,{
+  plano:{n:'Plano de intervenção',d:'Apresentar o plano à família ou ao convênio',cat:'Clínica',theme:'oceano',slides:t=>[
+    {layout:'capa',title:t,body:'Plano de intervenção ABA'},
+    {layout:'texto',title:'Sobre a criança',body:'Breve apresentação: idade, contexto familiar e escolar, principais interesses e pontos fortes.'},
+    {layout:'topicos',title:'Avaliação realizada',body:'Protocolos aplicados\nObservação direta\nPrincipais resultados'},
+    {layout:'cards',title:'Objetivos por área',body:'Comunicação: pedir itens e ajuda\nSocial: esperar a vez e brincar junto\nAutonomia: rotina de higiene\nComportamento: reduzir birras na transição'},
+    {layout:'duas',title:'Como vamos trabalhar',h1:'Estratégias',body:'Ensino por tentativas discretas\nEnsino naturalístico\nReforçamento diferencial',h2:'Como medimos',body2:'Registro por sessão\nGráficos de evolução\nReavaliação periódica'},
+    {layout:'numeros',title:'Carga horária proposta',body:'10 h | por semana\n5 | sessões semanais\n6 meses | até a reavaliação'},
+    {layout:'agenda',title:'Próximos passos',body:'Início das sessões\nOrientação à família\nReunião de acompanhamento\nReavaliação'},
+    {layout:'final',title:'Obrigada!',body:'Dúvidas? Estamos à disposição.'}]},
+  aba_pais:{n:'O que é ABA? (para famílias)',d:'Explicar a terapia em linguagem simples',cat:'Famílias',theme:'acolhedor',slides:t=>[
+    {layout:'capa',title:t,body:'Conversa com as famílias'},
+    {layout:'texto',title:'O que é ABA',body:'A Análise do Comportamento Aplicada estuda como aprendemos e usa esse conhecimento para ensinar habilidades importantes para o dia a dia da criança, sempre de forma individualizada.'},
+    {layout:'cards',title:'Como funciona',body:'Avaliação: conhecer a criança\nPlano: definir objetivos\nEnsino: sessões com a AT\nAcompanhamento: medir e ajustar'},
+    {layout:'topicos',title:'Reforçamento no dia a dia',body:'Elogiar logo depois do comportamento desejado\nUsar o que a criança gosta como motivação\nSer consistente entre casa, escola e terapia'},
+    {layout:'duas',title:'Mitos e fatos',h1:'Mito',body:'ABA é só para crianças pequenas\nABA deixa a criança robotizada',h2:'Fato',body2:'Atende diferentes idades e necessidades\nBusca autonomia e qualidade de vida'},
+    {layout:'topicos',title:'Como a família participa',body:'Orientações parentais regulares\nPraticar as habilidades em casa\nCompartilhar conquistas e dificuldades'},
+    {layout:'final',title:'Vamos juntos!',body:'Dúvidas? Fale com a coordenação.'}]},
+  escola:{n:'Orientação para a escola',d:'Inclusão e estratégias em sala de aula',cat:'Escola',theme:'natureza',slides:t=>[
+    {layout:'capa',title:t,body:'Parceria escola e clínica'},
+    {layout:'agenda',title:'Pauta',body:'Conhecendo o aluno\nEstratégias em sala\nMomentos difíceis\nComunicação entre equipes'},
+    {layout:'topicos',title:'Conhecendo o aluno',body:'Pontos fortes e interesses\nComo se comunica\nO que costuma ser difícil'},
+    {layout:'cards',title:'Estratégias em sala',body:'Rotina visual: mostrar a sequência do dia\nAntecipação: avisar antes das mudanças\nInstruções curtas: uma de cada vez\nReforço: elogiar o esforço na hora'},
+    {layout:'duas',title:'No dia a dia',h1:'Fazer',body:'Dar tempo para responder\nOferecer escolhas\nValorizar acertos',h2:'Evitar',body2:'Muitas instruções juntas\nMudanças sem aviso\nChamar atenção em público'},
+    {layout:'topicos',title:'Em momentos de crise',body:'Manter a calma e a segurança\nReduzir estímulos e exigências\nRegistrar o que aconteceu antes e depois'},
+    {layout:'topicos',title:'Comunicação escola–clínica',body:'Canal combinado para recados\nReuniões periódicas\nRegistro compartilhado de ocorrências'},
+    {layout:'final',title:'Obrigada pela parceria!',body:''}]},
+  integracao:{n:'Integração de novas ATs',d:'Boas-vindas e rotina da equipe',cat:'Equipe',theme:'puzzle',slides:t=>[
+    {layout:'capa',title:t,body:'Boas-vindas à equipe'},
+    {layout:'agenda',title:'Agenda',body:'Nossa clínica\nRotina da AT\nRegistro de dados\nÉtica e postura'},
+    {layout:'texto',title:'Nossa missão',body:'Escreva aqui a missão da clínica e o que esperamos de cada pessoa da equipe.'},
+    {layout:'cards',title:'Rotina da AT',body:'Antes: revisar programas e materiais\nDurante: aplicar e registrar\nDepois: organizar e comunicar\nSemanal: supervisão'},
+    {layout:'duas',title:'Postura em sessão',h1:'Fazer',body:'Chegar no horário\nSeguir o procedimento\nRegistrar na hora',h2:'Evitar',body2:'Usar o celular\nMudar critérios sozinha\nComentar o caso fora da equipe'},
+    {layout:'topicos',title:'Ética e sigilo',body:'Dados dos pacientes são confidenciais\nFotos e vídeos só com autorização\nDúvidas: sempre falar com a supervisão'},
+    {layout:'final',title:'Bem-vinda à equipe!',body:'Coordenação de Psicologia'}]},
+  feedback:{n:'Feedback individual da AT',d:'Conversa de desenvolvimento',cat:'Equipe',theme:'classic',slides:t=>[
+    {layout:'capa',title:t,body:'Conversa de desenvolvimento'},
+    {layout:'topicos',title:'Pontos fortes',body:'Vínculo com os pacientes\nPontualidade\nCuidado com os registros'},
+    {layout:'topicos',title:'Pontos a desenvolver',body:'Fading de dicas\nManejo de comportamentos-alvo\nComunicação com a família'},
+    {layout:'numeros',title:'Indicadores do período',body:'90% | de fidelidade ao procedimento\n100% | dos registros em dia\n2 | supervisões diretas'},
+    {layout:'cards',title:'Plano de desenvolvimento',body:'Estudo: leitura indicada\nPrática: treino em supervisão\nAcompanhamento: nova conversa em 30 dias'},
+    {layout:'final',title:'Obrigada!',body:''}]},
+  resultados:{n:'Resultados do trimestre',d:'Indicadores e metas da coordenação',cat:'Gestão',theme:'moderno',slides:t=>[
+    {layout:'capa',title:t,body:'Resultados do trimestre'},
+    {layout:'numeros',title:'Visão geral',body:'32 | pacientes atendidos\n1.150 | sessões realizadas\n94% | de frequência'},
+    {layout:'grafico',title:'Evolução',body:'Tendência do período'},
+    {layout:'cards',title:'Destaques',body:'Equipe: duas novas ATs integradas\nQualidade: supervisões em dia\nFamílias: encontros de orientação'},
+    {layout:'topicos',title:'Desafios',body:'Faltas e reposições\nFila de espera\nTreinamento contínuo'},
+    {layout:'agenda',title:'Metas para o próximo trimestre',body:'Reduzir faltas\nPadronizar registros\nNovo ciclo de capacitação'},
+    {layout:'final',title:'Obrigada, equipe!',body:''}]},
+  institucional:{n:'Apresentação da clínica',d:'Serviços, equipe e contato',cat:'Gestão',theme:'lavanda',slides:t=>[
+    {layout:'capa',title:t,body:'Conheça nosso trabalho'},
+    {layout:'texto',title:'Quem somos',body:'Escreva aqui a história da clínica, o público atendido e a abordagem de trabalho.'},
+    {layout:'cards',title:'Nossos serviços',body:'Avaliação: protocolos e observação\nIntervenção ABA: sessões individualizadas\nOrientação parental: encontros com a família\nEscola: apoio à inclusão'},
+    {layout:'numeros',title:'Em números',body:'10 | anos de experiência\n25 | profissionais\n100+ | famílias atendidas'},
+    {layout:'topicos',title:'Nossa equipe',body:'Psicólogas e analistas do comportamento\nAcompanhantes terapêuticas\nSupervisão clínica contínua'},
+    {layout:'final',title:'Fale com a gente',body:'Telefone, e-mail e endereço'}]},
+  workshop:{n:'Workshop para pais',d:'Encontro prático com as famílias',cat:'Famílias',theme:'colorido',slides:t=>[
+    {layout:'capa',title:t,body:'Encontro com as famílias'},
+    {layout:'agenda',title:'Nosso encontro',body:'Acolhimento\nTema do dia\nAtividade prática\nPerguntas'},
+    {layout:'secao',title:'Tema do dia',body:'01'},
+    {layout:'topicos',title:'O que vamos aprender',body:'Por que a criança faz o que faz\nComo antecipar situações difíceis\nComo reforçar o que queremos ver mais'},
+    {layout:'cards',title:'Atividade prática',body:'Observe: uma situação da rotina\nAnote: o que aconteceu antes e depois\nPlaneje: o que fazer diferente'},
+    {layout:'citacao',title:'',body:'Pequenos passos todos os dias fazem grandes conquistas.'},
+    {layout:'final',title:'Obrigada pela presença!',body:''}]}
+});
+Object.assign(DECKS.treinamento,{cat:'Equipe'});Object.assign(DECKS.devolutiva,{cat:'Famílias'});Object.assign(DECKS.caso,{cat:'Clínica'});
+Object.assign(DECKS.reuniao,{cat:'Gestão'});Object.assign(DECKS.academico,{cat:'Acadêmico'});
+{const b=DECKS.branco;delete DECKS.branco;DECKS.branco=b}
+const DCATS=['Todos','Clínica','Famílias','Equipe','Escola','Gestão','Acadêmico'];
 VIEWS.slides=(m,id)=>{
   if(id&&get(id))return deckEditor(m,get(id));
   const L=all('deck').sort((a,b)=>b.updated-a.updated);
@@ -1675,19 +1767,20 @@ VIEWS.slides=(m,id)=>{
   $$('[data-d]',m).forEach(e=>e.onclick=()=>go('slides',e.dataset.d));
 };
 function newDeckModal(){
-  let tpl='treinamento',th=DECKS.treinamento.theme;
+  let tpl='treinamento',th=DECKS.treinamento.theme,cat='Todos';
   modal('Nova apresentação',`<label class="f" style="margin-top:0">Título</label><input class="in" id="ndT" placeholder="Ex.: Registro de dados nas sessões">
-   <label class="f">Modelo</label><div class="gal" id="ndM"></div>
+   <label class="f">Modelo</label><div class="row wrap" id="ndC" style="gap:6px;margin-bottom:10px"></div><div class="gal" id="ndM"></div>
    <label class="f">Estilo visual</label><div class="gal" id="ndS"></div>`,
    [{label:'Cancelar'},{label:'Criar apresentação',cls:'p',fn:box=>{const t=$('#ndT',box).value.trim()||DECKS[tpl].n;
      const d=put({id:uid(),type:'deck',title:t,theme:th,slides:DECKS[tpl].slides(t).map(s=>Object.assign({id:uid()},s))});go('slides',d.id)}}],
    box=>{const ttl=()=>$('#ndT',box).value.trim()||DECKS[tpl].n;
-     const drawM=()=>{$('#ndM',box).innerHTML=Object.entries(DECKS).map(([k,d])=>{const dk={theme:d.theme};const s0=d.slides('Título')[1]||d.slides('Título')[0];
+     const drawC=()=>{$('#ndC',box).innerHTML=DCATS.map(c=>`<button class="chip${c===cat?' on':''}" data-c="${c}">${c}</button>`).join('');$$('#ndC .chip',box).forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawC();drawM()})};
+     const drawM=()=>{$('#ndM',box).innerHTML=Object.entries(DECKS).filter(([k,d])=>cat==='Todos'||d.cat===cat||k==='branco').map(([k,d])=>{const dk={theme:d.theme};const s0=d.slides('Título')[1]||d.slides('Título')[0];
        return `<div class="gi${k===tpl?' on':''}" data-k="${k}">${slideHTML(dk,s0)}<div class="gn">${esc(d.n)}</div><div class="gd">${esc(d.d)} · ${d.slides('').length} slides</div></div>`}).join('');
        $$('#ndM .gi',box).forEach(e=>e.onclick=()=>{tpl=e.dataset.k;th=DECKS[tpl].theme;drawM();drawS()})};
      const drawS=()=>{$('#ndS',box).innerHTML=Object.entries(THEMES).map(([k,t])=>`<div class="gi${k===th?' on':''}" data-k="${k}">${slideHTML({theme:k},{layout:'capa',title:ttl(),body:DECKS[tpl].n})}<div class="gn">${esc(t.n)}</div><div class="gd">${esc(t.d)}</div></div>`).join('');
        $$('#ndS .gi',box).forEach(e=>e.onclick=()=>{th=e.dataset.k;drawS()})};
-     drawM();drawS();$('#ndT',box).oninput=debounce(drawS,250)});
+     drawC();drawM();drawS();$('#ndT',box).oninput=debounce(drawS,250)});
 }
 function themeModal(dk,after){
   const s1=dk.slides[0]||{layout:'capa',title:dk.title},s2=dk.slides.find(s=>!(LAYOUTS[s.layout]||{}).g)||Object.assign({layout:'topicos'},SAMPLE.topicos);
