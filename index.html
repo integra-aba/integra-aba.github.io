@@ -4736,7 +4736,10 @@ function syncLabel(){if(!sbOn())return '';if(!SBS)return 'Não conectado à nuve
 function syncUI(){const el=$('#syncSt');if(el)el.textContent=syncLabel();const d=$('#sideSync');if(d){d.hidden=!syncing();d.className='sside'+(SY.busy?' busy':SY.err?' err':'');d.title=syncLabel()}}
 function startSync(){if(!syncing())return;SY.first=true;syncSoon(300);setInterval(()=>syncSoon(0),60000);
   window.addEventListener('online',()=>syncSoon(500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(300)})}
-function afterLogin(j,isNew){setSession(j);[...S.items.keys()].forEach(id=>dirty.add(id));[...S.items.values()].filter(i=>i.type==='material'&&i.kind!=='link').forEach(i=>fdirty.add(i.id));
+function afterLogin(j,isNew){const own=localStorage.getItem('iaba_owner'),me=j.user&&j.user.id;
+  if(own&&me&&own!==me){fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token}}).catch(()=>{});
+    modal('Este aparelho é de outra conta',`<p>Os dados deste aparelho pertencem a outra pessoa. Para proteger esses dados, não dá para entrar com uma conta diferente aqui.</p><p class="sm-t">Se este aparelho vai passar a ser seu, a dona da outra conta precisa entrar nele e usar <b>“Sair e apagar os dados deste aparelho”</b>. Os dados dela continuam salvos na nuvem.</p>`,[{label:'Entendi',cls:'p'}]);render();return}
+  if(me)lsS('iaba_owner',me);setSession(j);[...S.items.keys()].forEach(id=>dirty.add(id));[...S.items.values()].filter(i=>i.type==='material'&&i.kind!=='link').forEach(i=>fdirty.add(i.id));
   dirty.add('__lock');SY.cursor='';lsS('iaba_sycur',null);saveDirty();startSync();render();
   toast(isNew?'Conta criada e conectada!':'Conectado! Trazendo seus dados…',5000)}
 function cloudCard(){if(!sbOn())return '';const c=cfg();
@@ -4764,7 +4767,7 @@ function bindCloud(m){
 }
 async function logoutCloud(wipe){if(SBS&&!dirty.size)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SBS.access_token}}).catch(()=>{});
   if(dirty.size&&!wipe){try{await syncNow()}catch(e){}}
-  SBS=null;['iaba_sb','iaba_dirty','iaba_fdirty','iaba_sycur','iaba_sylast'].forEach(k=>lsS(k,null));dirty.clear();fdirty.clear();
+  SBS=null;['iaba_sb','iaba_dirty','iaba_fdirty','iaba_sycur','iaba_sylast'].forEach(k=>lsS(k,null));if(wipe)lsS('iaba_owner',null);dirty.clear();fdirty.clear();
   if(wipe){await idbReq('items','readwrite',s=>s.clear()).catch(()=>{});await idbReq('files','readwrite',s=>s.clear()).catch(()=>{});lsS('iaba_until',null);location.reload();return}
   toast('Você saiu da conta.');render()}
 /* volta do link do e-mail (confirmação de conta ou senha nova) */
