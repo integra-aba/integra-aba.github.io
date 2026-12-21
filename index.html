@@ -295,6 +295,7 @@ textarea.in{min-height:90px;resize:vertical}
 .sdt b{font-size:20px}.sdt span{font-size:12px;text-transform:uppercase}
 .mh{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
 @media (max-width:900px){.supw{grid-template-columns:1fr}.suph{position:static;max-height:none}.pfh{flex-direction:column}}
+.tic{width:36px;height:36px;border-radius:10px;background:#E8EFFA;color:#0B4DA8;display:inline-grid;place-items:center;margin-right:10px;flex:none}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -571,6 +572,12 @@ Object.assign(ICO,{
   done:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'
 });
 ICO.estudo=ICO.estudar;
+Object.assign(ICO,{
+  tEvol:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  tAval:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  tAnam:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  tAcad:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>'
+});
 ICO.pais='<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>';
 const ico=(k,sz=18)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${ICO[k]||''}</svg>`;
 const icoKey=o=>o.k==='task'?'tarefas':(TYPES[o.it.kind]?o.it.kind:'outro');
@@ -1245,11 +1252,11 @@ function printSupHistory(p){
 
 /* =================== RELATÓRIOS =================== */
 const TPL={
-  evolucao:{n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['periodo','Período'],['resp','Responsável técnico']],
+  evolucao:{ic:'tEvol',n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['periodo','Período'],['resp','Responsável técnico']],
     secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
-  avaliacao:{n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['data','Data da avaliação','date'],['resp','Avaliador(a)']],
+  avaliacao:{ic:'tAval',n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['data','Data da avaliação','date'],['resp','Avaliador(a)']],
     secs:[['Motivo do encaminhamento',''],['Procedimentos e Avaliação','Observações sobre a aplicação: datas, informantes, condições…','protocolos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
-  anamnese:{n:'Anamnese',c:true,metaTitle:'1. Identificação',meta:[['cod','Nome completo da criança'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['respl','Nome do responsável legal'],['diag','Hipótese diagnóstica ou diagnóstico confirmado'],['med','Médico responsável / Especialidade'],['enc','Encaminhamento']],
+  anamnese:{ic:'tAnam',n:'Anamnese',c:true,metaTitle:'1. Identificação',meta:[['cod','Nome completo da criança'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['respl','Nome do responsável legal'],['diag','Hipótese diagnóstica ou diagnóstico confirmado'],['med','Médico responsável / Especialidade'],['enc','Encaminhamento']],
     secs:[['2. Histórico de saúde e desenvolvimento','A criança possui alguma doença, alergia ou restrição? Faz uso de medicamentos? Houve intercorrências na gestação ou no desenvolvimento?'],
       ['3. Rotina e contexto familiar','Com quem a criança mora? Como é sua rotina em casa? Frequenta escola ou realiza atividades extracurriculares?'],
       ['4. Comunicação e linguagem','Como a criança se comunica? Utiliza fala, gestos, apontar ou CAA/PECS? Consegue expressar suas necessidades e compreender instruções?'],
@@ -1261,9 +1268,9 @@ const TPL={
       ['10. Expectativas familiares','Quais são as principais dificuldades e quais habilidades a família gostaria que fossem desenvolvidas durante a terapia?']]},
   supervisao:{n:'Supervisão / equipe',hidden:true,meta:[['equipe','Equipe / setor'],['periodo','Período'],['resp','Coordenação']],
     secs:[['Casos discutidos','Pacientes discutidos e pontos levantados…'],['Pontos fortes da equipe',''],['Pontos de melhoria',''],['Treinamentos e devolutivas',''],['Encaminhamentos e prazos','']]},
-  ata:{n:'Ata de reunião',meta:[['data','Data'],['local','Local'],['part','Participantes']],
+  ata:{ic:'reuniao',n:'Ata de reunião',meta:[['data','Data'],['local','Local'],['part','Participantes']],
     secs:[['Pauta',''],['Discussão',''],['Decisões',''],['Responsáveis e prazos','']]},
-  academico:{n:'Trabalho acadêmico',meta:[['curso','Disciplina / curso'],['autor','Autor(a)'],['data','Data']],
+  academico:{ic:'tAcad',n:'Trabalho acadêmico',meta:[['curso','Disciplina / curso'],['autor','Autor(a)'],['data','Data']],
     secs:[['Introdução',''],['Objetivos',''],['Método',''],['Resultados',''],['Discussão',''],['Considerações finais',''],['Referências','']]},
   branco:{n:'Em branco',meta:[],secs:[['Seção 1','']]}
 };
@@ -1293,7 +1300,7 @@ function linkReport(r,p){const t=TPL[r.tpl]||TPL.branco;r.patient=p.id;const key
   if(r.title===t.n)r.title=t.n+' – '+p.nome;put(r)}
 function newReportModal(pid){
   const pp=pid&&get(pid);
-  modal('Novo relatório'+(pp?' – '+pp.nome:''),`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).filter(([,t])=>!t.hidden).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.c?'<span style="color:#0B4DA8;margin-right:6px;display:inline-flex">'+ico('atendimento',16)+'</span>':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
+  modal('Novo relatório'+(pp?' – '+pp.nome:''),`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).filter(([,t])=>!t.hidden).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.ic?'<span class="tic">'+ico(t.ic,20)+'</span>':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
   box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?(pick==='protocolos'?{pick,prot:[{v:'',o:''}]}:{pick,sel:[]}):{}))});if(pp)linkReport(r,pp);closeModal();go('relatorios',r.id)}));
 }
 /* idade calculada pela data de nascimento */
