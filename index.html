@@ -23,6 +23,28 @@ button{cursor:pointer}
 #side .ngh{margin:8px 4px 0;align-self:flex-start;background:rgba(11,46,102,.88);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px}
 #side .nsr{color:#6B7280}#side .nsr kbd{margin-left:auto;font:600 12px system-ui;border:1px solid #D1D5DB;border-radius:6px;padding:1px 6px;color:#6B7280}
 #side .sp{flex:1;min-height:6px}
+/* ===== prévia visual (v2) ===== */
+.v2 #side{background:#fff;box-shadow:1px 0 0 #E5E7EB;gap:2px;padding:14px 10px}
+.v2 #side .brand{box-shadow:none;background:none;padding:6px 8px 14px;margin:0 0 6px;border-bottom:1px solid #EEF0F4;border-radius:0}
+.v2 #side .nav,.v2 #side .nav.on{background:none;box-shadow:none;min-height:42px;padding:6px 10px;position:relative;font-size:15.5px}
+.v2 #side .nav .ic{background:none;width:28px;height:28px;color:#64748B}
+.v2 #side .nav:hover{background:#F3F6FB}
+.v2 #side .nav.on{background:#EAF1FC;color:#0B4DA8;font-weight:700}
+.v2 #side .nav.on .ic{background:none;color:#0B4DA8}
+.v2 #side .nav.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#0B4DA8}
+.v2 #side .ngh{background:none;color:#94A3B8;padding:0 10px;margin:14px 0 4px;font-size:11px}
+.v2 #side .nsr{border:1px solid #E5E7EB;margin-bottom:6px;color:#94A3B8}
+.v2-b #side{background:#0B2E66;box-shadow:none}
+.v2-b #side .brand{color:#fff;border-color:rgba(255,255,255,.12)}.v2-b #side .brand small{color:#A9BCE0}.v2-b #side .brand .lg{background:#fff;border-radius:12px;padding:4px}
+.v2-b #side .nav{color:#DCE6F7}.v2-b #side .nav .ic{color:#9FB6DE}.v2-b #side .nav:hover{background:rgba(255,255,255,.07)}
+.v2-b #side .nav.on{background:rgba(255,255,255,.12);color:#fff}.v2-b #side .nav.on .ic{color:#FFD400}.v2-b #side .nav.on::before{background:#FFD400}
+.v2-b #side .ngh{color:#7F98C6}.v2-b #side .nsr{border-color:rgba(255,255,255,.16);color:#9FB6DE}.v2-b #side .nsr kbd{border-color:rgba(255,255,255,.2);color:#9FB6DE}
+.v2-b #side::after{content:"";display:block;height:6px;margin:10px -10px -14px;background:linear-gradient(90deg,#FFD400 0 25%,#F23D3D 25% 50%,#4BA3F5 50% 75%,#fff 75%)}
+.v2-c #side .brand{background:url(puzzle.svg) 0 0/150px;margin:-14px -10px 10px;padding:22px 14px 16px;border:0}
+.v2-c #side .brand>div{background:#fff;border-radius:12px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}.v2-c #side .brand .lg{background:#fff;border-radius:12px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.18);margin:0}
+.stc{margin-bottom:14px;border:1px solid #E5E7EB;box-shadow:none}.stbar{width:140px;height:8px;border-radius:9px;background:#EEF0F4;overflow:hidden}.stbar i{display:block;height:100%;background:#16A34A;border-radius:9px}
+.sti{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #F1F3F6;margin-top:8px}.sti b{font-size:15px}.stk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#EAF1FC;color:#0B4DA8;flex:none}.sti.ok .stk{background:#DCFCE7;color:#16A34A}.sti.ok b{color:#6B7280}
+@media (max-width:900px){.v2 #side{box-shadow:0 -1px 0 #E5E7EB}.v2 #side .nav{flex-direction:column;font-size:11px;padding:4px 6px}.v2 #side .nav.on::before{left:8px;right:8px;top:-8px;bottom:auto;height:3px;width:auto}.v2 #side::after{display:none}}
 #cam{position:fixed;inset:0;z-index:200;background:rgba(10,15,30,.92);display:grid;place-items:center;padding:16px}.camb{width:min(520px,100%)}
 .camv{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000}.camv video{width:100%;height:100%;object-fit:cover}.camr{position:absolute;inset:12%;border:3px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
 img.av{border-radius:50%;display:inline-block;flex:none;background:#E5E7EB}
@@ -510,6 +532,15 @@ const NAVG=[['',[['inicio','Início'],['agenda','Agenda'],['tarefas','Tarefas']]
   ['Meu espaço',[['estudar','Estudar'],['caderno','Caderno'],['slides','Slides']]]];
 const NAV=[...NAVG.flatMap(([,L])=>L.map(([k,n])=>[k,'',n])),['config','','Ajustes']];
 const NAVPARENT={graficos:'relatorios'};
+const V2=(()=>{try{const q=new URLSearchParams(location.search).get('visual');if(q!==null){if(/^[abc]$/.test(q))localStorage.setItem('iaba_visual',q);else localStorage.removeItem('iaba_visual')}return localStorage.getItem('iaba_visual')||''}catch(e){return ''}})();
+if(V2)document.documentElement.classList.add('v2','v2-'+V2);
+function setupCard(c){const it=[
+   ['bell','Ativar avisos da agenda','Lembretes no tablet antes de cada compromisso.',!('Notification' in window)||Notification.permission!=='default','bnN','Ativar'],
+   ['lock','Proteger com PIN','Os dados dos pacientes ficam bloqueados por senha.',lockOn(),'bnP','Criar PIN'],
+   ['download','Fazer cópia de segurança','Guarde uma cópia no Drive de vez em quando.',Date.now()-(c.lastBackup||0)<7*864e5,'bnB','Fazer agora']];
+  const done=it.filter(x=>x[3]).length;if(done===it.length)return '';
+  return `<div class="card stc"><div class="row"><div class="sp"><b>Primeiros passos</b><div class="sm-t mut">${done} de ${it.length} concluídos</div></div><div class="stbar"><i style="width:${done/it.length*100}%"></i></div></div>
+    ${it.map(([ic,t,d,ok,id,lb])=>`<div class="sti${ok?' ok':''}"><span class="stk">${ok?ico('check',14):ico(ic,16)}</span><div class="sp"><b>${t}</b><div class="sm-t mut">${d}</div></div>${ok?'<span class="sm-t" style="color:#16A34A;font-weight:600">Feito</span>':`<button class="btn sm" id="${id}">${lb}</button>`}</div>`).join('')}</div>`}
 const navBtn=(k,n,cur)=>`<button class="nav${cur===k||NAVPARENT[cur]===k?' on':''}" data-go="${k}" aria-label="${n}"><span class="ic">${svgI(k)}</span><span class="lb2">${n}</span>${k==='tarefas'?'<span class="bd" id="bdT" hidden></span>':''}</button>`;
 function renderNav(){
   const cur=route().v;
@@ -661,6 +692,7 @@ Object.assign(ICO,{
   done:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'
 });
 ICO.estudo=ICO.estudar;
+ICO.check='<path d="M20 6 9 17l-5-5"/>';
 ICO.image='<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>';
 ICO.camera='<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>';
 ICO.tPsi='<path d="M20 19.5v.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8.5L18 5.5"/><path d="M8 18h1"/><path d="M18.42 9.61a2.1 2.1 0 1 1 2.97 2.97L16.95 17 13 18l.99-3.95 4.43-4.44Z"/>';
@@ -703,6 +735,7 @@ function homeCompleto(m){
   if('Notification' in window&&Notification.permission==='default')banners+=`<div class="banner"><span class="bi">${ico('bell')}</span><div class="sp">Ative os avisos para receber lembretes da agenda neste tablet.</div><button class="btn p sm" id="bnN">Ativar avisos</button></div>`;
   if(S.items.size>3&&Date.now()-(c.lastBackup||0)>7*864e5)banners+=`<div class="banner"><span class="bi">${ico('download')}</span><div class="sp">Seus dados ficam só neste tablet. Faça uma cópia de segurança de vez em quando.</div><button class="btn sm" id="bnB">Fazer backup agora</button></div>`;
   if(!lockOn()&&all('patient').length)banners+=`<div class="banner"><span class="bi">${ico('lock')}</span><div class="sp">Proteja os dados dos pacientes com um PIN.</div><button class="btn sm" id="bnP">Criar PIN</button></div>`;
+  if(V2)banners=setupCard(c);
   const stat=(k,n,l,sub,go2,warn)=>`<div class="stat clk" data-go="${go2}"><span class="si${warn?' w':''}">${ico(k,20)}</span><div><div class="sn">${n}</div><div class="sl2">${l}</div>${sub?`<div class="ss${warn?' w':''}">${sub}</div>`:''}</div></div>`;
   // próximos 7 dias
   const week=[...Array(7)].map((_,i)=>{const ds=addDays(t,i),its=itemsOn(ds).filter(o=>!(o.k==='task'&&o.it.done)),d=parseD(ds);
@@ -787,6 +820,7 @@ function homeHead(c,extra){const h=new Date().getHours(),t=todayS();const sau=h<
   let banners='';if('Notification' in window&&Notification.permission==='default')banners=`<div class="banner"><span class="bi">${ico('bell')}</span><div class="sp">Ative os avisos para receber lembretes da agenda neste tablet.</div><button class="btn p sm" id="bnN">Ativar avisos</button></div>`;
   if(S.items.size>3&&Date.now()-(c.lastBackup||0)>7*864e5)banners+=`<div class="banner"><span class="bi">${ico('download')}</span><div class="sp">Seus dados ficam só neste tablet. Faça uma cópia de segurança.</div><button class="btn sm" id="bnB">Fazer backup</button></div>`;
   if(!lockOn()&&all('patient').length)banners+=`<div class="banner"><span class="bi">${ico('lock')}</span><div class="sp">Proteja os dados dos pacientes com um PIN.</div><button class="btn sm" id="bnP">Criar PIN</button></div>`;
+  if(V2)banners=setupCard(c);
   return `<div class="hhd"><div class="sp"><div class="stripe" style="width:120px;margin-bottom:12px"></div><h1>${sau}${c.nome?', '+esc(c.nome.split(' ')[0]):''}!</h1>
     <p class="sub" style="margin:2px 0 0">${esc(fmtLong(t).replace(/^./,x=>x.toUpperCase()))}${extra?' · '+esc(extra):''}</p></div></div>${banners}`}
 function bindHead(m){$('#bnN',m)&&($('#bnN',m).onclick=askNotif);$('#bnB',m)&&($('#bnB',m).onclick=()=>exportBackup(false,true));$('#bnP',m)&&($('#bnP',m).onclick=pinSetupModal)}
