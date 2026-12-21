@@ -4492,7 +4492,31 @@ function drawLock(mode){const el=$('#lock');let pin='';
           if(LK.fails>=5){LK.until=Date.now()+30000;LK.fails=0;$('#lkM',el).textContent='Muitas tentativas. Aguarde 30 segundos.'}else $('#lkM',el).textContent='PIN incorreto. Tente de novo.'}}};
     $$('[data-k]',el).forEach(b=>b.onclick=()=>press(b.dataset.k));
     const kb=e=>{if(!LK.locked)return;if(/^\d$/.test(e.key))press(e.key);if(e.key==='Backspace')press('⌫')};document.addEventListener('keydown',kb);
-    $('#lkF',el).onclick=()=>{document.removeEventListener('keydown',kb);drawLock('rec')};return}
+    $('#lkF',el).onclick=()=>{document.removeEventListener('keydown',kb);drawLock(syncing()&&cfg().lock.wA?'how':'rec')};return}
+  if(mode==='how'){el.innerHTML=`<div class="lkbg"></div><div class="lkb" style="max-width:420px"><img src="logo.svg" alt="" class="lkl" style="width:64px;height:64px"><h2 style="margin-top:12px">Esqueci o PIN</h2>
+      <p class="mut sm-t">Escolha como quer criar um PIN novo.</p>
+      <button class="btn p" id="lkHm" style="width:100%;justify-content:center;margin-top:6px">Pelo e-mail da conta</button>
+      <button class="btn" id="lkHr" style="width:100%;justify-content:center;margin-top:8px">Com o código de recuperação</button>
+      <button class="lkf" id="lkB">Voltar</button></div>`;
+    $('#lkHm',el).onclick=()=>drawLock('mail');$('#lkHr',el).onclick=()=>drawLock('rec');$('#lkB',el).onclick=()=>drawLock('pin');return}
+  if(mode==='mail'){const em=SBS.user.email||'';el.innerHTML=`<div class="lkbg"></div><div class="lkb" style="max-width:420px;text-align:left"><img src="logo.svg" alt="" class="lkl" style="width:64px;height:64px;display:block;margin:0 auto"><h2 style="margin-top:12px;text-align:center">Recuperar pelo e-mail</h2>
+      <p class="mut sm-t">Confirme a senha da conta <b>${esc(em)}</b> e escolha um PIN novo.</p>
+      <label class="f">Senha da conta</label><input class="in" id="lkS" type="password" autocomplete="current-password">
+      <label class="f">Novo PIN (6 números)</label><input class="in" id="lkN" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em">
+      <p class="sm-t" id="lkE" style="color:var(--red);min-height:20px"></p>
+      <div class="row" style="justify-content:center"><button class="btn" id="lkB">Voltar</button><button class="btn p" id="lkO">Criar PIN novo</button></div>
+      <button class="lkf" id="lkW" style="display:block;margin:12px auto 0">Também esqueci a senha</button></div>`;
+    const E=t=>$('#lkE',el).textContent=t;$('#lkB',el).onclick=()=>drawLock('how');
+    $('#lkW',el).onclick=async()=>{try{await sbAuth('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em});E('');
+        $('#lkW',el).outerHTML=`<p class="sm-t" style="text-align:center">Enviamos um link para <b>${esc(em)}</b>. Abra-o neste aparelho, crie a senha nova e volte aqui.</p>`}catch(x){E(x.message)}};
+    $('#lkO',el).onclick=async()=>{const pw=$('#lkS',el).value,np=$('#lkN',el).value.trim();
+      if(!pw)return E('Digite a senha da conta.');if(!/^\d{6}$/.test(np))return E('O novo PIN precisa ter 6 números.');
+      if(/^(\d)\1{5}$/.test(np)||np==='123456'||np==='654321')return E('Escolha um PIN menos óbvio.');E('Verificando…');
+      try{setSession(await sbAuth('token?grant_type=password',{email:em,password:pw}))}catch(x){return E(x.message)}
+      try{const lr=await (await sbFetch('/rest/v1/items?select=data&id=eq.__lock')).json();const L=lr[0]&&lr[0].data;if(!L||!L.wA||!L.ak)return E('Esta conta ainda não tem recuperação por e-mail. Use o código de recuperação.');
+        const dek=new Uint8Array(await decB(await dekKey(b642u(L.ak)),L.wA));cfg().lock=Object.assign({},L,{on:true});await rewrapPin(dek,np);
+        grant();LK.locked=false;LK.fails=0;el.remove();toast('PIN novo criado. Ele vale em todos os seus aparelhos.',6000);render();syncSoon(200)}
+      catch(x){E(navigator.onLine?'Não consegui recuperar agora. Tente de novo.':'Precisa de internet para recuperar pelo e-mail.')}};return}
   el.innerHTML=`<div class="lkbg"></div><div class="lkb" style="max-width:420px"><img src="logo.svg" alt="" class="lkl" style="width:64px;height:64px"><h2 style="margin-top:12px">Recuperar acesso</h2><p class="mut sm-t">Digite o código de recuperação de 16 letras e números que apareceu quando o PIN foi criado.</p>
     <input class="in" id="lkR" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="text-align:center;letter-spacing:.1em;text-transform:uppercase">
     <label class="f">Novo PIN (6 números)</label><input class="in" id="lkN" inputmode="numeric" maxlength="6" type="password" style="text-align:center;letter-spacing:.4em">
@@ -4516,12 +4540,18 @@ function pinSetupModal(){
     if(/^(\d)\1{5}$/.test(a)||a==='123456'||a==='654321'){toast('Escolha um PIN menos óbvio.');return false}
     const rec=await setupLock(a);grant();setTimeout(()=>showRecovery(rec),0)}}]);
 }
+const rcText=rec=>`Código de recuperação do Integra ABA: ${rec}\n\nGuarde esta mensagem. Se você esquecer o PIN, este código libera o app e abre os backups.`;
+const rcMailto=rec=>'mailto:'+encodeURIComponent((SBS&&SBS.user&&SBS.user.email)||cfg().email||'')+'?subject='+encodeURIComponent('Integra ABA – código de recuperação')+'&body='+encodeURIComponent(rcText(rec));
 function showRecovery(rec){
   modal('Guarde o código de recuperação',`<p>Se esquecer o PIN, este código libera o app de novo. Ele também abre os backups.</p>
     <div class="rcode">${esc(rec)}</div>
     <div class="note-hint"><b>Anote no papel e guarde em local seguro.</b> Ele aparece só agora. Sem o PIN e sem este código, não dá para abrir o app nem os backups.</div>
-    <label class="row" style="margin-top:12px"><input type="checkbox" id="rcOk" style="width:20px;height:20px"> Anotei o código</label>`,
-  [{label:'Concluir',cls:'p',fn:box=>{if(!$('#rcOk',box).checked){toast('Confirme que anotou o código.');return false}toast('PIN ativado.');render()}}]);
+    <div class="row wrap" style="margin-top:12px"><a class="btn sm p" id="rcMail" href="${rcMailto(rec)}">${ico('download',16)} Enviar para meu e-mail</a>${navigator.share?'<button class="btn sm" id="rcShare">Compartilhar</button>':''}<button class="btn sm" id="rcCopy">Copiar</button></div>
+    ${syncing()?'<p class="sm-t mut" style="margin:8px 0 0">Com a conta na nuvem, você também pode recuperar o PIN pelo e-mail da conta.</p>':''}
+    <label class="row" style="margin-top:12px"><input type="checkbox" id="rcOk" style="width:20px;height:20px"> Guardei o código (anotei ou enviei para meu e-mail)</label>`,
+  [{label:'Concluir',cls:'p',fn:box=>{if(!$('#rcOk',box).checked){toast('Confirme que guardou o código.');return false}toast('PIN ativado.');render()}}],
+  box=>{$('#rcCopy',box).onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(rec).then(()=>toast('Código copiado.'))};
+    $('#rcShare',box)&&($('#rcShare',box).onclick=()=>navigator.share({title:'Integra ABA – código de recuperação',text:rcText(rec)}).catch(()=>{}))});
 }
 function pinCheckModal(title,then){
   modal(title,`<label class="f" style="margin-top:0">PIN atual</label><input class="in" name="p" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em">`,
@@ -4695,14 +4725,17 @@ async function syncNow(){
     const cloudLock=lr[0]?.data||null,L=cfg().lock;
     if(cloudLock&&(!L||L.salt!==cloudLock.salt||JSON.stringify(L.wP)!==JSON.stringify(cloudLock.wP))){
       const sameKey=!!(L&&L.rsalt===cloudLock.rsalt&&JSON.stringify(L.wR)===JSON.stringify(cloudLock.wR)); // mesma chave, PIN trocado em outro aparelho
+      if(sameKey&&dirty.has('__lock')){/* PIN trocado aqui: o deste aparelho vale */}else{
       cfg().lock=Object.assign({},cloudLock,{on:true});await applyRemote(cfg());
       if(!sameKey){RDEK=null;untilSet(0);[...S.items.keys()].forEach(id=>{if(id!=='settings')dirty.add(id)});saveDirty();
-        SY.busy=false;syncUI();LK.locked=false;lockNow();toast('Digite o PIN da sua conta para liberar os dados.',6000);return}}
+        SY.busy=false;syncUI();LK.locked=false;lockNow();toast('Digite o PIN da sua conta para liberar os dados.',6000);return}}}
     if(!cfg().lock||!cfg().lock.on){SY.err='Crie um PIN para começar a sincronizar.';setTimeout(askPinForCloud,300);return}
     if(!RDEK){SY.err='Digite o PIN para sincronizar.';return}
+    if(cloudLock&&!cloudLock.wA)dirty.add('__lock');
     if(!cloudLock||dirty.has('__lock')){const Lc=cfg().lock;
+      if(!Lc.wA||!Lc.ak){const ak=rnd(32);Lc.ak=ab2b64(ak);Lc.wA=await encB(await dekKey(ak),RDEK);await applyRemote(cfg())}
       await sbFetch('/rest/v1/items?on_conflict=user_id,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
-        body:JSON.stringify([{user_id:uid_,id:'__lock',updated:Date.now(),gone:false,data:{salt:Lc.salt,rsalt:Lc.rsalt,wP:Lc.wP,wR:Lc.wR}}])});dirty.delete('__lock');saveDirty()}
+        body:JSON.stringify([{user_id:uid_,id:'__lock',updated:Date.now(),gone:false,data:{salt:Lc.salt,rsalt:Lc.rsalt,wP:Lc.wP,wR:Lc.wR,wA:Lc.wA,ak:Lc.ak}}])});dirty.delete('__lock');saveDirty()}
     // 2) baixa o que mudou (com 2 min de folga)
     let since=SY.cursor?new Date(new Date(SY.cursor).getTime()-120000).toISOString():'1970-01-01T00:00:00Z',got=0,changed=false,seenCfg=false;
     for(let page=0;page<200;page++){
@@ -4753,7 +4786,7 @@ function afterLogin(j,isNew){const own=localStorage.getItem('iaba_owner'),me=j.u
   toast(isNew?'Conta criada e conectada!':'Conectado! Trazendo seus dados…',5000)}
 function cloudCard(){if(!sbOn())return '';const c=cfg();
   if(!SBS)return `<div class="card" style="grid-column:1/-1"><h2>${ico('cloud',20)} Conta na nuvem</h2>
-    <p class="sm-t">Entre com sua conta para usar o app em <b>vários aparelhos</b> (tablet, celular, computador) com os mesmos dados. Tudo sobe <b>criptografado com o seu PIN</b>: nem o servidor consegue ler.</p>
+    <p class="sm-t">Entre com sua conta para usar o app em <b>vários aparelhos</b> (tablet, celular, computador) com os mesmos dados. Tudo sobe <b>criptografado</b>, e cada conta só enxerga os próprios dados.</p>
     <div class="two" style="max-width:640px"><div><label class="f">E-mail</label><input class="in" id="sbE" type="email" autocomplete="username" value="${esc(c.email||'')}"></div>
       <div><label class="f">Senha</label><input class="in" id="sbP" type="password" autocomplete="current-password"></div></div>
     <div class="row wrap" style="margin-top:12px"><button class="btn p sm" id="sbIn">${ico('cloud',16)} Entrar</button><button class="btn sm" id="sbUp">Criar conta</button><button class="btn sm g" id="sbRec">Esqueci a senha</button></div>
