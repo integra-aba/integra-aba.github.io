@@ -296,6 +296,9 @@ textarea.in{min-height:90px;resize:vertical}
 .mh{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
 @media (max-width:900px){.supw{grid-template-columns:1fr}.suph{position:static;max-height:none}.pfh{flex-direction:column}}
 .tic{width:36px;height:36px;border-radius:10px;background:#E8EFFA;color:#0B4DA8;display:inline-grid;place-items:center;margin-right:10px;flex:none}
+.bigi{color:#0B4DA8;display:flex;justify-content:center;margin-bottom:8px}
+.mat .ico{color:#0B4DA8;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#E8EFFA}
+svg.i{flex:none;vertical-align:-3px}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -387,13 +390,13 @@ function saveCfg(){put(cfg())}
 
 /* =================== constantes =================== */
 const TYPES={
-  reuniao:{n:'Reunião',c:'#1E6FD9',i:'👥'},
-  atendimento:{n:'Atendimento',c:'#2E9E48',i:'🧩'},
-  supervisao:{n:'Supervisão',c:'#7E3FBF',i:'🎯'},
-  estudo:{n:'Estudo',c:'#E0A100',i:'📚'},
+  reuniao:{n:'Reunião',c:'#1E6FD9',i:''},
+  atendimento:{n:'Atendimento',c:'#2E9E48',i:''},
+  supervisao:{n:'Supervisão',c:'#7E3FBF',i:''},
+  estudo:{n:'Estudo',c:'#E0A100',i:''},
   pais:{n:'Reunião com pais',c:'#F28C6B',i:''},
-  pessoal:{n:'Pessoal',c:'#E2508A',i:'⭐'},
-  outro:{n:'Outro',c:'#64748B',i:'📌'}
+  pessoal:{n:'Pessoal',c:'#E2508A',i:''},
+  outro:{n:'Outro',c:'#64748B',i:''}
 };
 const TASKC='#E53935';
 const AREAS={clinica:'Clínica',equipe:'Equipe',estudo:'Estudo',pessoal:'Pessoal'};
@@ -439,12 +442,12 @@ function render(){
   (VIEWS[r.v]||VIEWS.inicio)(m,r.id);
 }
 function toast(msg,ms=3200){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),ms)}
-function remToast(title,body){const t=document.createElement('div');t.className='toast rem';t.innerHTML=`<b>🔔 ${esc(title)}</b>${esc(body)}<div style="margin-top:8px"><button class="btn sm">OK</button></div>`;$('button',t).onclick=()=>t.remove();$('#toasts').appendChild(t);setTimeout(()=>t.remove(),60000)}
+function remToast(title,body){const t=document.createElement('div');t.className='toast rem';t.innerHTML=`<b style="display:flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> ${esc(title)}</b>${esc(body)}<div style="margin-top:8px"><button class="btn sm">OK</button></div>`;$('button',t).onclick=()=>t.remove();$('#toasts').appendChild(t);setTimeout(()=>t.remove(),60000)}
 function modal(title,html,acts=[],onOpen){
   const box=$('#modal .box');
   box.innerHTML=`<h2>${esc(title)}</h2><div class="mb">${html}</div><div class="acts"></div>`;
   const a=$('.acts',box);
-  acts.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.cls||'');b.textContent=x.label;b.onclick=async()=>{const r=await x.fn?.(box);if(r!==false)closeModal()};a.appendChild(b)});
+  acts.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.cls||'');b.innerHTML=x.label;b.onclick=async()=>{const r=await x.fn?.(box);if(r!==false)closeModal()};a.appendChild(b)});
   $('#modal').classList.add('on');onOpen&&onOpen(box);
   const f=$('input.in,textarea.in',box);if(f&&!('ontouchstart' in window))setTimeout(()=>f.focus(),50);
 }
@@ -474,7 +477,7 @@ function itemsOn(ds){
   return out.sort((a,b)=>(a.time||'00:00').localeCompare(b.time||'00:00'));
 }
 const colorOf=o=>o.k==='task'?TASKC:(TYPES[o.it.kind]||TYPES.outro).c;
-const iconOf=o=>o.k==='task'?'✅':(TYPES[o.it.kind]||TYPES.outro).i;
+const iconOf=o=>'';
 
 /* =================== lembretes (no tablet) =================== */
 function startAt(ds,time){const d=parseD(ds);const[h,m]=(time||'08:00').split(':').map(Number);d.setHours(h||0,m||0,0,0);return d}
@@ -524,7 +527,7 @@ function sendToGcal(it,isTask){
   if(!cfg().gcalDone){
     modal('Lembrete por e-mail (configurar uma vez)',`<p>O Google Agenda vai abrir com o compromisso preenchido. Toque em <b>Salvar</b>.</p>
      <div class="info"><b>Para receber os lembretes no e-mail</b> (só precisa fazer uma vez):<br>
-     1. No navegador, abra <b>calendar.google.com</b> → ⚙️ Configurações.<br>
+     1. No navegador, abra <b>calendar.google.com</b> → Configurações (ícone de engrenagem).<br>
      2. Em “Configurações das minhas agendas”, toque na sua agenda → <b>Notificações de eventos</b>.<br>
      3. Adicione <b>E-mail</b> → por exemplo <b>30 minutos</b> antes (pode deixar também uma notificação normal).<br>
      Pronto: todo compromisso salvo lá vai gerar um e-mail de lembrete.</div>
@@ -697,7 +700,7 @@ VIEWS.agenda=(m)=>{
     <div class="card"><h2 id="dayT"></h2><div id="dayL"></div>
       <div class="row wrap" style="margin-top:12px"><button class="btn g sm" id="dNew">+ Compromisso neste dia</button><button class="btn sm" id="dTask">+ Tarefa neste dia</button></div>
       <hr style="border:0;border-top:1px solid var(--ln);margin:16px 0">
-      <button class="btn sm" id="agIcs">⬇️ Exportar agenda (.ics)</button>
+      <button class="btn sm" id="agIcs"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Exportar agenda (.ics)</button>
       <p class="mut sm-t" style="margin:8px 0 0">Para lembretes por e-mail, abra um compromisso e toque em “Salvar no Google Agenda”.</p></div>
   </div>`;
   const dayPanel=()=>{const its=itemsOn(AG.sel);$('#dayT').textContent=fmtLong(AG.sel).replace(/^./,c=>c.toUpperCase());
@@ -736,7 +739,7 @@ function eventModal(ev,pre={},after){
     ...(isNew?[]:[{label:'Excluir',cls:'d l',fn:()=>{
       if(rec&&pre.occ){modal('Excluir compromisso repetido',`<p>Excluir só o dia ${fmtD(pre.occ)} ou todos os dias?</p>`,[{label:'Cancelar'},{label:'Só este dia',fn:()=>{ev.skip=[...(ev.skip||[]),pre.occ];put(ev);after&&after()}},{label:'Todos',cls:'d',fn:()=>{del(ev.id);after&&after()}}]);return false}
       confirmM('Excluir este compromisso?',()=>{del(ev.id);after&&after()});return false}}]),
-    {label:'📅 Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}},
+    {label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}},
     {label:'Cancelar'},
     {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();toast('Compromisso salvo.')}}
   ],box=>{
@@ -770,7 +773,7 @@ function taskRow(x,after){
   const t=todayS(),d=document.createElement('div');d.className='li'+(x.done?' done':'');
   const late=!x.done&&x.due&&x.due<t;
   d.innerHTML=`<button class="ck${x.done?' on':''}" aria-label="concluir">${x.done?'✓':''}</button>
-   <div class="sp clk" style="min-width:0"><div class="t">${esc(x.title)}</div><div class="sm-t mut">${x.area?`<span class="pill">${esc(AREAS[x.area])}</span> `:''}${x.due?`<span style="${late?'color:#B42318;font-weight:600':''}">${x.due===t?'Hoje':late?'Atrasada · '+fmtD(x.due):fmtD(x.due)}${x.time?' '+esc(x.time):''}</span>`:''}${x.remind!==''&&x.remind!=null&&x.due?' 🔔':''}</div></div>
+   <div class="sp clk" style="min-width:0"><div class="t">${esc(x.title)}</div><div class="sm-t mut">${x.area?`<span class="pill">${esc(AREAS[x.area])}</span> `:''}${x.due?`<span style="${late?'color:#B42318;font-weight:600':''}">${x.due===t?'Hoje':late?'Atrasada · '+fmtD(x.due):fmtD(x.due)}${x.time?' '+esc(x.time):''}</span>`:''}${x.remind!==''&&x.remind!=null&&x.due?' <svg class="i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>':''}</div></div>
    <span class="dot" title="Prioridade" style="background:${(PRIO[x.prio]||PRIO.media).c}"></span>`;
   $('.ck',d).onclick=ev=>{ev.stopPropagation();x.done=!x.done;x.doneAt=x.done?Date.now():null;put(x);after&&after()};
   $('.clk',d).onclick=()=>taskModal(x,after);
@@ -786,7 +789,7 @@ VIEWS.tarefas=(m)=>{
    <div class="card" style="margin-bottom:14px"><div class="row"><input class="in" id="tQuick" placeholder="Adicionar tarefa rápida e tocar Enter…"><button class="btn" id="tAdd">Adicionar</button></div></div>
    <div class="row wrap" style="margin-bottom:8px">${[['pend','Pendentes'],['hoje','Hoje'],['late','Atrasadas'],['semana','Próx. 7 dias'],['feitas','Concluídas'],['todas','Todas']].map(([k,n])=>`<button class="chip${TF.f===k?' on':''}" data-f="${k}">${n}</button>`).join('')}</div>
    <div class="row wrap" style="margin-bottom:14px"><button class="chip${!TF.a?' on':''}" data-a="">Todas as áreas</button>${Object.entries(AREAS).map(([k,n])=>`<button class="chip${TF.a===k?' on':''}" data-a="${k}">${n}</button>`).join('')}</div>
-   <div class="card" id="tL">${L.length?'':'<div class="empty"><div class="big">✨</div>Nada por aqui.</div>'}</div>`;
+   <div class="card" id="tL">${L.length?'':'<div class="empty"><div class="bigi"><svg class="i" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg></div>Nada por aqui.</div>'}</div>`;
   L.forEach(x=>$('#tL').appendChild(taskRow(x,()=>render())));
   $$('[data-f]',m).forEach(b=>b.onclick=()=>{TF.f=b.dataset.f;render()});
   $$('[data-a]',m).forEach(b=>b.onclick=()=>{TF.a=b.dataset.a;render()});
@@ -805,7 +808,7 @@ function taskModal(x,after,pre={}){
      <div><label class="f">Lembrete</label><select class="in" name="remind">${opts(REMS,e.remind)}</select></div></div>
     <label class="f">Detalhes</label><textarea class="in" name="notes">${esc(e.notes||'')}</textarea>`,
   [...(isNew?[]:[{label:'Excluir',cls:'d l',fn:()=>{confirmM('Excluir esta tarefa?',()=>{del(e.id);after&&after()});return false}}]),
-   {label:'📅 Google Agenda',cls:'g',fn:box=>{const it=readTask(box,e);if(!it)return false;if(!it.due){toast('Defina um prazo para mandar ao Google Agenda.');return false}put(it);after&&after();sendToGcal(it,true);return false}},
+   {label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Google Agenda',cls:'g',fn:box=>{const it=readTask(box,e);if(!it)return false;if(!it.due){toast('Defina um prazo para mandar ao Google Agenda.');return false}put(it);after&&after();sendToGcal(it,true);return false}},
    {label:'Cancelar'},
    {label:'Salvar',cls:'p',fn:box=>{const it=readTask(box,e);if(!it)return false;put(it);after&&after();toast('Tarefa salva.')}}]);
 }
@@ -814,7 +817,7 @@ function readTask(box,e){const it=Object.assign(e.id?e:{id:uid(),type:'task',don
 
 /* =================== ESTUDAR =================== */
 let ES={sub:''};
-const matIcon=x=>({pdf:'📄',video:'🎬',image:'🖼️',link:'🔗',audio:'🎧'}[x.kind]||'📁');
+const matIcon=(x,sz=30)=>{const k={pdf:'file',video:'video',image:'image',link:'link',audio:'audio'}[x.kind]||'folder';return ({file:'<svg class="i" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',video:'<svg class="i" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',image:'<svg class="i" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',link:'<svg class="i" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',audio:'<svg class="i" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>',folder:'<svg class="i" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>'})[k].replace(/width="30" height="30"/,`width="${sz}" height="${sz}"`)};
 const STATUS={aestudar:'A estudar',estudando:'Estudando',concluido:'Concluído'};
 function subjOpts(v,blank='Sem matéria'){return `<option value="">${blank}</option>`+all('subject').sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.id}"${s.id===v?' selected':''}>${esc(s.name)}</option>`).join('')}
 function subjModal(s,after){const isNew=!s;const e=s||{color:SUBJ_COLORS[all('subject').length%SUBJ_COLORS.length]};
@@ -827,15 +830,15 @@ VIEWS.estudar=(m,id)=>{
   if(id&&get(id))return viewMaterial(m,get(id));
   const subs=all('subject').sort((a,b)=>a.name.localeCompare(b.name));
   let L=all('material');if(ES.sub)L=L.filter(x=>x.subject===ES.sub);L.sort((a,b)=>b.updated-a.updated);
-  m.innerHTML=`<div class="top"><h1>Estudar</h1><button class="btn" id="mLink">🔗 Link / videoaula</button><label class="btn p">⬆️ Adicionar arquivo<input type="file" id="mFile" multiple accept="application/pdf,video/*,image/*,audio/*,.pdf" hidden></label></div>
+  m.innerHTML=`<div class="top"><h1>Estudar</h1><button class="btn" id="mLink"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Link / videoaula</button><label class="btn p"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Adicionar arquivo<input type="file" id="mFile" multiple accept="application/pdf,video/*,image/*,audio/*,.pdf" hidden></label></div>
    <div class="pane"><div class="card lst"><div class="row"><b class="sp">Matérias</b><button class="btn sm" id="sNew">+ Nova</button></div>
-     <div class="subj${!ES.sub?' on':''}" data-s="">📚 Todas <span class="mut sm-t" style="margin-left:auto">${all('material').length}</span></div>
+     <div class="subj${!ES.sub?' on':''}" data-s=""><span style="color:#0B4DA8;display:inline-flex"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span> Todas <span class="mut sm-t" style="margin-left:auto">${all('material').length}</span></div>
      ${subs.map(s=>`<div class="subj${ES.sub===s.id?' on':''}" data-s="${s.id}"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}<span class="mut sm-t" style="margin-left:auto">${all('material').filter(x=>x.subject===s.id).length}</span></div>`).join('')}
      ${ES.sub?'<button class="btn sm" id="sEd" style="margin-top:10px">Editar matéria</button>':''}</div>
    <div>${L.length?`<div class="grid g3">${L.map(x=>{const s=get(x.subject);return `<div class="card mat" data-m="${x.id}"><div class="row"><span class="ico">${matIcon(x)}</span><span class="pill" style="margin-left:auto;${x.status==='concluido'?'background:#DCFCE7;color:#166534':x.status==='estudando'?'background:#E0F2FE;color:#075985':''}">${STATUS[x.status||'aestudar']}</span></div>
      <div class="t" style="font-weight:600">${esc(x.title)}</div><div class="sm-t mut">${s?`<span class="dot" style="display:inline-block;background:${s.color}"></span> ${esc(s.name)}`:'Sem matéria'}${x.pages?' · '+x.pages+' pág.':''}</div>
      <div class="bar"><i style="width:${Math.round((x.progress||0)*100)}%"></i></div></div>`}).join('')}</div>`
-     :'<div class="card empty"><div class="big">📚</div>Adicione apostilas em PDF, videoaulas, imagens ou links.<br>Tudo fica guardado neste tablet e abre mesmo sem internet (menos os links).</div>'}</div></div>`;
+     :'<div class="card empty"><div class="bigi"><svg class="i" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div>Adicione apostilas em PDF, videoaulas, imagens ou links.<br>Tudo fica guardado neste tablet e abre mesmo sem internet (menos os links).</div>'}</div></div>`;
   $$('[data-s]',m).forEach(e=>e.onclick=()=>{ES.sub=e.dataset.s;render()});
   $$('[data-m]',m).forEach(e=>e.onclick=()=>go('estudar',e.dataset.m));
   $('#sNew').onclick=()=>subjModal(null,()=>render());
@@ -855,7 +858,7 @@ async function viewMaterial(m,x){
   const s=get(x.subject);
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('estudar')">← Voltar</button><h1 style="font-size:21px">${matIcon(x)} ${esc(x.title)}</h1>
     <select class="in" id="mSt" style="width:auto">${opts(Object.entries(STATUS),x.status||'aestudar')}</select>
-    <button class="btn" id="mNote">📝 Anotar</button><button class="btn" id="mEd">✏️</button></div>
+    <button class="btn" id="mNote"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg> Anotar</button><button class="btn" id="mEd" title="Editar"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></button></div>
    <div id="mBody"><div class="empty">Carregando…</div></div>`;
   $('#mSt').onchange=e=>{x.status=e.target.value;if(x.status==='concluido')x.progress=1;put(x)};
   $('#mNote').onclick=()=>{const ex=all('note').find(n=>n.material===x.id);if(ex)return go('caderno',ex.id);const n=newNote({title:'Notas: '+x.title,subject:x.subject,material:x.id,kind:'resumo'});go('caderno',n.id)};
@@ -943,7 +946,7 @@ function claudeFlow({title,prompt,clinical,nameKey,modes,onInsert}){
     box.innerHTML=`<h2>${SPARK} Cole a resposta do Claude</h2>
      <div class="info">1. No Claude, ${big?'<b>cole o pedido</b> (já está copiado) e envie':'confira o pedido e toque em <b>enviar</b>'}.${copied&&!big?' Se o campo vier vazio, é só colar: o pedido já está copiado.':''}<br>
        2. Quando a resposta chegar, toque em <b>copiar</b> embaixo dela.<br>3. Volte para o Integra ABA e toque em <b>Colar resposta</b>.</div>
-     <div class="row wrap" style="margin-top:12px"><button class="btn g" id="aiPaste">📋 Colar resposta</button><button class="btn sm" id="aiAgain">Abrir o Claude de novo</button></div>
+     <div class="row wrap" style="margin-top:12px"><button class="btn g" id="aiPaste"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Colar resposta</button><button class="btn sm" id="aiAgain">Abrir o Claude de novo</button></div>
      <textarea class="in" id="aiR" style="min-height:180px;margin-top:10px" placeholder="A resposta do Claude aparece aqui (ou cole manualmente)."></textarea>
      ${modes.length>1?`<label class="f">Onde colocar</label><div class="row wrap">${modes.map(([k,l],i)=>`<label class="chip"><input type="radio" name="aiM" value="${k}" ${i===0?'checked':''}> ${esc(l)}</label>`).join('')}</div>`:''}
      <div class="acts"><button class="btn l" id="aiBack">← Voltar</button><button class="btn" id="aiX">Cancelar</button><button class="btn p" id="aiIns">Inserir</button></div>`;
@@ -1006,10 +1009,10 @@ VIEWS.caderno=(m,id)=>{
   L.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.updated-a.updated);
   const n=id&&get(id);
   m.innerHTML=`<div class="top"><h1>Caderno</h1><button class="btn p" id="nNew">+ Nova anotação</button></div>
-  <div class="pane${n?' edit':''}"><div class="card lstc"><input class="in" id="nQ" placeholder="🔎 Buscar nas anotações" value="${esc(CD.q)}">
+  <div class="pane${n?' edit':''}"><div class="card lstc"><input class="in" id="nQ" placeholder="Buscar nas anotações" value="${esc(CD.q)}">
      <select class="in" id="nS" style="margin-top:8px">${subjOpts(CD.sub,'Todas as matérias')}</select>
-     <div class="lst" style="margin-top:8px" id="nL">${L.length?L.map(x=>`<div class="nitem${x.id===id?' on':''}" data-n="${x.id}"><div class="t">${x.pinned?'📌 ':''}${x.kind==='resumo'?'📘 ':''}${esc(x.title||'Sem título')}</div><div class="s">${fmtWhen(x.updated)} · ${esc(stripHtml(x.html).slice(0,60))||'vazia'}</div></div>`).join(''):'<div class="empty">Nenhuma anotação.</div>'}</div></div>
-   <div class="card" id="nEd">${n?'':'<div class="empty"><div class="big">📝</div>Escolha uma anotação ou crie uma nova.</div>'}</div></div>`;
+     <div class="lst" style="margin-top:8px" id="nL">${L.length?L.map(x=>`<div class="nitem${x.id===id?' on':''}" data-n="${x.id}"><div class="t">${x.pinned?'<span style="color:#0B4DA8"><svg class="i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></span> ':''}${esc(x.title||'Sem título')}</div><div class="s">${fmtWhen(x.updated)} · ${esc(stripHtml(x.html).slice(0,60))||'vazia'}</div></div>`).join(''):'<div class="empty">Nenhuma anotação.</div>'}</div></div>
+   <div class="card" id="nEd">${n?'':'<div class="empty"><div class="bigi"><svg class="i" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></div>Escolha uma anotação ou crie uma nova.</div>'}</div></div>`;
   $('#nNew').onclick=()=>{const x=newNote();go('caderno',x.id)};
   $('#nQ').oninput=debounce(e=>{CD.q=e.target.value;render();const q=$('#nQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)},350);
   $('#nS').onchange=e=>{CD.sub=e.target.value;go('caderno')};
@@ -1019,11 +1022,11 @@ VIEWS.caderno=(m,id)=>{
 function noteEditor(box,n){
   box.innerHTML=`<div class="row wrap" style="margin-bottom:6px"><button class="btn sm mobile-only" onclick="go('caderno')">← Lista</button>
     <select class="in" id="eS" style="width:auto;min-height:36px">${subjOpts(n.subject)}</select>
-    <select class="in" id="eK" style="width:auto;min-height:36px">${opts([['anotacao','📝 Anotação'],['resumo','📘 Resumo']],n.kind)}</select><span class="sp"></span>
-    <button class="btn sm g" id="eAI">${SPARK} Claude</button><button class="btn sm" id="ePin">${n.pinned?'📌 Fixada':'📌 Fixar'}</button><button class="btn sm" id="ePr">🖨️</button><button class="btn sm" id="eDoc">⬇️ Word</button><button class="btn sm d" id="eDel">🗑️</button></div>
+    <select class="in" id="eK" style="width:auto;min-height:36px">${opts([['anotacao','Anotação'],['resumo','Resumo']],n.kind)}</select><span class="sp"></span>
+    <button class="btn sm g" id="eAI">${SPARK} Claude</button><button class="btn sm" id="ePin">${n.pinned?'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> Fixada':'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> Fixar'}</button><button class="btn sm" id="ePr" title="Imprimir"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg></button><button class="btn sm" id="eDoc"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Word</button><button class="btn sm d" id="eDel"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
    <input class="ttl" id="eT" placeholder="Título" value="${esc(n.title)}">
    ${n.material&&get(n.material)?`<div class="sm-t mut" style="margin-bottom:6px">Sobre: <a href="#estudar/${n.material}">${esc(get(n.material).title)}</a></div>`:''}
-   <div class="tb">${[['bold','<b>B</b>'],['italic','<i>I</i>'],['underline','<u>S</u>'],['h2','T'],['insertUnorderedList','•'],['insertOrderedList','1.'],['mark','🖍️'],['check','☐'],['removeFormat','⌫']].map(([c,l])=>`<button data-c="${c}" title="${c}">${l}</button>`).join('')}<span class="sm-t mut" id="eSv" style="margin-left:auto;align-self:center"></span></div>
+   <div class="tb">${[['bold','<b>B</b>'],['italic','<i>I</i>'],['underline','<u>S</u>'],['h2','T'],['insertUnorderedList','•'],['insertOrderedList','1.'],['mark','<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>'],['check','☐'],['removeFormat','⌫']].map(([c,l])=>`<button data-c="${c}" title="${c}">${l}</button>`).join('')}<span class="sm-t mut" id="eSv" style="margin-left:auto;align-self:center"></span></div>
    <div class="ed" id="eB" contenteditable="true" data-ph="Comece a escrever…">${n.html||''}</div>`;
   const save=debounce(()=>{n.html=$('#eB').innerHTML;n.title=$('#eT').value;put(n);const s=$('#eSv');if(s)s.textContent='Salvo ✓'},500);
   $('#eB').oninput=()=>{$('#eSv').textContent='…';save()};$('#eT').oninput=save;
@@ -1150,7 +1153,7 @@ function patientFolder(m,p){
      ${info('Diagnóstico:',esc(p.diag||''))}${info('Médico:',esc(p.med||''))}${info('Encaminhamento:',esc(p.enc||''))}${info('AT de referência:',esc(p.at||''))}</div>
      ${p.obs?`<div class="sm-t" style="margin-top:8px;white-space:pre-wrap">${esc(p.obs)}</div>`:''}</div></div>
    <div class="row" style="margin:16px 0 10px;gap:8px;flex-wrap:wrap"><button class="chip${PF.tab==='ag'?' on':''}" data-tab="ag">${ico('agenda',15)} Agenda (${AGp.length})</button><button class="chip${PF.tab==='rel'?' on':''}" data-tab="rel">${ico('relatorios',15)} Relatórios (${R.length})</button><button class="chip${PF.tab==='sup'?' on':''}" data-tab="sup">${ico('supervisao',15)} Supervisões (${Sp.length})</button>
-     <span class="sp"></span>${PF.tab==='sup'&&Sp.length?`<button class="btn sm" id="pfHist">🖨️ Imprimir histórico</button>`:''}</div>
+     <span class="sp"></span>${PF.tab==='sup'&&Sp.length?`<button class="btn sm" id="pfHist"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Imprimir histórico</button>`:''}</div>
    <div id="pfB"></div>`;
   const B=$('#pfB');
   if(PF.tab==='ag'){B.innerHTML=`<div class="card"><div class="row"><h2 class="sp">Próximos (90 dias)</h2><button class="btn sm g" id="pfEv">${ico('plus',14)} Agendar</button></div><div id="agN"></div></div>
@@ -1208,7 +1211,7 @@ function supEditor(m,s){
   const save=debounce(()=>{put(s);const x=$('#svSv');if(x)x.textContent='Salvo ✓'},450);
   const p=get(s.patient);
   m.innerHTML=`<div class="top"><button class="btn" id="svBack">← Supervisões</button><span class="sp"></span><span class="sm-t mut" id="svSv"></span>
-    ${p?`<button class="btn" onclick="go('pacientes','${p.id}')">${ico('folder',16)} Pasta do paciente</button>`:''}<button class="btn" id="svPr">🖨️ Imprimir / PDF</button><button class="btn" id="svDoc">⬇️ Word</button><button class="btn d" id="svDel">🗑️</button></div>
+    ${p?`<button class="btn" onclick="go('pacientes','${p.id}')">${ico('folder',16)} Pasta do paciente</button>`:''}<button class="btn" id="svPr"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Imprimir / PDF</button><button class="btn" id="svDoc"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Word</button><button class="btn d" id="svDel"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
    <div class="supw"><div class="card">
     <h1 style="font-size:22px;margin-bottom:12px">Registro de supervisão</h1>
     <div class="meta">
@@ -1280,7 +1283,7 @@ const repCard=(r,showP)=>{const p=r.patient&&get(r.patient);return `<div class="
 VIEWS.relatorios=(m,id)=>{
   if(id&&get(id))return reportEditor(m,get(id));
   const A=all('report');let body='';
-  if(!A.length)body='<div class="card empty"><div class="big">📊</div>Crie relatórios de evolução, avaliação, anamnese, atas e trabalhos acadêmicos a partir de modelos prontos.<br>Os relatórios de cada paciente ficam guardados na pasta dele.</div>';
+  if(!A.length)body='<div class="card empty"><div class="bigi"><svg class="i" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>Crie relatórios de evolução, avaliação, anamnese, atas e trabalhos acadêmicos a partir de modelos prontos.<br>Os relatórios de cada paciente ficam guardados na pasta dele.</div>';
   else if(RL.tab==='pastas'){const G=pats().map(p=>({p,rs:repsOf(p.id)})).filter(g=>g.rs.length);const sem=A.filter(r=>!r.patient||!get(r.patient));
     body=`<div class="grid g3">${G.map(g=>{const last=Math.max(...g.rs.map(r=>r.updated));return `<div class="card clk fold" data-pf="${g.p.id}"><span class="fic">${ico('folder',26)}</span><div style="min-width:0;flex:1"><div class="t ell" style="font-weight:700">${esc(g.p.nome)}</div><div class="sm-t mut">${g.rs.length} relatório${g.rs.length>1?'s':''}${g.p.conv?' · '+esc(g.p.conv):''}</div><div class="sm-t mut">Último: ${fmtWhen(last).split(' ')[0]}</div></div></div>`}).join('')}
       ${sem.length?`<div class="card clk fold" id="fSem"><span class="fic" style="background:#F3F4F6;color:#6B7280">${ico('folder',26)}</span><div><div class="t" style="font-weight:700">Sem paciente</div><div class="sm-t mut">${sem.length} relatório${sem.length>1?'s':''}</div></div></div>`:''}</div>`}
@@ -1316,7 +1319,7 @@ function reportEditor(m,r){
   const t=TPL[r.tpl]||TPL.branco;let focusSec=null;
   const save=debounce(()=>{put(r);const s=$('#rSv');if(s)s.textContent='Salvo ✓'},500);
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('relatorios')">← Relatórios</button><span class="sp"></span><span class="sm-t mut" id="rSv"></span>
-    <button class="btn" id="rCh">📈 Inserir gráfico</button><button class="btn" id="rPr">🖨️ Imprimir / PDF</button><button class="btn" id="rDoc">⬇️ Word</button><button class="btn" id="rDup">⧉</button><button class="btn d" id="rDel">🗑️</button></div>
+    <button class="btn" id="rCh"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg> Inserir gráfico</button><button class="btn" id="rPr"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Imprimir / PDF</button><button class="btn" id="rDoc"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Word</button><button class="btn" id="rDup">⧉</button><button class="btn d" id="rDel"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
    <div class="card" style="max-width:900px;margin:0 auto">
    <input class="ttl" id="rT" value="${esc(r.title)}" placeholder="Título do relatório">
    ${t.meta.length?`${t.metaTitle?`<h3 class="mt">${esc(t.metaTitle)}</h3>`:''}<div class="meta">${t.meta.map(([k,l,ty])=>`<div><label class="f">${esc(l)}</label>${ty==='age'?`<input class="in" data-age="${k}" readonly tabindex="-1" style="background:#F3F4F6" placeholder="Calculada pela data de nascimento" value="${esc(metaVal(r,k,ty))}">`:`<input class="in" data-k="${k}" ${ty==='date'?'type="date"':''} value="${esc(r.meta[k]||'')}">`}</div>`).join('')}</div>`:''}
@@ -1473,7 +1476,7 @@ VIEWS.graficos=(m,id)=>{
   const L=all('chart').sort((a,b)=>b.updated-a.updated);
   m.innerHTML=`<div class="top"><h1>Gráficos</h1><button class="btn p" id="cNew">+ Novo gráfico</button></div>
    ${L.length?`<div class="grid g3">${L.map(c=>`<div class="card clk" data-c="${c.id}" style="padding:8px"><div class="chartbox" style="border:0">${chartSVG(c)}</div><div style="font-weight:600;padding:4px 6px">${esc(c.title||'Sem título')}</div></div>`).join('')}</div>`
-   :'<div class="card empty"><div class="big">📈</div>Monte gráficos de barras, linha, pizza e gráficos de ABA com linha de base e intervenção.<br>Depois use nos relatórios e slides.</div>'}`;
+   :'<div class="card empty"><div class="bigi"><svg class="i" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>Monte gráficos de barras, linha, pizza e gráficos de ABA com linha de base e intervenção.<br>Depois use nos relatórios e slides.</div>'}`;
   $('#cNew').onclick=()=>modal('Novo gráfico',`<p class="mut">Comece por um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(CTPL).map(([k,t])=>`<button class="btn" style="white-space:normal;text-align:left;justify-content:flex-start;min-height:56px" data-t="${k}">${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
     box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=JSON.parse(JSON.stringify(CTPL[b.dataset.t]));delete t.n;const c=put(Object.assign({id:uid(),type:'chart',title:'Novo gráfico'},t));closeModal();go('graficos',c.id)}));
   $$('[data-c]',m).forEach(e=>e.onclick=()=>go('graficos',e.dataset.c));
@@ -1501,7 +1504,7 @@ function chartEditor(m,c){
     $('#phA').onclick=()=>{c.phases.push({after:Math.max(0,Math.floor(c.labels.length/2)-1),name:'Nova fase'});phases();prev()};
   };
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('graficos')">← Gráficos</button><span class="sp"></span>
-   <button class="btn" id="cPng">⬇️ Baixar imagem</button><button class="btn" id="cDup">⧉ Duplicar</button><button class="btn d" id="cDel">🗑️</button></div>
+   <button class="btn" id="cPng"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Baixar imagem</button><button class="btn" id="cDup">⧉ Duplicar</button><button class="btn d" id="cDel"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
     <div class="card"><div class="chartbox" id="cPrev"></div></div>
     <div class="card"><label class="f" style="margin-top:0">Título</label><input class="in" id="cT" value="${esc(c.title||'')}">
@@ -1510,7 +1513,7 @@ function chartEditor(m,c){
       <div><label class="f">Máx. do eixo Y</label><input class="in" id="cM" inputmode="decimal" placeholder="automático" value="${esc(c.ymax||'')}"></div></div>
      <label class="f">Eixo X (nome)</label><input class="in" id="cX" value="${esc(c.xlabel||'')}">
      <label class="f">Dados</label><div id="cTab" style="overflow:auto"></div>
-     <div class="row wrap" style="margin-top:8px"><button class="btn sm" id="rA">+ Linha</button><button class="btn sm" id="sA">+ Série (coluna)</button><button class="btn sm" id="pst">📋 Colar do Excel</button></div>
+     <div class="row wrap" style="margin-top:8px"><button class="btn sm" id="rA">+ Linha</button><button class="btn sm" id="sA">+ Série (coluna)</button><button class="btn sm" id="pst"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Colar do Excel</button></div>
      <div id="cPh"></div></div></div>`;
   table();phases();prev();
   $('#cT').oninput=e=>{c.title=e.target.value;prev()};
@@ -1762,7 +1765,7 @@ VIEWS.slides=(m,id)=>{
   const L=all('deck').sort((a,b)=>b.updated-a.updated);
   m.innerHTML=`<div class="top"><h1>Slides</h1><button class="btn p" id="dNew">+ Nova apresentação</button></div>
    ${L.length?`<div class="grid g3">${L.map(d=>`<div class="card clk" data-d="${d.id}" style="padding:10px">${d.slides[0]?slideHTML(d,d.slides[0]):''}<div style="font-weight:600;margin-top:8px">${esc(d.title)}</div><div class="sm-t mut">${d.slides.length} slide${d.slides.length!==1?'s':''} · ${esc(themeOf(d).n)}</div></div>`).join('')}</div>`
-   :'<div class="card empty"><div class="big">🖥️</div>Comece por um modelo pronto: treinamento da equipe, devolutiva para a família, estudo de caso, reunião ou apresentação acadêmica.</div>'}`;
+   :'<div class="card empty"><div class="bigi"><svg class="i" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></div>Comece por um modelo pronto: treinamento da equipe, devolutiva para a família, estudo de caso, reunião ou apresentação acadêmica.</div>'}`;
   $('#dNew').onclick=newDeckModal;
   $$('[data-d]',m).forEach(e=>e.onclick=()=>go('slides',e.dataset.d));
 };
@@ -1795,7 +1798,7 @@ function deckEditor(m,dk){
   if(!dk.theme){dk.theme='classic'}
   let cur=0;const save=debounce(()=>put(dk),400);
   m.innerHTML=`<div class="top"><button class="btn" onclick="go('slides')">← Slides</button><input class="ttl" id="dT" style="flex:1;min-width:160px;font-size:20px" value="${esc(dk.title)}">
-   <button class="btn" id="dTh">🎨 Estilo</button><button class="btn p" id="dPlay">▶ Apresentar</button><button class="btn" id="dPr">🖨️ PDF</button><button class="btn d" id="dDel">🗑️</button></div>
+   <button class="btn" id="dTh"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 11.994 2z"/></svg> Estilo</button><button class="btn p" id="dPlay">▶ Apresentar</button><button class="btn" id="dPr"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> PDF</button><button class="btn d" id="dDel"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
    <div class="slwrap"><div><div class="thumbs" id="th"></div><button class="btn sm" id="sNew" style="margin-top:8px;width:100%">+ Slide</button></div>
     <div id="stage"></div>
     <div class="card props" id="props"></div></div>`;
@@ -1807,7 +1810,7 @@ function deckEditor(m,dk){
      ${lay.two?`<label class="f">Título da coluna 1</label><input class="in" id="pH1" value="${esc(s.h1||'')}">`:''}
      <label class="f">${esc(lay.b)}</label><textarea class="in" id="pB" style="min-height:${s.layout==='secao'?50:120}px">${esc(s.body||'')}</textarea>
      ${lay.two?`<label class="f">Título da coluna 2</label><input class="in" id="pH2" value="${esc(s.h2||'')}"><label class="f">Itens da coluna 2 (um por linha)</label><textarea class="in" id="pB2" style="min-height:100px">${esc(s.body2||'')}</textarea>`:''}
-     ${lay.img?`<label class="f">Imagem</label><label class="btn sm">🖼️ Escolher imagem<input type="file" id="pI" accept="image/*" hidden></label>${s.img?' <button class="btn sm d" id="pIx">Remover</button>':''}`:''}
+     ${lay.img?`<label class="f">Imagem</label><label class="btn sm"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Escolher imagem<input type="file" id="pI" accept="image/*" hidden></label>${s.img?' <button class="btn sm d" id="pIx">Remover</button>':''}`:''}
      ${lay.chart?`<label class="f">Gráfico</label><select class="in" id="pC"><option value="">— escolher —</option>${all('chart').map(c=>`<option value="${c.id}"${c.id===s.chart?' selected':''}>${esc(c.title||'Sem título')}</option>`).join('')}</select>${all('chart').length?'':'<p class="mut sm-t">Crie um gráfico na aba Gráficos primeiro.</p>'}`:''}
      <label class="f">Anotações do apresentador</label><textarea class="in" id="pN" style="min-height:60px">${esc(s.notes||'')}</textarea>
      <div class="row wrap" style="margin-top:12px"><button class="btn sm" id="mU">↑</button><button class="btn sm" id="mD">↓</button><button class="btn sm" id="sDup">⧉ Duplicar</button><button class="btn sm d" id="sDel">Excluir slide</button></div>`;
@@ -1881,10 +1884,10 @@ VIEWS.config=(m)=>{
      <p class="sm-t">Avisos no tablet: <b>${perm==='granted'?'ativados ✓':perm==='denied'?'bloqueados':'desativados'}</b></p>
      <div class="row wrap"><button class="btn p sm" id="nA" ${perm==='granted'?'disabled':''}>Ativar avisos</button><button class="btn sm" id="nT">Testar aviso</button></div>
      ${perm==='denied'?'<p class="mut sm-t">Para liberar: no Chrome, toque no cadeado ao lado do endereço → Permissões → Notificações → Permitir.</p>':''}
-     <div class="info" style="margin-top:12px">Os avisos do tablet aparecem com o app aberto (ou em segundo plano). <b>Para receber por e-mail</b>, salve os compromissos no Google Agenda pelo botão 📅 e ative “Notificação por e-mail” lá. <button class="btn sm" id="gH" style="margin-top:8px">Ver como configurar</button></div></div>
+     <div class="info" style="margin-top:12px">Os avisos do tablet aparecem com o app aberto (ou em segundo plano). <b>Para receber por e-mail</b>, salve os compromissos no Google Agenda pelo botão “Salvar no Google Agenda” e ative “Notificação por e-mail” lá. <button class="btn sm" id="gH" style="margin-top:8px">Ver como configurar</button></div></div>
    <div class="card"><h2>Cópia de segurança</h2><p class="sm-t">Se o histórico do navegador for apagado, os dados somem. Faça backup e guarde no Google Drive.</p>
-     <div class="row wrap"><button class="btn p sm" id="bA">⬇️ Backup (sem arquivos)</button><button class="btn sm" id="bF">⬇️ Backup completo (com PDFs e vídeos)</button>
-     <label class="btn sm">⬆️ Restaurar backup<input type="file" id="bI" accept=".json,application/json" hidden></label></div>
+     <div class="row wrap"><button class="btn p sm" id="bA"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Backup (sem arquivos)</button><button class="btn sm" id="bF"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Backup completo (com PDFs e vídeos)</button>
+     <label class="btn sm"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Restaurar backup<input type="file" id="bI" accept=".json,application/json" hidden></label></div>
      <p class="mut sm-t">Último backup: ${c.lastBackup?fmtWhen(c.lastBackup):'nunca'}</p><p class="mut sm-t" id="stq"></p></div>
    <div class="card"><h2>Privacidade</h2><p class="sm-t">Este app guarda dados sensíveis de saúde. Boas práticas:</p>
      <ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com senha/biometria.</li><li>Guarde backups em local com acesso restrito.</li></ul>
@@ -1900,8 +1903,8 @@ VIEWS.config=(m)=>{
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{const s=$('#stq');if(s)s.textContent='Espaço usado: '+(e.usage/1048576).toFixed(1)+' MB de '+(e.quota/1073741824).toFixed(1)+' GB disponíveis'});
 };
 function sendToGcalHelp(){modal('Lembretes por e-mail',`<div class="info"><b>Configurar uma vez no Google Agenda:</b><br>
-  1. No navegador, abra <b>calendar.google.com</b> → ⚙️ <b>Configurações</b>.<br>2. Em “Configurações das minhas agendas”, toque na sua agenda → <b>Notificações de eventos</b>.<br>
-  3. <b>Adicionar notificação</b> → escolha <b>E-mail</b> e o tempo (ex.: 30 minutos).<br><br>Depois disso, use o botão <b>📅 Salvar no Google Agenda</b> em cada compromisso. O Google manda o e-mail, mesmo com o tablet desligado.</div>
+  1. No navegador, abra <b>calendar.google.com</b> → <b>Configurações</b> (ícone de engrenagem).<br>2. Em “Configurações das minhas agendas”, toque na sua agenda → <b>Notificações de eventos</b>.<br>
+  3. <b>Adicionar notificação</b> → escolha <b>E-mail</b> e o tempo (ex.: 30 minutos).<br><br>Depois disso, use o botão <b>Salvar no Google Agenda</b> em cada compromisso. O Google manda o e-mail, mesmo com o tablet desligado.</div>
 `,[{label:'Entendi',cls:'p'}])}
 
 /* =================== início =================== */
