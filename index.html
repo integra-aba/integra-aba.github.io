@@ -135,6 +135,12 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .deco-noel .chip:not(.on){background:rgba(255,255,255,.9)}
 .deco-noel #side .nav.on{background:#FFEBEE;color:#B71C1C}.deco-noel #side .nav.on::before{background:#C62828}
 .deco-natal .stripe{background:repeating-linear-gradient(45deg,#fff 0 8px,#C0392B 8px 16px)}
+
+#welcome .lkb{max-width:440px;text-align:left}#welcome .lkl{display:block;margin:0 auto}#welcome .lkt,#welcome .wsub{text-align:center}
+.wsub{color:var(--mut);font-size:14px;margin:6px 0 16px}
+.wtabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px}.wtabs button{flex:1;border:0;background:none;padding:10px;border-radius:11px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer}
+.wtabs button.on{background:var(--card);color:var(--ac);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.wlocal{display:block;margin:14px auto 0;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 /* neve no topo do menu (tema Natal) */
 .snow #side .brand{position:relative;overflow:hidden}
 .snow #side .brand::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 10px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 40px,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 140px 20px,#fff 50%,transparent 51%),radial-gradient(2.2px 2.2px at 200px 60px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 50px 75px,#fff 50%,transparent 51%);background-size:230px 100px;animation:snow 7s linear infinite;opacity:.9}
@@ -502,9 +508,9 @@ svg.i{flex:none;vertical-align:-3px}
 .tile .ts.w{color:#C62828;font-weight:600}
 .tile:active{transform:scale(.98)}
 @media (max-width:900px){.hsw{margin-bottom:8px;justify-content:flex-start}.fab{bottom:96px;right:16px}.tiles{grid-template-columns:repeat(2,1fr)}.cmg{grid-template-columns:repeat(2,1fr)}}
-#lock{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--ac);overflow:auto}
-#lock .lkbg{position:absolute;inset:0;background:url(puzzle.svg) 0 0/220px;opacity:.22}
-#lock::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(11,77,168,.35),rgba(11,40,96,.85))}
+#lock,#welcome{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--ac);overflow:auto}
+#lock .lkbg,#welcome .lkbg{position:absolute;inset:0;background:url(puzzle.svg) 0 0/220px;opacity:.22}
+#lock::after,#welcome::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(11,77,168,.35),rgba(11,40,96,.85))}
 .lkb{position:relative;z-index:1;text-align:center;width:100%;max-width:380px;background:var(--card);border-radius:28px;padding:30px 28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .lkl{width:92px;height:92px;border-radius:24px;box-shadow:0 8px 24px rgba(11,77,168,.25)}
 .lkt{font-size:24px;font-weight:800;color:var(--ac);margin-top:12px;letter-spacing:-.01em}
@@ -4692,24 +4698,26 @@ async function syncNow(){
       cfg().lock=Object.assign({},cloudLock,{on:true});await applyRemote(cfg());
       if(!sameKey){RDEK=null;untilSet(0);[...S.items.keys()].forEach(id=>{if(id!=='settings')dirty.add(id)});saveDirty();
         SY.busy=false;syncUI();LK.locked=false;lockNow();toast('Digite o PIN da sua conta para liberar os dados.',6000);return}}
-    if(!cfg().lock||!cfg().lock.on){SY.err='Crie um PIN para começar a sincronizar.';return}
+    if(!cfg().lock||!cfg().lock.on){SY.err='Crie um PIN para começar a sincronizar.';setTimeout(askPinForCloud,300);return}
     if(!RDEK){SY.err='Digite o PIN para sincronizar.';return}
     if(!cloudLock||dirty.has('__lock')){const Lc=cfg().lock;
       await sbFetch('/rest/v1/items?on_conflict=user_id,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
         body:JSON.stringify([{user_id:uid_,id:'__lock',updated:Date.now(),gone:false,data:{salt:Lc.salt,rsalt:Lc.rsalt,wP:Lc.wP,wR:Lc.wR}}])});dirty.delete('__lock');saveDirty()}
     // 2) baixa o que mudou (com 2 min de folga)
-    let since=SY.cursor?new Date(new Date(SY.cursor).getTime()-120000).toISOString():'1970-01-01T00:00:00Z',got=0,changed=false;
+    let since=SY.cursor?new Date(new Date(SY.cursor).getTime()-120000).toISOString():'1970-01-01T00:00:00Z',got=0,changed=false,seenCfg=false;
     for(let page=0;page<200;page++){
       const rows=await (await sbFetch(`/rest/v1/items?select=id,updated,gone,data,synced_at&synced_at=gt.${encodeURIComponent(since)}&id=neq.__lock&order=synced_at.asc&limit=500`)).json();
       for(const r of rows){since=r.synced_at;if(!SY.cursor||r.synced_at>SY.cursor)SY.cursor=r.synced_at;const loc=S.items.get(r.id);
-        if(dirty.has(r.id)&&loc&&(loc.updated||0)>=r.updated)continue;
+        const force=r.id==='settings'&&localStorage.getItem('iaba_forcecfg');if(force)seenCfg=true;
+        if(!force&&dirty.has(r.id)&&loc&&(loc.updated||0)>=r.updated)continue;
         if(r.gone){if(loc){S.items.delete(r.id);await idbReq('items','readwrite',s=>s.delete(r.id)).catch(()=>{});await idbReq('files','readwrite',s=>s.delete(r.id)).catch(()=>{});changed=true}continue}
-        if(loc&&(loc.updated||0)>=r.updated)continue;
+        if(!force&&loc&&(loc.updated||0)>=r.updated)continue;
         let it;try{it=await decItem(r.data)}catch(e){continue}
         if(it.id==='settings'){const c=cfg();LOCAL_CFG.forEach(k=>{if(c[k]!==undefined)it[k]=c[k];else delete it[k]})}
         await applyRemote(it);dirty.delete(r.id);got++;changed=true}
       if(rows.length<500)break}
     lsS('iaba_sycur',SY.cursor);
+    if(localStorage.getItem('iaba_forcecfg')){if(!seenCfg)dirty.add('settings');lsS('iaba_forcecfg',null);saveDirty()}
     // 3) envia o que mudou aqui
     const ids=[...dirty].filter(id=>id!=='__lock');
     for(let i=0;i<ids.length;i+=40){const part=ids.slice(i,i+40),rows=[];
@@ -4740,7 +4748,7 @@ function startSync(){if(!syncing())return;SY.first=true;syncSoon(300);setInterva
 function afterLogin(j,isNew){const own=localStorage.getItem('iaba_owner'),me=j.user&&j.user.id;
   if(own&&me&&own!==me){fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token}}).catch(()=>{});
     modal('Este aparelho é de outra conta',`<p>Os dados deste aparelho pertencem a outra pessoa. Para proteger esses dados, não dá para entrar com uma conta diferente aqui.</p><p class="sm-t">Se este aparelho vai passar a ser seu, a dona da outra conta precisa entrar nele e usar <b>“Sair e apagar os dados deste aparelho”</b>. Os dados dela continuam salvos na nuvem.</p>`,[{label:'Entendi',cls:'p'}]);render();return}
-  if(me)lsS('iaba_owner',me);setSession(j);[...S.items.keys()].forEach(id=>dirty.add(id));[...S.items.values()].filter(i=>i.type==='material'&&i.kind!=='link').forEach(i=>fdirty.add(i.id));
+  if(me)lsS('iaba_owner',me);setSession(j);lsS('iaba_forcecfg','1');[...S.items.keys()].forEach(id=>{if(id!=='settings')dirty.add(id)});[...S.items.values()].filter(i=>i.type==='material'&&i.kind!=='link').forEach(i=>fdirty.add(i.id));
   dirty.add('__lock');SY.cursor='';lsS('iaba_sycur',null);saveDirty();startSync();render();
   toast(isNew?'Conta criada e conectada!':'Conectado! Trazendo seus dados…',5000)}
 function cloudCard(){if(!sbOn())return '';const c=cfg();
@@ -4771,6 +4779,42 @@ async function logoutCloud(wipe){if(SBS&&!dirty.size)fetch(SB_URL+'/auth/v1/logo
   SBS=null;['iaba_sb','iaba_dirty','iaba_fdirty','iaba_sycur','iaba_sylast'].forEach(k=>lsS(k,null));if(wipe)lsS('iaba_owner',null);dirty.clear();fdirty.clear();
   if(wipe){await idbReq('items','readwrite',s=>s.clear()).catch(()=>{});await idbReq('files','readwrite',s=>s.clear()).catch(()=>{});lsS('iaba_until',null);location.reload();return}
   toast('Você saiu da conta.');render()}
+
+/* boas-vindas: primeiro contato num aparelho novo, sem conta */
+function needWelcome(){if(!sbOn()||SBS||localStorage.getItem('iaba_welcomed'))return false;return ![...S.items.values()].some(i=>i.type!=='settings')}
+function showWelcome(mode='new'){let el=$('#welcome');if(!el){el=document.createElement('div');el.id='welcome';document.body.appendChild(el)}
+  el.innerHTML=`<div class="lkbg"></div><div class="lkb"><img src="logo.svg" alt="" class="lkl" style="width:72px;height:72px"><div class="lkt">Integra ABA</div>
+    <p class="wsub">Agenda, pacientes, avaliações e relatórios em um só lugar, no tablet, no celular e no computador.</p>
+    <div class="wtabs"><button data-w="new" class="${mode==='new'?'on':''}">Criar minha conta</button><button data-w="in" class="${mode==='in'?'on':''}">Já tenho conta</button></div>
+    ${mode==='new'?`<label class="f" style="margin-top:0">Seu nome</label><input class="in" id="wN" autocomplete="name" placeholder="Como quer ser chamada no app">`:''}
+    <label class="f"${mode==='new'?'':' style="margin-top:0"'}>E-mail</label><input class="in" id="wE" type="email" autocomplete="username">
+    <label class="f">Senha</label><input class="in" id="wP" type="password" autocomplete="${mode==='new'?'new-password':'current-password'}">
+    ${mode==='new'?'<p class="sm-t mut" style="margin:6px 0 0">Pelo menos 8 caracteres, com letras e números.</p>':''}
+    <p class="sm-t" id="wErr" style="color:var(--red);min-height:18px;margin:8px 0 0"></p>
+    <button class="btn p" id="wGo" style="width:100%;justify-content:center;margin-top:4px">${mode==='new'?'Criar conta e começar':'Entrar'}</button>
+    ${mode==='in'?'<button class="wlocal" id="wRec">Esqueci a senha</button>':''}
+    <button class="wlocal" id="wLocal">Usar só neste aparelho, sem conta</button></div>`;
+  $$('[data-w]',el).forEach(b=>b.onclick=()=>showWelcome(b.dataset.w));
+  const err=t=>{$('#wErr',el).textContent=t};
+  $('#wLocal',el).onclick=()=>{lsS('iaba_welcomed','1');el.remove();render()};
+  $('#wRec',el)&&($('#wRec',el).onclick=async()=>{const e=$('#wE',el).value.trim();if(!/\S+@\S+\.\S+/.test(e))return err('Digite seu e-mail acima.');
+    try{await sbAuth('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:e});err('');toast('Se existir conta para esse e-mail, chegou um link para criar uma senha nova.',7000)}catch(x){err(x.message)}});
+  const go=async()=>{const e=$('#wE',el).value.trim(),p=$('#wP',el).value,n=mode==='new'?$('#wN',el).value.trim():'';
+    if(mode==='new'&&!n)return err('Digite seu nome.');if(!/\S+@\S+\.\S+/.test(e))return err('Digite um e-mail válido.');
+    if(mode==='new'&&(p.length<8||!/\d/.test(p)||!/[a-z]/i.test(p)))return err('A senha precisa ter pelo menos 8 caracteres, com letras e números.');if(!p)return err('Digite a senha.');
+    const b=$('#wGo',el);b.disabled=true;b.textContent='Aguarde…';err('');
+    try{if(mode==='new'){const j=await sbAuth('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:e,password:p});
+        const c=cfg();c.nome=n;c.email=c.email||e;saveCfg();
+        if(!j.access_token){el.querySelector('.lkb').innerHTML=`<img src="logo.svg" alt="" class="lkl" style="width:72px;height:72px"><div class="lkt">Confirme seu e-mail</div><p class="wsub">Mandamos um link para <b>${esc(e)}</b>. Abra o e-mail <b>neste aparelho</b> e toque no link: o app volta já conectado. Veja também o spam.</p>`;return}
+        lsS('iaba_welcomed','1');el.remove();afterLogin(j,true)}
+      else{const j=await sbAuth('token?grant_type=password',{email:e,password:p});lsS('iaba_welcomed','1');el.remove();afterLogin(j,false)}}
+    catch(x){err(x.message);b.disabled=false;b.textContent=mode==='new'?'Criar conta e começar':'Entrar'}};
+  $('#wGo',el).onclick=go;$$('input',el).forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')go()});
+}
+/* conta nova sem PIN: pede para criar (é ele que criptografa os dados) */
+function askPinForCloud(){if(SY.pinAsked||lockOn())return;SY.pinAsked=true;
+  modal('Crie seu PIN',`<p>Falta só um passo. O PIN de 6 números protege o app e <b>criptografa seus dados</b> antes de irem para a nuvem.</p><p class="sm-t mut">Use o mesmo PIN quando entrar no celular ou no computador.</p>`,
+    [{label:'Depois'},{label:'Criar PIN',cls:'p',fn:()=>{setTimeout(pinSetupModal,0)}}])}
 /* volta do link do e-mail (confirmação de conta ou senha nova) */
 function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('error_description')){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('Link inválido ou vencido. Peça outro.',6000),800);return}
@@ -4781,7 +4825,7 @@ function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.h
       [{label:'Salvar',cls:'p',fn:async box=>{const p=val(box,'p');if(p.length<8||!/\d/.test(p)||!/[a-z]/i.test(p)){toast('Use pelo menos 8 caracteres, com letras e números.');return false}
         const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:p})});
         if(!r.ok){toast('Não consegui trocar a senha. Peça outro link.');return false}toast('Senha trocada!');render()}}])}
-    else afterLogin(j,type==='signup')}).catch(()=>toast('Não consegui confirmar. Verifique a internet.'))}
+    else{lsS('iaba_welcomed','1');$('#welcome')&&$('#welcome').remove();afterLogin(j,type==='signup')}}).catch(()=>toast('Não consegui confirmar. Verifique a internet.'))}
 
 (async function boot(){
   await idbOpen();
@@ -4789,7 +4833,7 @@ function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.h
   await loadAll();cfg();authFromHash();applyTheme();migrateDomNames();purgeTrash();trackActivity();checkSession();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-  render();checkReminders();setInterval(checkReminders,20000);startSync();
+  render();checkReminders();setInterval(checkReminders,20000);startSync();if(needWelcome()&&!location.hash.includes('access_token'))showWelcome();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkReminders();if(route().v==='inicio')render()}});
 })();
 </script>
