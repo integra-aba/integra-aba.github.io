@@ -25,6 +25,8 @@ button{cursor:pointer}
 #side .nsr{color:var(--mut)}#side .nsr kbd{margin-left:auto;font:600 12px system-ui;border:1px solid var(--ln);border-radius:6px;padding:1px 6px;color:var(--mut)}
 #side .sp{flex:1;min-height:6px}
 #side .nmore{display:none}
+.bgbox{display:flex;gap:14px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--ln)}.bgprev{width:150px;height:96px;border-radius:12px;flex:none;display:grid;place-items:center;text-align:center;padding:8px;border:1px solid var(--ln)}
+@media (max-width:700px){.bgbox{flex-direction:column;align-items:flex-start}}
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:8px 0 14px}
 .thc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:0 0 10px;border:2px solid var(--ln);border-radius:14px;background:var(--card);overflow:hidden;color:var(--tx)}
 .thc.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}.thp{display:block;width:100%;height:62px}.ths{display:flex;gap:4px;padding:0 10px}.ths i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
@@ -100,6 +102,7 @@ html.deco-sombrio #side .brand,html.deco-purple #side .brand,html.deco-natal #si
 .deco-sombrio h1{color:#FF4A1F;-webkit-text-stroke:0;text-shadow:0 0 8px rgba(255,80,30,.75),0 0 24px rgba(255,50,10,.45);letter-spacing:.04em}
 .deco-sombrio #side{background:rgba(4,2,2,.9)}
 .deco-sombrio .sub,.deco-sombrio .hsub,.deco-sombrio p.sub{color:#E8D6D0}
+html.dark body[style*="url("] h1{filter:drop-shadow(0 1px 6px rgba(0,0,0,.8))}
 body[style*="url("] .card,body[style*="url("] .stat,body[style*="url("] .qb{backdrop-filter:blur(3px)}
 
 /* Sombrio azul (variação) */
@@ -3793,37 +3796,43 @@ const APPTHEMES={
   sobrio:{n:'Sóbrio',d:'Grafite com detalhe verde',ac:'#0F766E',pri:'#0F766E',bg:'#F4F5F7',hdr:HDR.sobrio,sw:['#1F2937','#374151','#0F766E','#F4F5F7']},
   escuro:{n:'Escuro',d:'Para usar à noite',ac:'#60A5FA',pri:'#3B82F6',dark:true,hdr:HDR.escuro,sw:['#111827','#1F2937','#60A5FA','#E5E7EB']}};
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
-function themeCfg(){const c=cfg();return Object.assign({id:'puzzle',ac:'',img:'',dark:null,fs:100},c.theme||{})}
+function themeCfg(){const c=cfg();const t=Object.assign({id:'puzzle',ac:'',dark:null,fs:100,bgs:{},bgWhere:'todas'},c.theme||{});
+  if(t.img&&t.imgBg&&!t.bgs[t.id]){t.bgs=Object.assign({},t.bgs,{[t.id]:t.img})}return t}
+const bgOf=t=>(t.bgs||{})[t.id]||'';
 function applyTheme(){const t=themeCfg(),P=APPTHEMES[t.id]||APPTHEMES.puzzle,R=document.documentElement.style;
   const ac=t.ac||P.ac,pri=t.ac||P.pri,dark=t.dark==null?!!P.dark:!!t.dark;
-  const V={'--ac':ac,'--pri':pri,'--ac2':hexA(ac,dark?.2:.1),'--pri2':hexA(pri,dark?.2:.12),'--hdr':t.img&&!t.imgBg?`url(${t.img}) center/cover`:P.hdr,'--bg':dark?DARKV.bg:(P.bg||'#F5F6FA'),
+  const V={'--ac':ac,'--pri':pri,'--ac2':hexA(ac,dark?.2:.1),'--pri2':hexA(pri,dark?.2:.12),'--hdr':P.hdr,'--bg':dark?DARKV.bg:(P.bg||'#F5F6FA'),
     '--card':dark?DARKV.card:'#fff','--tx':dark?DARKV.tx:'#1E2333','--mut':dark?DARKV.mut:'#6B7280','--ln':dark?DARKV.ln:'#E5E7EB','--soft':dark?DARKV.soft:'#F3F4F6','--in':dark?DARKV.in:'#fff'};
   if(P.vars&&dark&&!t.ac)Object.entries(P.vars).forEach(([k,v])=>V['--'+k]=v);
   Object.entries(V).forEach(([k,v])=>R.setProperty(k,v));
-  const H=document.documentElement;H.classList.toggle('dark',dark);H.classList.toggle('glow',!!P.glow&&!t.ac);const hi=t.img&&!t.imgBg;H.classList.toggle('snow',!!P.snow&&!hi);['natal','sombrio','purple'].forEach(d=>H.classList.toggle('deco-'+d,P.deco===d&&!hi));H.classList.toggle('sb-azul',P.variant==='azul'&&!hi);H.style.fontSize=(t.fs||100)+'%';
+  const H=document.documentElement;H.classList.toggle('dark',dark);H.classList.toggle('glow',!!P.glow&&!t.ac);H.classList.toggle('snow',!!P.snow);['natal','sombrio','purple'].forEach(d=>H.classList.toggle('deco-'+d,P.deco===d));H.classList.toggle('sb-azul',P.variant==='azul');H.style.fontSize=(t.fs||100)+'%';
   applyBg();
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=ac}
-function applyBg(){const t=themeCfg(),P=APPTHEMES[t.id]||APPTHEMES.puzzle,ac=t.ac||P.ac,dark=t.dark==null?!!P.dark:!!t.dark;
-  const on=t.img&&t.imgBg&&(t.imgOnly!=='inicio'||route().v==='inicio');
-  const veil=t.tint!==false?`linear-gradient(160deg,${hexA(ac,dark?.62:.55)},${hexA(ac,dark?.78:.42)}),linear-gradient(${dark?'rgba(0,0,0,.35),rgba(0,0,0,.35)':'rgba(255,255,255,.25),rgba(255,255,255,.45)'})`:`linear-gradient(${dark?'rgba(0,0,0,.45),rgba(0,0,0,.7)':'rgba(255,255,255,.55),rgba(255,255,255,.75)'})`;
-  if(on)document.body.style.setProperty('background',`${veil},url(${t.img}) center/cover fixed`,'important');else document.body.style.removeProperty('background')}
-function setTheme(patch){const c=cfg();c.theme=Object.assign(themeCfg(),patch);saveCfg();applyTheme()}
-function themeCard(){const t=themeCfg();
+/* foto de fundo: cada tema guarda a sua; sempre por baixo de um filtro na cor do tema */
+function applyBg(){const t=themeCfg(),P=APPTHEMES[t.id]||APPTHEMES.puzzle,ac=t.ac||P.ac,dark=t.dark==null?!!P.dark:!!t.dark,img=bgOf(t);
+  const on=img&&(t.bgWhere!=='inicio'||route().v==='inicio');
+  const veil=dark?`linear-gradient(160deg,${hexA(ac,.42)},${hexA(ac,.30)}),linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.72))`:`linear-gradient(160deg,${hexA(ac,.55)},${hexA(ac,.42)}),linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.45))`;
+  if(on)document.body.style.setProperty('background',`${veil},url(${img}) center/cover fixed`,'important');else document.body.style.removeProperty('background')}
+function setTheme(patch){const c=cfg();const t=Object.assign(themeCfg(),patch);delete t.img;delete t.imgBg;delete t.tint;delete t.imgOnly;c.theme=t;saveCfg();applyTheme()}
+function themeCard(){const t=themeCfg(),img=bgOf(t),P=APPTHEMES[t.id];
   return `<div class="card" style="grid-column:1/-1"><h2>Aparência</h2><p class="sm-t mut" style="margin-top:-6px">Escolha um tema. Os documentos impressos continuam sóbrios, em preto.</p>
-   <div class="thg">${Object.entries(APPTHEMES).map(([k,P])=>`<button class="thc${t.id===k?' on':''}" data-th="${k}"><span class="thp" style="background:${P.hdr}"></span><span class="ths">${P.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${P.n}</b><small>${P.d}</small></button>`).join('')}</div>
-   <div class="thx"><label class="row" style="gap:8px">Cor principal <input type="color" id="thAc" value="${t.ac||APPTHEMES[t.id].ac}"> ${t.ac?'<button class="btn sm" id="thAcX">Usar a do tema</button>':''}</label>
-     <label class="row" style="gap:8px"><input type="checkbox" id="thDk" ${(t.dark==null?APPTHEMES[t.id].dark:t.dark)?'checked':''} style="width:20px;height:20px"> Modo escuro</label>
+   <div class="thg">${Object.entries(APPTHEMES).map(([k,Q])=>`<button class="thc${t.id===k?' on':''}" data-th="${k}"><span class="thp" style="background:${(t.bgs||{})[k]?`linear-gradient(${hexA(Q.ac,.5)},${hexA(Q.ac,.5)}),url(${t.bgs[k]}) center/cover`:Q.hdr}"></span><span class="ths">${Q.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${Q.n}${(t.bgs||{})[k]?' · com foto':''}</b><small>${Q.d}</small></button>`).join('')}</div>
+   <div class="thx"><label class="row" style="gap:8px">Cor principal <input type="color" id="thAc" value="${t.ac||P.ac}"> ${t.ac?'<button class="btn sm" id="thAcX">Usar a do tema</button>':''}</label>
+     <label class="row" style="gap:8px"><input type="checkbox" id="thDk" ${(t.dark==null?P.dark:t.dark)?'checked':''} style="width:20px;height:20px"> Modo escuro</label>
      <label class="row" style="gap:8px">Tamanho do texto <select class="in" id="thFs" style="width:auto">${opts([[100,'Normal'],[110,'Grande'],[120,'Muito grande']],t.fs||100)}</select></label></div>
-   <div class="row wrap" style="gap:8px;margin-top:10px"><span class="sm-t">Imagem do topo do menu:</span><label class="btn sm">${t.img?'Trocar imagem':'Usar uma imagem minha'}<input type="file" id="thImg" accept="image/*" hidden></label>${t.img?'<button class="btn sm d" id="thImgX">Voltar à do tema</button>':''}${t.img?`<label class="row" style="gap:8px"><input type="checkbox" id="thBg" ${t.imgBg?'checked':''} style="width:20px;height:20px"> Usar também como fundo</label>`:''}</div>
-   ${t.img&&t.imgBg?`<div class="row wrap" style="gap:16px;margin-top:8px"><label class="row" style="gap:8px"><input type="checkbox" id="thTint" ${t.tint!==false?'checked':''} style="width:20px;height:20px"> Filtro na cor do tema</label><label class="row" style="gap:8px">Onde <select class="in" id="thWhere" style="width:auto">${opts([['todas','Em todas as telas'],['inicio','Só na tela de Início']],t.imgOnly||'todas')}</select></label></div>`:''}</div>`}
+   <div class="bgbox"><div class="bgprev" style="background:${img?`linear-gradient(160deg,${hexA(t.ac||P.ac,.55)},${hexA(t.ac||P.ac,.42)}),url(${img}) center/cover`:'var(--soft)'}">${img?'':`<span class="sm-t mut">Sem foto: usa o fundo original do tema</span>`}</div>
+     <div><b>Foto de fundo do tema ${esc(P.n)}</b><p class="sm-t mut" style="margin:2px 0 8px">Fica por baixo de um filtro na cor do tema. Cada tema guarda a sua foto.</p>
+     <div class="row wrap" style="gap:8px"><label class="btn sm">${ico('image',15)} ${img?'Trocar foto':'Escolher foto'}<input type="file" id="thImg" accept="image/*" hidden></label>${img?'<button class="btn sm d" id="thImgX">Remover foto</button>':''}
+     <label class="row" style="gap:8px">Onde <select class="in" id="thWhere" style="width:auto">${opts([['todas','Em todas as telas'],['inicio','Só na tela de Início']],t.bgWhere||'todas')}</select></label></div></div></div></div>`}
 function bindThemeCard(m){
   $$('[data-th]',m).forEach(b=>b.onclick=()=>{setTheme({id:b.dataset.th,ac:'',dark:null});render()});
   $('#thAc',m).oninput=debounce(e=>{setTheme({ac:e.target.value})},150);$('#thAc',m).onchange=()=>render();
   $('#thAcX',m)&&($('#thAcX',m).onclick=()=>{setTheme({ac:''});render()});
   $('#thDk',m).onchange=e=>{setTheme({dark:e.target.checked});render()};
   $('#thFs',m).onchange=e=>{setTheme({fs:+e.target.value})};
-  $('#thImg',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;const img=await loadImg(f);const k=Math.min(1,1400/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);setTheme({img:cv.toDataURL('image/jpeg',.82)});render()};
-  $('#thImgX',m)&&($('#thImgX',m).onclick=()=>{setTheme({img:'',imgBg:false});render()});$('#thBg',m)&&($('#thBg',m).onchange=e=>{setTheme({imgBg:e.target.checked});render()});$('#thTint',m)&&($('#thTint',m).onchange=e=>setTheme({tint:e.target.checked}));$('#thWhere',m)&&($('#thWhere',m).onchange=e=>setTheme({imgOnly:e.target.value}))}
+  $('#thImg',m).onchange=async e=>{const f=e.target.files[0];if(!f)return;const img=await loadImg(f);const k=Math.min(1,1400/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);const t=themeCfg();setTheme({bgs:Object.assign({},t.bgs,{[t.id]:cv.toDataURL('image/jpeg',.82)})});render()};
+  $('#thImgX',m)&&($('#thImgX',m).onclick=()=>{const t=themeCfg(),b=Object.assign({},t.bgs);delete b[t.id];setTheme({bgs:b});render()});
+  $('#thWhere',m).onchange=e=>setTheme({bgWhere:e.target.value})}
 
 /* ---- busca geral ---- */
 function searchIndex(){const L=[],add=(kind,it,title,text,open,sub)=>L.push({kind,it,title:title||'Sem título',text:text||'',open,sub:sub||''});
