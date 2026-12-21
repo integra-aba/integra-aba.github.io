@@ -401,6 +401,8 @@ svg.i{flex:none;vertical-align:-3px}
   .pr table.m{border-collapse:collapse;width:100%;font:10pt system-ui,sans-serif;margin-bottom:8pt}
   .pr table.m td{border:1px solid #999;padding:4pt 6pt}
   .pr img{max-width:100%;page-break-inside:avoid}
+  .pr h1,.pr h2,.pr h3{page-break-after:avoid;break-after:avoid}
+  .pr p:has(+ p img),.pr ul{break-inside:avoid}
   .pr .sig{margin-top:34pt;text-align:center;page-break-inside:avoid;break-inside:avoid}
   .pr .dpl{text-align:right;margin:0 0 26pt}
   .pr .si{max-height:62pt;max-width:220pt;display:block;margin:0 auto -4pt}
@@ -1844,13 +1846,60 @@ function progChart(g){const R=recsOf(g),t=regOf(g);
 function protData(pid){const by={};
   repsOf(pid).forEach(r=>{const date=evalDate(r);(r.secs||[]).forEach(s=>{if(s.pick!=='protocolos')return;(s.prot||[]).forEach(x=>{const pn=protName(x);if(!pn||!x.sc)return;if(!Object.values(x.sc).some(n=>n!==''&&n!=null))return;(by[pn]=by[pn]||[]).push({date,sc:x.sc,mx:x.mx||{},it:x.it,rid:r.id})})})});
   return by}
-function protCharts(pid){const by=protData(pid),out=[];Object.entries(by).forEach(([pn,L])=>{L.sort((a,b)=>a.date.localeCompare(b.date));const df=protDef(pn);
-  const last=L[L.length-1];if(df&&df.items.some(i=>i.l)&&last.it)out.push({title:pn+' – mapa ('+fmtD(last.date)+')',raw:(W,H)=>mapSVG(df,last.it,W,H)});
-  L=L.slice(-6);const pctMode=df&&!df.total;
+/* radar (teia) por domínio, cada cor um ciclo de avaliação */
+function radarSVG(c,W=800,H=450){const S=c.series||[],lab=c.labels||[],n=lab.length,pal=c.pal||PAL;const cx=W/2,cy=H/2+18,R=Math.min(W,H)/2-70,mx=c.ymax||niceMax(Math.max(...S.flatMap(s=>s.values.map(v=>+v||0)),0));
+  const pt=(i,v)=>{const a=-Math.PI/2+2*Math.PI*i/n,r=R*Math.max(0,Math.min(+v||0,mx))/mx;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="system-ui,Segoe UI,Roboto,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><text x="${W/2}" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#1E2333">${esc(c.title||'')}</text>`;
+  for(let k=1;k<=4;k++){o+=`<polygon points="${lab.map((_,i)=>pt(i,mx*k/4).join(',')).join(' ')}" fill="none" stroke="#E5E7EB"/>`;if(k<4)o+=`<text x="${cx+3}" y="${cy-R*k/4+4}" font-size="10" fill="#9CA3AF">${fmtN(mx*k/4)}</text>`}
+  lab.forEach((l,i)=>{const [x,y]=pt(i,mx),[lx,ly]=pt(i,mx*1.13);o+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E5E7EB"/><text x="${lx}" y="${ly+4}" text-anchor="${Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end'}" font-size="12" fill="#374151">${esc(l)}</text>`});
+  S.forEach((s,si)=>{const P=s.values.map((v,i)=>pt(i,v).join(',')).join(' ');o+=`<polygon points="${P}" fill="${pal[si%6]}" fill-opacity=".16" stroke="${pal[si%6]}" stroke-width="2.5"/>`;s.values.forEach((v,i)=>{if(v===''||v==null)return;const [x,y]=pt(i,v);o+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${pal[si%6]}"/>`})});
+  if(S.length>1){let x=30;S.forEach((s,si)=>{o+=`<rect x="${x}" y="${H-24}" width="14" height="14" rx="3" fill="${pal[si%6]}"/><text x="${x+20}" y="${H-12}" font-size="13" fill="#374151">${esc(s.name)}</text>`;x+=40+String(s.name).length*7.5})}
+  return o+'</svg>'}
+const cycName=(i,d)=>'AV'+(i+1)+' – '+fmtD(d);
+function protCharts(pid){const by=protData(pid),out=[];Object.entries(by).forEach(([pn,L0])=>{L0.sort((a,b)=>a.date.localeCompare(b.date));const df=protDef(pn);
+  const last=L0[L0.length-1];const cyc=L0.map((x,i)=>Object.assign({},x,{nm:cycName(i,x.date)}));const L=cyc.slice(-6);const pctMode=df&&!df.total;
   const doms=[...domsOf(pn),...new Set(L.flatMap(x=>Object.keys(x.sc)))].filter((d,i,a)=>a.indexOf(d)===i&&L.some(x=>x.sc[d]!==''&&x.sc[d]!=null));
-  out.push({title:pn+(pctMode?' – % do máximo por domínio':' – pontuação por domínio'),ct:'bar',labels:doms.map(d=>d.length>16?d.slice(0,15)+'…':d),
-    series:L.map(x=>({name:fmtD(x.date),values:doms.map(d=>x.sc[d]===''||x.sc[d]==null?'':pctMode&&x.mx[d]?Math.round(x.sc[d]/x.mx[d]*100):+x.sc[d])})),ylabel:pctMode?'% do máximo':'Pontuação',ymax:pctMode?100:''})});
+  const v=(x,d)=>x.sc[d]===''||x.sc[d]==null?'':pctMode&&x.mx[d]?Math.round(x.sc[d]/x.mx[d]*100):+x.sc[d];
+  const short=d=>d.length>16?d.slice(0,15)+'…':d;
+  if(doms.length>=3)out.push({kind:'prot',title:pn+' – evolução por domínio',ct:'radar',labels:doms.map(short),series:L.map(x=>({name:x.nm,values:doms.map(d=>v(x,d)||0)})),ymax:pctMode?100:''});
+  out.push({kind:'prot',title:pn+(pctMode?' – % do máximo por domínio':' – pontuação por domínio'),ct:'bar',labels:doms.map(short),series:L.map(x=>({name:x.nm,values:doms.map(d=>v(x,d))})),ylabel:pctMode?'% do máximo':'Pontuação',ymax:pctMode?100:''});
+  if(df&&df.items.some(i=>i.l)){const lv=[...new Set(df.items.map(i=>i.l))];
+    out.push({kind:'prot',title:pn+' – % por nível',ct:'bar',labels:lv.map(l=>'Nível '+l),series:L.filter(x=>x.it).map(x=>({name:x.nm,values:lv.map(l=>{const I=df.items.filter(i=>i.l===l);const s=I.reduce((a,i)=>a+(+x.it[i.k]||0),0);return Math.round(s/(I.length*smax(df))*100)})})),ylabel:'% do nível',ymax:100});
+    if(last.it)out.push({kind:'prot',title:pn+' – mapa ('+fmtD(last.date)+')',raw:(W,H)=>mapSVG(df,last.it,W,H)})}
+  if(df&&df.total)out.push({kind:'prot',title:pn+' – total por avaliação',ct:'bar',labels:L.map(x=>x.nm),series:[{name:'Total',values:L.map(x=>Object.values(x.sc).reduce((a,n)=>a+(+n||0),0))}],ylabel:'Pontos'})});
   return out}
+/* evolução média dos programas por domínio, mês a mês */
+function domEvoChart(pid,from,to){const G=progsOf(pid).filter(g=>regOf(g)==='tent'&&(g.recs||[]).length);if(!G.length)return null;
+  const R=G.flatMap(g=>g.recs.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)).map(r=>({a:g.area||'Outros',m:r.date.slice(0,7),p:+r.pct})));if(!R.length)return null;
+  const M=[...new Set(R.map(r=>r.m))].sort(),A=[...new Set(R.map(r=>r.a))].slice(0,6);if(M.length<1)return null;
+  return {kind:'dom',title:'Evolução dos programas por domínio (média de acerto)',ct:M.length>1?'line':'bar',labels:M.map(m=>MESES[+m.slice(5)-1].slice(0,3)+'/'+m.slice(2,4)),series:A.map(a=>({name:a,values:M.map(m=>{const x=R.filter(r=>r.a===a&&r.m===m);return x.length?Math.round(x.reduce((s,r)=>s+r.p,0)/x.length):''})})),ymax:100,ylabel:'% de acerto'}}
+
+/* relatório de evolução para devolutiva (família, escola, convênio) */
+function evoReportModal(p){const t=todayS(),f0=addDays(t,-90);
+  modal('Relatório de evolução – '+p.nome,`<div class="two"><div><label class="f" style="margin-top:0">De</label><input class="in" type="date" name="de" value="${f0}"></div><div><label class="f" style="margin-top:0">Até</label><input class="in" type="date" name="ate" value="${t}"></div></div>
+    <label class="f">O que incluir</label>${[['av','Resultado das avaliações (com gráficos)'],['dom','Evolução por domínio (gráfico)'],['pg','Programas: ponto de partida, resultado no período e alvos adquiridos'],['pgg','Gráfico de cada programa'],['fr','Frequência nos atendimentos']].map(([k,l])=>`<label class="row" style="gap:8px;margin:6px 0"><input type="checkbox" name="${k}" checked style="width:20px;height:20px"> ${l}</label>`).join('')}
+    <p class="sm-t mut">Vira um relatório normal: você completa a análise e as orientações, e imprime ou baixa em Word com logo e assinatura.</p>`,
+    [{label:'Cancelar'},{label:'Gerar relatório',cls:'p',fn:async box=>{const o={de:val(box,'de'),ate:val(box,'ate')};['av','dom','pg','pgg','fr'].forEach(k=>o[k]=val(box,k));if(o.de>o.ate){toast('A data inicial é depois da final.');return false}
+      toast('Montando o relatório…');await makeEvoReport(p,o)}}])}
+async function makeEvoReport(p,o){const img=async c=>`<p><img src="${await chartPng(c,1400,788)}" alt="${esc(c.title)}"></p>`;const secs=[];
+  const inP=r=>r.date>=o.de&&r.date<=o.ate;
+  secs.push({id:uid(),title:'Objetivo do relatório',html:`<p>Apresentar a evolução de ${esc(p.nome)} na intervenção ABA entre ${fmtD(o.de)} e ${fmtD(o.ate)}.</p>`});
+  if(o.av){const by=protData(p.id),CH=protCharts(p.id);let h='';
+    for(const [pn,L] of Object.entries(by)){L.sort((a,b)=>a.date.localeCompare(b.date));const df=protDef(pn);h+=`<p><b>${esc(pn)}:</b> ${L.map((x,i)=>cycName(i,x.date)).join('; ')}.</p>`;
+      const a=L[L.length-1],b=L.length>1?L[L.length-2]:null;h+=`<ul>${Object.keys(a.sc).filter(d=>a.sc[d]!==''&&a.sc[d]!=null).map(d=>`<li>${esc(d)}: ${fmtN(+a.sc[d])}${a.mx&&a.mx[d]?' de '+fmtN(a.mx[d]):''}${b&&b.sc[d]!=null&&b.sc[d]!==''?` (antes ${fmtN(+b.sc[d])})`:''}${df&&a.it&&!df.total?' – onde parou: '+esc(stopAt(df,a.it,d)):''}</li>`).join('')}</ul>`}
+    for(const c of CH.filter(c=>c.ct==='radar'||/nível|total/.test(c.title)).slice(0,4))h+=await img(c);
+    if(h)secs.push({id:uid(),title:'Resultado das avaliações',html:h})}
+  if(o.dom){const c=domEvoChart(p.id,o.de,o.ate);if(c)secs.push({id:uid(),title:'Evolução por domínio',html:await img(c)})}
+  if(o.pg){const G=progsOf(p.id).filter(g=>(g.recs||[]).some(inP)||g.status==='ativo'),by={};G.forEach(g=>{(by[g.area||'Outros']=by[g.area||'Outros']||[]).push(g)});
+    for(const [a,L] of Object.entries(by)){let h='';for(const g of L){const R=recsOf(g).filter(inP),f=R[0],l=R[R.length-1],A=g.alvos||[],adq=A.filter(x=>x.dA&&x.dA>=o.de&&x.dA<=o.ate);
+      h+=`<p><b>${esc(g.name)}</b>${g.obj?' – '+esc(g.obj):''}</p><ul>${g.start?`<li>Ponto de partida: ${esc(g.start)}</li>`:''}<li>${R.length?`${R.length} registro${R.length>1?'s':''} no período: de ${fmtVal(g,recVal(g,f))} (${fmtS(f.date)}) para ${fmtVal(g,recVal(g,l))} (${fmtS(l.date)})`:'Sem registros no período'}${g.meta&&regOf(g)!=='tent'?' · '+esc(metaTxt(g)):''}</li>
+        ${A.length?`<li>Alvos adquiridos no período: ${adq.length?adq.map(x=>esc(x.n)).join('; '):'nenhum'} (${A.filter(x=>x.st==='adq'||x.st==='man').length} de ${A.length} no total)</li>`:''}${g.status==='aprendido'?'<li>Programa concluído (critério atingido).</li>':''}</ul>`;
+      if(o.pgg&&R.length>1){const c=progChart(g);const k=c.labels.map((_,i)=>i).filter(i=>inP(recsOf(g)[i]));c.labels=k.map(i=>c.labels[i]);c.series=c.series.map(s=>({name:s.name,values:k.map(i=>s.values[i])}));h+=await img(c)}}
+      secs.push({id:uid(),title:'Programas – '+a,html:h})}}
+  if(o.fr){const c=freqChart(p.id),M=freqData(p.id,12).filter(m=>{const k=m.y+'-'+pad(m.m+1);return k>=o.de.slice(0,7)&&k<=o.ate.slice(0,7)});const t=M.reduce((a,m)=>{Object.entries(m.c).forEach(([k,v])=>a[k]=(a[k]||0)+v);return a},{}),base=(t.realizado||0)+(t.falta||0)+(t.reposicao||0);
+    if(base||t.cancelado)secs.push({id:uid(),title:'Frequência',html:`<p>No período: ${t.realizado||0} sessões realizadas, ${t.falta||0} faltas, ${t.cancelado||0} cancelamentos e ${t.reposicao||0} reposições${base?`, com presença de ${Math.round(((t.realizado||0)+(t.reposicao||0))/base*100)}%`:''}.</p>`+(c?await img(c):'')})}
+  secs.push({id:uid(),title:'Análise e considerações',html:''},{id:uid(),title:'Orientações à família',html:''},{id:uid(),title:'Próximos passos',html:''});
+  const r=put({id:uid(),type:'report',tpl:'evoaba',title:'Relatório de Evolução – '+p.nome,meta:{de:o.de,ate:o.ate,data:todayS()},secs});linkReport(r,p);go('relatorios',r.id)}
 function freqData(pid,months=6){const t=todayS(),now=parseD(t),M=[];
   for(let k=months-1;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);M.push({y:d.getFullYear(),m:d.getMonth(),c:{realizado:0,falta:0,cancelado:0,reposicao:0},sem:0})}
   M.forEach(mm=>{const n=new Date(mm.y,mm.m+1,0).getDate();for(let i=1;i<=n;i++){const ds=ymd(new Date(mm.y,mm.m,i));if(ds>t)break;
@@ -1862,7 +1911,7 @@ function acqChart(pid){const A=progsOf(pid).flatMap(g=>(g.alvos||[]).filter(a=>a
   const f=parseD(A.map(a=>a.dA).sort()[0]);const back=Math.min(11,Math.max(5,(now.getFullYear()-f.getFullYear())*12+now.getMonth()-f.getMonth()+1));
   for(let k=back;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k+1,0);M.push(d)}
   return {title:'Alvos adquiridos (acumulado)',ct:'line',labels:M.map(d=>MESES[d.getMonth()].slice(0,3)+'/'+String(d.getFullYear()).slice(2)),series:[{name:'Alvos adquiridos',values:M.map(d=>A.filter(a=>a.dA<=ymd(d)).length)}],ymax:Math.max(5,Math.ceil(A.length/5)*5),ylabel:'Alvos'}}
-function autoCharts(pid){if(!pid)return[];return [...protCharts(pid),...progsOf(pid).filter(g=>(g.recs||[]).length).map(progChart),acqChart(pid),freqChart(pid)].filter(Boolean)}
+function autoCharts(pid){if(!pid)return[];return [...protCharts(pid),domEvoChart(pid),...progsOf(pid).filter(g=>(g.recs||[]).length).map(progChart),acqChart(pid),freqChart(pid)].filter(Boolean)}
 
 /* da avaliação nascem os programas (a partir de onde parou) */
 function progsFromEval(sec,x){const r=all('report').find(r=>(r.secs||[]).includes(sec));const pn=protName(x),df=protDef(pn);
@@ -1990,11 +2039,12 @@ function critModal(hit,after){modal('Critério atingido',`<p class="sm-t" style=
   [{label:'Agora não'},{label:'Marcar como adquiridos',cls:'p',fn:box=>{$$('[data-h]',box).forEach(c=>{if(!c.checked)return;const h=hit[+c.dataset.h];if(h.a){h.a.st='adq';h.a.dA=todayS()}else h.g.status='aprendido';put(h.g)});after&&after()}}])}
 
 /* PTI: plano terapêutico individual a partir dos programas */
-function makePTI(p){const G=progsOf(p.id).filter(g=>g.status!=='pausado');if(!G.length){toast('Este paciente ainda não tem programas.');return}
+async function makePTI(p){const G=progsOf(p.id).filter(g=>g.status!=='pausado');if(!G.length){toast('Este paciente ainda não tem programas.');return}
+  const rad=protCharts(p.id).find(c=>c.ct==='radar')||protCharts(p.id).find(c=>c.ct==='bar');const av=rad?`<p><img src="${await chartPng(rad,1400,788)}" alt="${esc(rad.title)}"></p>`:'';
   const by={};G.forEach(g=>{(by[g.area||'Outros']=by[g.area||'Outros']||[]).push(g)});
-  const secs=[{id:uid(),title:'Objetivo geral',html:''},...Object.entries(by).map(([a,L])=>({id:uid(),title:a,html:L.map(g=>`<p><b>${esc(g.name)}</b>${g.proto?' ('+esc(g.proto)+')':''}</p><ul>${g.obj?`<li>Objetivo: ${esc(g.obj)}</li>`:''}${g.proc?`<li>Procedimento: ${esc(g.proc)}</li>`:''}${g.start?`<li>Ponto de partida: ${esc(g.start)}</li>`:''}<li>Registro: ${esc(REG[regOf(g)].split(' (')[0].toLowerCase())}${g.meta?' – '+esc(metaTxt(g)):''}</li>${regOf(g)==='tent'&&g.crit?`<li>Critério: ${g.crit}% em ${g.critN||3} sessões seguidas</li>`:''}${(g.alvos||[]).length?`<li>Alvos: ${g.alvos.map(x=>esc(x.n)+' ('+ALST[x.st||'treino'][0].toLowerCase()+')').join('; ')}</li>`:''}</ul>`).join('')})),
+  const secs=[{id:uid(),title:'Objetivo geral',html:''},...(av?[{id:uid(),title:'Resultado da avaliação',html:av}]:[]),...Object.entries(by).map(([a,L])=>({id:uid(),title:a,html:L.map(g=>`<p><b>${esc(g.name)}</b>${g.proto?' ('+esc(g.proto)+')':''}</p><ul>${g.obj?`<li>Objetivo: ${esc(g.obj)}</li>`:''}${g.proc?`<li>Procedimento: ${esc(g.proc)}</li>`:''}${g.start?`<li>Ponto de partida: ${esc(g.start)}</li>`:''}<li>Registro: ${esc(REG[regOf(g)].split(' (')[0].toLowerCase())}${g.meta?' – '+esc(metaTxt(g)):''}</li>${regOf(g)==='tent'&&g.crit?`<li>Critério: ${g.crit}% em ${g.critN||3} sessões seguidas</li>`:''}${(g.alvos||[]).length?`<li>Alvos: ${g.alvos.map(x=>esc(x.n)+' ('+ALST[x.st||'treino'][0].toLowerCase()+')').join('; ')}</li>`:''}</ul>`).join('')})),
     {id:uid(),title:'Orientações à família',html:''},{id:uid(),title:'Reavaliação prevista',html:''}];
-  const r=put({id:uid(),type:'report',tpl:'pti',title:'Plano Terapêutico Individual – '+p.nome,meta:{data:todayS()},secs});linkReport(r,p);go('relatorios',r.id)}
+  const r=put({id:uid(),type:'report',tpl:'pti',title:'Plano Terapêutico Individual – '+p.nome,meta:{data:todayS(),vig:addDays(todayS(),180),resp:cfg().nome?profLine(cfg()):'',ats:p.at||''},secs});linkReport(r,p);go('relatorios',r.id)}
 
 /* protocolos personalizados */
 const SCALES=[['0,0.5,1','0 / ½ / 1 (como o VB-MAPP)'],['0,1,2','0 / 1 / 2'],['0,1,2,3,4','0 a 4'],['0,1','Não / Sim (0 ou 1)'],['','Só a pontuação do domínio']];
@@ -2012,12 +2062,12 @@ function protEditModal(c,after){c=c||{};const txt=(c.doms||[]).map(d=>d.n+(d.ite
       const k=cfg();k.protos=customProts();Object.assign(c,{name:n,scale,doms});if(!k.protos.includes(c))k.protos.push(c);saveCfg();after&&after()}}])}
 
 /* aba da pasta do paciente */
-function chartsTab(B,p){const G=progsOf(p.id),PC=protCharts(p.id),FC=freqChart(p.id),AC=acqChart(p.id),FD=freqData(p.id);
+function chartsTab(B,p){const G=progsOf(p.id),PC=protCharts(p.id),DE=domEvoChart(p.id),FC=freqChart(p.id),AC=acqChart(p.id),FD=freqData(p.id);
   const tot=FD.reduce((a,m)=>{Object.entries(m.c).forEach(([k,v])=>a[k]=(a[k]||0)+v);return a},{}),base=(tot.realizado||0)+(tot.falta||0)+(tot.reposicao||0);
   const nA=G.flatMap(g=>g.alvos||[]),cnt=k=>nA.filter(a=>(a.st||'treino')===k).length;
-  B.innerHTML=`<div class="card"><h2>Resultado das avaliações</h2>${PC.length?`<div class="grid" style="grid-template-columns:1fr;gap:12px">${PC.map(c=>`<div class="chartbox">${chartSVG(c)}</div>`).join('')}</div>`
+  B.innerHTML=`<div class="card"><h2>Resultado das avaliações</h2>${PC.length?`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px">${PC.map(c=>`<div class="chartbox">${chartSVG(c)}</div>`).join('')}</div>`
       :'<div class="empty sm-t">Na Avaliação, escolha o protocolo e aplique (VB-MAPP e CARS marco a marco) ou preencha a pontuação por domínio. Avaliação e reavaliações aparecem aqui, e dali você já cria os programas.</div>'}</div>
-   <div class="card" style="margin-top:12px"><div class="row wrap"><h2 class="sp">Programas e alvos</h2><button class="btn sm" id="ptiB">${ico('relatorios',14)} Gerar PTI</button><button class="btn sm" id="pgNew">${ico('plus',14)} Programa</button><button class="btn sm p" id="ssB">${ico('tarefas',14)} Aplicar sessão</button></div>
+   <div class="card" style="margin-top:12px"><div class="row wrap"><h2 class="sp">Programas e alvos</h2><button class="btn sm" id="evB">${ico('graficos',14)} Relatório de evolução</button><button class="btn sm" id="ptiB">${ico('relatorios',14)} Gerar PTI</button><button class="btn sm" id="pgNew">${ico('plus',14)} Programa</button><button class="btn sm p" id="ssB">${ico('tarefas',14)} Aplicar sessão</button></div>
      ${nA.length?`<div class="row wrap" style="gap:6px;margin:6px 0 4px">${Object.entries(ALST).map(([k,[n,c]])=>`<span class="pill" style="background:${c}1A;color:${c}">${n}: <b>${cnt(k)}</b></span>`).join('')}</div>`:''}
      ${G.length?`<div class="grid g3" style="margin-top:8px">${G.map(g=>{const R=recsOf(g),last=R[R.length-1],A=g.alvos||[];return `<div class="card pgc clk" data-pg="${g.id}"><div class="row" style="gap:6px"><b class="sp ell">${esc(g.name)}</b>${g.status&&g.status!=='ativo'?`<span class="pill">${esc(PSTAT[g.status])}</span>`:''}</div>
        <div class="sm-t mut ell">${esc([g.area,g.proto,g.start?'início: '+g.start:''].filter(Boolean).join(' · ')||' ')}</div>
@@ -2025,12 +2075,13 @@ function chartsTab(B,p){const G=progsOf(p.id),PC=protCharts(p.id),FC=freqChart(p
        ${A.length?`<div class="sm-t">${A.filter(a=>a.st==='adq'||a.st==='man').length} de ${regOf(g)==='tent'&&g.meta&&g.unit==='alvos'?g.meta:A.length} alvos adquiridos</div>`:regOf(g)!=='tent'&&g.meta?`<div class="sm-t">${esc(metaTxt(g))}</div>`:''}
        <div class="row"><span class="sm-t sp">${last?`Último: <b>${fmtVal(g,recVal(g,last))}</b> em ${fmtS(last.date)}`:''}</span><button class="btn sm" data-rg="${g.id}">+ Registrar</button></div></div>`}).join('')}</div>`
       :'<div class="empty sm-t">Crie os programas a partir da avaliação (botão “Criar programas” na pontuação) ou aqui, um por um, com seus alvos. Em “Aplicar sessão” você marca cada tentativa e o gráfico se atualiza sozinho.</div>'}</div>
+   ${DE?`<div class="card" style="margin-top:12px"><h2>Evolução por domínio</h2><div class="chartbox">${chartSVG(DE)}</div></div>`:''}
    ${AC?`<div class="card" style="margin-top:12px"><h2>Alvos adquiridos</h2><div class="chartbox">${chartSVG(AC)}</div></div>`:''}
    <div class="card" style="margin-top:12px"><h2>Frequência nos atendimentos</h2>${FC?`<div class="chartbox">${chartSVG(FC)}</div><p class="sm-t">Últimos 6 meses: <b>${tot.realizado||0}</b> realizados, <b>${tot.falta||0}</b> faltas, <b>${tot.cancelado||0}</b> cancelados, <b>${tot.reposicao||0}</b> reposições${base?` · presença de <b>${Math.round(((tot.realizado||0)+(tot.reposicao||0))/base*100)}%</b>`:''}.</p>`
       :'<div class="empty sm-t">Na agenda, toque em “Marcar presença” nos atendimentos deste paciente. Os números aparecem aqui por mês.</div>'}</div>`;
   $('#pgNew').onclick=()=>progModal(p.id,null,()=>render());
   $('#ssB').onclick=()=>sessionModal(p,()=>render());
-  $('#ptiB').onclick=()=>makePTI(p);
+  $('#ptiB').onclick=()=>makePTI(p);$('#evB').onclick=()=>evoReportModal(p);
   $$('[data-pg]',B).forEach(e=>e.onclick=()=>progDetail(get(e.dataset.pg),()=>render()));
   $$('[data-rg]',B).forEach(e=>e.onclick=ev=>{ev.stopPropagation();recModal(get(e.dataset.rg),null,()=>render())});
 }
@@ -2158,7 +2209,8 @@ const TPL={
     secs:[['Pauta',''],['Discussão',''],['Decisões',''],['Responsáveis e prazos','']]},
   academico:{ic:'tAcad',n:'Trabalho acadêmico',meta:[['curso','Disciplina / curso'],['autor','Autor(a)'],['data','Data']],
     secs:[['Introdução',''],['Objetivos',''],['Método',''],['Resultados',''],['Discussão',''],['Considerações finais',''],['Referências','']]},
-  pti:{ic:'tAval',n:'Plano Terapêutico Individual',hidden:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['data','Data do plano','date'],['resp','Responsável técnico(a)']],secs:[['Objetivo geral','']]},
+  pti:{ic:'tAval',n:'Plano Terapêutico Individual',hidden:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['data','Data do plano','date'],['vig','Vigência até','date'],['freq','Frequência / carga horária'],['resp','Responsável técnico(a)'],['ats','Aplicadores (ATs)']],secs:[['Objetivo geral','']]},
+  evoaba:{ic:'tEvol',n:'Relatório de evolução',hidden:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['de','Período – início','date'],['ate','Período – fim','date'],['data','Data do relatório','date'],['resp','Responsável técnico(a)']],secs:[['Objetivo do relatório','']]},
   branco:{ic:'tBlank',n:'Em branco',meta:[],secs:[['Seção 1','']]}
 };
 let RL={tab:'pastas',sem:false};
@@ -2400,6 +2452,7 @@ const niceMax=v=>{if(v<=0)return 10;const p=Math.pow(10,Math.floor(Math.log10(v)
 const fmtN=v=>Number.isInteger(v)?String(v):(Math.round(v*10)/10).toString().replace('.',',');
 function chartSVG(c,W=800,H=450){
   if(c.raw)return c.raw(W,H);
+  if(c.ct==='radar')return radarSVG(c,W,H);
   const S=c.series||[],lab=c.labels||[],pal=c.pal||PAL;const e=esc;
   let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="system-ui,Segoe UI,Roboto,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
   o+=`<text x="${W/2}" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#1E2333">${e(c.title||'')}</text>`;
