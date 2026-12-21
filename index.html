@@ -2946,7 +2946,18 @@ const NUMW={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,se
 const NUMRX='(\\d+|um|uma|dois|duas|três|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta|sessenta)';
 const numOf=t=>{const x=String(t||'').toLowerCase().replace(/(\d)\.(\d{3})/g,'$1$2'),m=x.match(new RegExp('(?:^|[^a-zà-ú0-9])'+NUMRX+'(?![a-zà-ú0-9])'));if(!m)return null;let v=+m[1]||NUMW[m[1]];
   if(v>=20&&v%10===0&&!/\d/.test(m[1])){const u=x.slice(m.index+m[0].length).match(/^\s+e\s+(um|uma|dois|duas|três|tres|quatro|cinco|seis|sete|oito|nove)(?![a-zà-ú])/);if(u)v+=NUMW[u[1]]}return v};
-const DOMFIX={'mts':'MTS','pv/mts':'MTS','pv-mts':'MTS','brincar independente':'Brincar independente','brincar social':'Brincar social','social':'Brincar social','imitação':'Imitação','imitação motora':'Imitação','vocalização espontânea':'Vocalização espontânea','vocal espontâneo':'Vocalização espontânea','ecoico':'Ecoico','mando':'Mando','tato':'Tato','ouvinte':'Ouvinte','lrffc':'LRFFC','intraverbal':'Intraverbal','rotinas de grupo':'Rotinas de grupo','estrutura linguística':'Estrutura linguística','leitura':'Leitura','escrita':'Escrita','matemática':'Matemática','grupo':'Rotinas de grupo','rotinas de sala e grupo':'Rotinas de grupo'};
+const DOMFIX={'mts':'MTS','pv/mts':'MTS','pv-mts':'MTS','brincar independente':'Brincar Independente','brincar social':'Brincar Social','social':'Social','imitação':'Imitação','imitação motora':'Imitação','vocalização espontânea':'Vocalização Espontânea','vocal espontâneo':'Vocalização Espontânea','ecoico':'Ecoico','mando':'Mando','tato':'Tato','ouvinte':'Ouvinte','lrffc':'LRFFC','intraverbal':'Intraverbal','grupo':'Grupo','rotinas de grupo':'Grupo','rotinas de sala e grupo':'Grupo','estrutura linguística':'Estrutura Linguística','leitura':'Leitura','escrita':'Escrita','matemática':'Matemática'};
+/* nomes de domínio iguais aos da Kauane: converte o que foi salvo com nomes antigos (uma vez) */
+function migrateDomNames(){const c=cfg();if(c.domv>=2)return;
+  const OLD={'PV/MTS':'MTS','Brincar independente':'Brincar Independente','Imitação motora':'Imitação','Vocal espontâneo':'Vocalização Espontânea','Vocalização espontânea':'Vocalização Espontânea','Rotinas de grupo':'Grupo','Estrutura linguística':'Estrutura Linguística'};
+  const nd=(d,n)=>{if(d==='Brincar social'||d==='Social')return n&&+n>10?'Social':'Brincar Social';return OLD[d]||d};
+  all('report').forEach(r=>{let ch=false;(r.secs||[]).forEach(sc=>(sc.prot||[]).forEach(x=>{if(protName(x)!=='VB-MAPP')return;
+    if(x.it){const it={};Object.entries(x.it).forEach(([k,v])=>{const [d,n]=k.split('|');it[nd(d,n)+'|'+n]=v});x.it=it;ch=true}
+    if(x.it)syncScores(x);else if(x.sc){const o={};Object.entries(x.sc).forEach(([d,v])=>o[nd(d)]=v);x.sc=o;ch=true}}));if(ch)put(r)});
+  all('prog').forEach(g=>{const m=(g.cod||'').match(/^(.+) (\d+)M$/);const n=m?m[2]:null;const a=g.area&&nd(g.area,n);let ch=false;
+    if(a&&a!==g.area){g.area=a;ch=true}if(m&&nd(m[1],n)!==m[1]){const old=g.cod;g.cod=nd(m[1],n)+' '+n+'M';if(g.name===old)g.name=g.cod;ch=true}if(ch)put(g)});
+  (c.lib||[]).forEach(e=>{if(e.dom){e.dom=nd(e.dom,e.marco);if(e.cod&&e.marco)e.cod=e.dom+' '+e.marco+'M'}});
+  c.domv=2;saveCfg()}
 const REG={tent:'Tentativas (% de acerto)',freq:'Frequência (contagem)',dur:'Duração (segundos)',pont:'Pontuação'};
 function parseLib(txt){const out=[];let cur=null,field=null;
   String(txt||'').split(/\r?\n/).forEach(raw=>{const l=raw.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').trim();if(!l)return;
@@ -3014,9 +3025,9 @@ const PDOM={'ABLLS-R':['A Cooperação e reforçadores','B Desempenho visual','C
   'Portage':['Socialização','Linguagem','Cognição','Autocuidados','Desenvolvimento motor'],
   'IDADI':['Cognitivo','Comunicação e linguagem receptiva','Comunicação e linguagem expressiva','Motricidade ampla','Motricidade fina','Socioemocional','Comportamento adaptativo']};
 /* protocolos aplicados item a item */
-const VBL=[[1,['Mando','Tato','Ouvinte','MTS','Brincar independente','Brincar social','Imitação','Ecoico','Vocalização espontânea']],
-  [2,['Mando','Tato','Ouvinte','MTS','Brincar independente','Brincar social','Imitação','Ecoico','LRFFC','Intraverbal','Rotinas de grupo','Estrutura linguística']],
-  [3,['Mando','Tato','Ouvinte','MTS','Brincar independente','Brincar social','Leitura','Escrita','LRFFC','Intraverbal','Rotinas de grupo','Estrutura linguística','Matemática']]];
+const VBL=[[1,['Mando','Tato','Ouvinte','MTS','Brincar Independente','Brincar Social','Imitação','Ecoico','Vocalização Espontânea']],
+  [2,['Mando','Tato','Ouvinte','MTS','Brincar Independente','Brincar Social','Imitação','Ecoico','LRFFC','Intraverbal','Grupo','Estrutura Linguística']],
+  [3,['Mando','Tato','Ouvinte','MTS','Brincar Independente','Social','Leitura','Escrita','LRFFC','Intraverbal','Grupo','Estrutura Linguística','Matemática']]];
 const CARS_IT=['Relacionamento com pessoas','Imitação','Resposta emocional','Uso corporal','Uso de objetos','Resposta a mudanças','Resposta visual','Resposta auditiva','Paladar, olfato e tato','Medo ou nervosismo','Comunicação verbal','Comunicação não verbal','Nível de atividade','Resposta intelectual','Impressões gerais'];
 const BUILTIN={'VB-MAPP':{name:'VB-MAPP',scale:[0,.5,1],unit:'marco',items:VBL.flatMap(([l,D])=>D.flatMap(d=>[1,2,3,4,5].map(k=>{const n=(l-1)*5+k;return {d,l,k:d+'|'+n,n:String(n)}})))},
   'CARS':{name:'CARS',scale:[1,1.5,2,2.5,3,3.5,4],unit:'item',total:true,items:CARS_IT.map((d,i)=>({d,k:'c'+(i+1),n:String(i+1)}))}};
@@ -4344,7 +4355,7 @@ function sendToGcalHelp(){modal('Lembretes por e-mail',`<div class="info"><b>Con
 (async function boot(){
   await idbOpen();
   if(!S.idb)toast('Atenção: este navegador não deixou guardar dados. Abra pelo Chrome.',8000);
-  await loadAll();cfg();purgeTrash();trackActivity();checkSession();defaultLogo();
+  await loadAll();cfg();migrateDomNames();purgeTrash();trackActivity();checkSession();defaultLogo();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   render();checkReminders();setInterval(checkReminders,20000);
