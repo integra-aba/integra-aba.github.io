@@ -4821,10 +4821,10 @@ function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.h
   if(!h.get('access_token'))return;const j={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:Number(h.get('expires_in')||3600)};const type=h.get('type');
   history.replaceState(null,'',location.pathname+'#config');
   fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token}}).then(r=>r.json()).then(u=>{j.user=u;
-    if(type==='recovery'){setSession(j);startSync();modal('Crie uma senha nova',`<label class="f" style="margin-top:0">Senha nova</label><input class="in" name="p" type="password" autocomplete="new-password"><p class="sm-t mut">Pelo menos 8 caracteres, com letras e números.</p>`,
+    if(type==='recovery'){lsS('iaba_welcomed','1');$('#welcome')&&$('#welcome').remove();const own=localStorage.getItem('iaba_owner');modal('Crie uma senha nova',`<label class="f" style="margin-top:0">Senha nova</label><input class="in" name="p" type="password" autocomplete="new-password"><p class="sm-t mut">Pelo menos 8 caracteres, com letras e números.</p>`,
       [{label:'Salvar',cls:'p',fn:async box=>{const p=val(box,'p');if(p.length<8||!/\d/.test(p)||!/[a-z]/i.test(p)){toast('Use pelo menos 8 caracteres, com letras e números.');return false}
         const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:p})});
-        if(!r.ok){toast('Não consegui trocar a senha. Peça outro link.');return false}toast('Senha trocada!');render()}}])}
+        if(!r.ok){toast('Não consegui trocar a senha. Peça outro link.');return false}toast('Senha trocada!');if(!own||own===u.id)setTimeout(()=>afterLogin(j,false),0);else render()}}])}
     else{lsS('iaba_welcomed','1');$('#welcome')&&$('#welcome').remove();afterLogin(j,type==='signup')}}).catch(()=>toast('Não consegui confirmar. Verifique a internet.'))}
 
 (async function boot(){
