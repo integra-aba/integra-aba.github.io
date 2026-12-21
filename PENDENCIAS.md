@@ -51,4 +51,4 @@ Decidido: só a Kauane no teste, em tablet, celular, computador da clínica e co
 - Busca geral (botão Buscar, tecla / ou Ctrl+K) em pacientes, relatórios, supervisões, programas, caderno, estudos, slides, tarefas e agenda.
 - Supervisão marcada na agenda com paciente → "Registrar supervisão" abre o registro já preenchido; o setor de Supervisão lista as marcadas sem registro (últimos 14 dias).
 - Foto do paciente: FEITO (no cadastro ou tocando na foto da pasta).
-- Aguardando da Kauane: programas dos níveis 2 e 3 do VB-MAPP (colar em Ajustes → Biblioteca de programas).
+- Biblioteca completa do VB-MAPP (níveis 1, 2 e 3 — 170 programas) com os textos da Kauane: FEITO.
