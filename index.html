@@ -72,6 +72,25 @@ html.deco-sombrio #side .brand,html.deco-purple #side .brand,html.deco-natal #si
 @keyframes notes{from{background-position:0 0}to{background-position:0 -260px}}
 .deco-purple .card{box-shadow:0 1px 3px rgba(59,7,100,.08),0 6px 18px rgba(107,33,168,.08)}
 @media (prefers-reduced-motion:reduce){.deco-sombrio body::after,.deco-purple #main::before{animation:none}}
+
+/* Mundo sombrio: preto com contorno neon vermelho (como pacotes de ícones no estilo) */
+.deco-sombrio .card,.deco-sombrio .stat,.deco-sombrio .tile,.deco-sombrio .qb,.deco-sombrio .wd{border:1px solid rgba(255,42,42,.32);box-shadow:0 0 0 1px rgba(255,42,42,.06),0 0 18px rgba(255,30,40,.08)}
+.deco-sombrio .qb span,.deco-sombrio .stat .si,.deco-sombrio .tile .tic2,.deco-sombrio .stk,.deco-sombrio .gic{background:transparent;border:1.5px solid #FF2A2A;color:#FF2A2A;box-shadow:0 0 10px rgba(255,42,42,.45),inset 0 0 8px rgba(255,42,42,.25)}
+.deco-sombrio svg.i,.deco-sombrio .qb svg,.deco-sombrio #side .nav .ic svg{filter:drop-shadow(0 0 2.5px rgba(255,42,42,.85))}
+.deco-sombrio #side .nav .ic{color:#FF2A2A}
+.deco-sombrio #side .nav{color:#E8DADA}
+.deco-sombrio #side .nav.on{background:rgba(255,42,42,.10);color:#FF4A4A;text-shadow:0 0 8px rgba(255,42,42,.8)}
+.deco-sombrio #side .nav.on::before{background:#FF2A2A;box-shadow:0 0 10px #FF2A2A}
+.deco-sombrio .btn{background:transparent;border-color:rgba(255,42,42,.45);color:#F3E9E9}
+.deco-sombrio .btn:hover{box-shadow:0 0 10px rgba(255,42,42,.35)}
+.deco-sombrio .btn.p{background:#E31B23;border-color:#FF2A2A;color:#fff;box-shadow:0 0 16px rgba(255,30,40,.55)}
+.deco-sombrio .chip.on{background:#E31B23;border-color:#FF2A2A;box-shadow:0 0 10px rgba(255,30,40,.5)}
+.deco-sombrio .in:focus{outline:2px solid rgba(255,42,42,.6);border-color:#FF2A2A}
+.deco-sombrio h1,.deco-sombrio h2{text-transform:none}
+.deco-sombrio h1{color:#FF3B3B;text-shadow:0 0 6px rgba(255,40,40,.9),0 0 22px rgba(255,20,30,.55)}
+.deco-sombrio .stbar i{background:#FF2A2A;box-shadow:0 0 8px #FF2A2A}
+.deco-sombrio .bd{box-shadow:0 0 8px #FF2A2A}
+.deco-sombrio .stripe{background:#FF2A2A;box-shadow:0 0 10px #FF2A2A}
 /* neve no topo do menu (tema Natal) */
 .snow #side .brand{position:relative;overflow:hidden}
 .snow #side .brand::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 10px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 40px,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 140px 20px,#fff 50%,transparent 51%),radial-gradient(2.2px 2.2px at 200px 60px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 50px 75px,#fff 50%,transparent 51%);background-size:230px 100px;animation:snow 7s linear infinite;opacity:.9}
@@ -3738,7 +3757,7 @@ const APPTHEMES={
   puzzle:{n:'Quebra-cabeça',d:'O visual padrão do app',ac:'#0B4DA8',pri:'#1E6FD9',hdr:'url(puzzle.svg) 0 0/150px',sw:['#0B4DA8','#F23D3D','#FFC400','#4BA3F5']},
   aba:{n:'ABA Intervenções',d:'Rosa e magenta da clínica',ac:'#B0296E',pri:'#C2367F',bg:'#FBF5F8',hdr:HDR.aba,sw:['#B0296E','#E58BB4','#F9D6E6','#5B2A44']},
   natal:{n:'Natal',d:'Pinheiro, luzinhas e neve, em tons quentes',ac:'#1F5C45',pri:'#C0392B',bg:'#FFF8EF',hdr:HDR.natal,snow:true,deco:'natal',sw:['#0E3B2E','#C0392B','#FFC107','#FFF8EF']},
-  neon:{n:'Mundo sombrio',d:'Cidade de ponta-cabeça, monstro na floresta, bicicletas e esporos no ar',ac:'#E0313F',pri:'#C81D2B',dark:true,glow:true,hdr:HDR.neon,deco:'sombrio',sw:['#0B0204','#5C0A14','#E0313F','#D9C7C9']},
+  neon:{n:'Mundo sombrio',d:'Preto com neon vermelho, cidade de ponta-cabeça, monstro e esporos',ac:'#FF2A2A',pri:'#E31B23',vars:{bg:'#030303',card:'#0B0B0C',tx:'#F3E9E9',mut:'#A39192',ln:'rgba(255,42,42,.28)',soft:'#141213',in:'#0E0D0E'},dark:true,glow:true,hdr:HDR.neon,deco:'sombrio',sw:['#0B0204','#5C0A14','#E0313F','#D9C7C9']},
   palco:{n:'Purple',d:'Céu roxo de galáxia, lasers de show, guitarra, plateia com luzes e uma girafinha',ac:'#6B21A8',pri:'#7E22CE',bg:'#F5EEFE',hdr:HDR.palco,deco:'purple',sw:['#3B0764','#6B21A8','#A855F7','#F5D0FE']},
   pastel:{n:'Pastel',d:'Lavanda, sálvia e pêssego',ac:'#6D5BB8',pri:'#7C6BC9',bg:'#F7F5FB',hdr:HDR.pastel,sw:['#E9E3F7','#CDE8DC','#FBD9C9','#6D5BB8']},
   sobrio:{n:'Sóbrio',d:'Grafite com detalhe verde',ac:'#0F766E',pri:'#0F766E',bg:'#F4F5F7',hdr:HDR.sobrio,sw:['#1F2937','#374151','#0F766E','#F4F5F7']},
@@ -3749,6 +3768,7 @@ function applyTheme(){const t=themeCfg(),P=APPTHEMES[t.id]||APPTHEMES.puzzle,R=d
   const ac=t.ac||P.ac,pri=t.ac||P.pri,dark=t.dark==null?!!P.dark:!!t.dark;
   const V={'--ac':ac,'--pri':pri,'--ac2':hexA(ac,dark?.2:.1),'--pri2':hexA(pri,dark?.2:.12),'--hdr':t.img?`url(${t.img}) center/cover`:P.hdr,'--bg':dark?DARKV.bg:(P.bg||'#F5F6FA'),
     '--card':dark?DARKV.card:'#fff','--tx':dark?DARKV.tx:'#1E2333','--mut':dark?DARKV.mut:'#6B7280','--ln':dark?DARKV.ln:'#E5E7EB','--soft':dark?DARKV.soft:'#F3F4F6','--in':dark?DARKV.in:'#fff'};
+  if(P.vars&&dark&&!t.ac)Object.entries(P.vars).forEach(([k,v])=>V['--'+k]=v);
   Object.entries(V).forEach(([k,v])=>R.setProperty(k,v));
   const H=document.documentElement;H.classList.toggle('dark',dark);H.classList.toggle('glow',!!P.glow&&!t.ac);H.classList.toggle('snow',!!P.snow&&!t.img);['natal','sombrio','purple'].forEach(d=>H.classList.toggle('deco-'+d,P.deco===d&&!t.img));H.style.fontSize=(t.fs||100)+'%';
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=ac}
