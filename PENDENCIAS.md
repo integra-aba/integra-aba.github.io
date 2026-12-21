@@ -2,21 +2,11 @@
 
 Ideias combinadas para fazer depois. Quando uma for feita, ela sai desta lista.
 
-## Gráficos automáticos a partir dos dados dos pacientes
-Gerar os gráficos sozinhos, sem precisar montar do zero.
-- **Decidir antes:** onde a Kauane registra os números dos programas.
-  - Opção 1: na supervisão, com uma tabela rápida em "Programas evoluídos" (programa, % de acertos, status).
-  - Opção 2: num registro de sessão separado.
-  - Opção 3: nos dois.
-- **Tipos de dado possíveis:**
-  - % de acertos por programa (linha de evolução);
-  - frequência de comportamentos-alvo;
-  - status dos programas (em aquisição, critério atingido, manutenção);
-  - atendimentos por mês (sai direto da agenda).
-- **Ideia de uso:**
-  - aba "Gráficos" na pasta do paciente;
-  - botão "Inserir gráficos do paciente" no relatório de Evolução;
-  - os mesmos gráficos disponíveis nos slides.
+## Gráficos automáticos — FEITO (Bloco 3)
+- Avaliação: pontuação por domínio do protocolo → gráfico de avaliação e reavaliações.
+- Programas criados a partir da avaliação (ponto de partida) ou um por um; % de acerto registrada na sessão ou na supervisão → um gráfico por programa.
+- Presença por atendimento na agenda → frequência mensal. Tudo na aba "Gráficos" da pasta e no "Inserir gráfico" do relatório.
+- A validar com a Kauane: domínios dos protocolos AFLS, Socially Savvy e Social Skills (hoje ela adiciona à mão); gráficos do paciente também nos slides.
 
 ## Foto do paciente
 - Foto opcional na ficha, tirada pela câmera ou escolhida da galeria. O app reduz o tamanho e guarda só no tablet.
