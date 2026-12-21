@@ -334,6 +334,11 @@ svg.i{flex:none;vertical-align:-3px}
 .lkf{border:0;background:none;color:#0B4DA8;font-weight:600;margin-top:16px;padding:8px;font-size:15px}
 .rcode{font:700 24px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;background:#F3F7FE;border:2px dashed #0B4DA8;border-radius:12px;padding:16px;margin:12px 0;color:#0B4DA8}
 .trl{max-height:55vh;overflow:auto}
+.idg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.idb{border:1px solid var(--ln);border-radius:12px;padding:12px}
+.idp{height:90px;display:grid;place-items:center;background:repeating-conic-gradient(#F3F4F6 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:10px;margin:6px 0 10px}
+.idp img{max-height:80px;max-width:90%;object-fit:contain}
+@media (max-width:700px){.idg{grid-template-columns:1fr}}
 /* responsive */
 @media (max-width:1100px){
   .slwrap{grid-template-columns:120px minmax(0,1fr)}
@@ -366,11 +371,22 @@ svg.i{flex:none;vertical-align:-3px}
   .pr{font:11.5pt/1.5 Georgia,"Times New Roman",serif;color:#000}
   .pr h1{font:700 17pt/1.2 system-ui,sans-serif;margin:0 0 6pt}
   .pr h2{font:700 12.5pt/1.3 system-ui,sans-serif;margin:16pt 0 4pt;color:#223}
-  .pr .hdr{display:flex;justify-content:space-between;border-bottom:2px solid #333;padding-bottom:6pt;margin-bottom:12pt;font:10pt system-ui,sans-serif}
+  .pr .hdr{display:flex;align-items:center;gap:12pt;border-bottom:2px solid #0B4DA8;padding-bottom:7pt;margin-bottom:14pt;font:10pt system-ui,sans-serif}
+  .pr .lg{max-height:62pt;max-width:120pt;object-fit:contain}
+  .pr .cn{font:700 12pt system-ui,sans-serif;color:#0B2E66}
+  .pr .pn{font:9.5pt system-ui,sans-serif;color:#444}
+  .pr .hd{margin-left:auto;font:9.5pt system-ui,sans-serif;color:#444}
   .pr table.m{border-collapse:collapse;width:100%;font:10pt system-ui,sans-serif;margin-bottom:8pt}
   .pr table.m td{border:1px solid #999;padding:4pt 6pt}
   .pr img{max-width:100%;page-break-inside:avoid}
-  .pr .ft{margin-top:24pt;font:9pt system-ui,sans-serif;color:#555}
+  .pr .sig{margin-top:34pt;text-align:center;page-break-inside:avoid;break-inside:avoid}
+  .pr .dpl{text-align:right;margin:0 0 26pt}
+  .pr .si{max-height:62pt;max-width:220pt;display:block;margin:0 auto -4pt}
+  .pr .sgap{height:44pt}
+  .pr .line{width:240pt;border-top:1px solid #000;margin:0 auto 4pt}
+  .pr .sn{font:700 11pt system-ui,sans-serif}
+  .pr .sp2{font:10pt system-ui,sans-serif;color:#333}
+  .pr .pfoot{margin-top:28pt;text-align:center;font:8.5pt system-ui,sans-serif;color:#555;border-top:1px solid #ccc;padding-top:5pt}
   .prs .sl{width:100%;border-radius:0;box-shadow:none;page-break-after:always;break-after:page}
 }
 </style>
@@ -610,6 +626,7 @@ Object.assign(ICO,{
   done:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'
 });
 ICO.estudo=ICO.estudar;
+ICO.tPsi='<path d="M20 19.5v.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8.5L18 5.5"/><path d="M8 18h1"/><path d="M18.42 9.61a2.1 2.1 0 1 1 2.97 2.97L16.95 17 13 18l.99-3.95 4.43-4.44Z"/>';
 Object.assign(ICO,{
   tEvol:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
   tAval:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
@@ -1131,8 +1148,8 @@ function noteEditor(box,n){
   $('#ePin').onclick=()=>{n.pinned=!n.pinned;put(n);render()};
   $('#eAI').onclick=()=>{n.html=$('#eB').innerHTML;n.title=$('#eT').value;put(n);aiNote(n,()=>noteEditor(box,n))};
   $('#eDel').onclick=()=>confirmM('Excluir esta anotação?',()=>{del(n.id);go('caderno')});
-  $('#ePr').onclick=()=>printDoc(n.title||'Anotação','',[{title:'',html:n.html}]);
-  $('#eDoc').onclick=()=>wordDoc(n.title||'Anotação','',[{title:'',html:n.html}]);
+  $('#ePr').onclick=()=>printDoc(n.title||'Anotação','',[{title:'',html:n.html}],{sign:false});
+  $('#eDoc').onclick=()=>wordDoc(n.title||'Anotação','',[{title:'',html:n.html}],{sign:false});
   $$('.tb button',box).forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const c=b.dataset.c;$('#eB').focus();
     if(c==='h2')document.execCommand('formatBlock',false,'h2');else if(c==='mark')document.execCommand('hiliteColor',false,'#FFF0A8');else if(c==='check')document.execCommand('insertText',false,'☐ ');else document.execCommand(c);save()}});
   $('#eB').addEventListener('click',e=>{const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0),node=r.startContainer;if(node.nodeType!==3)return;
@@ -1357,6 +1374,11 @@ const TPL={
     secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
   avaliacao:{ic:'tAval',n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['data','Data da avaliação','date'],['resp','Avaliador(a)']],
     secs:[['Motivo do encaminhamento',''],['Procedimentos e Avaliação','Observações sobre a aplicação: datas, informantes, condições…','protocolos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
+  psicologico:{ic:'tPsi',n:'Relatório psicológico (CFP)',docTitle:'Relatório Psicológico',c:true,metaTitle:'Identificação',meta:[['cod','Pessoa atendida'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['solic','Solicitante'],['final','Finalidade'],['autor','Autora','auto']],
+    secs:[['Descrição da demanda','Informações sobre o que motivou a busca pelo atendimento e a solicitação deste documento, e o raciocínio que justifica os procedimentos adotados…'],
+      ['Procedimento','Recursos e instrumentos técnicos utilizados, número de encontros, pessoas ouvidas e duração do processo…'],
+      ['Análise','Exposição descritiva e fundamentada do trabalho realizado, relacionando os dados à demanda, sem transcrever as sessões…'],
+      ['Conclusão','Síntese do trabalho, com encaminhamentos, orientações e sugestões, quando houver…']]},
   anamnese:{ic:'tAnam',n:'Anamnese',c:true,metaTitle:'1. Identificação',meta:[['cod','Nome completo da criança'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['respl','Nome do responsável legal'],['diag','Hipótese diagnóstica ou diagnóstico confirmado'],['med','Médico responsável / Especialidade'],['enc','Encaminhamento']],
     secs:[['2. Histórico de saúde e desenvolvimento','A criança possui alguma doença, alergia ou restrição? Faz uso de medicamentos? Houve intercorrências na gestação ou no desenvolvimento?'],
       ['3. Rotina e contexto familiar','Com quem a criança mora? Como é sua rotina em casa? Frequenta escola ou realiza atividades extracurriculares?'],
@@ -1402,13 +1424,13 @@ function linkReport(r,p){const t=TPL[r.tpl]||TPL.branco;r.patient=p.id;const key
 function newReportModal(pid){
   const pp=pid&&get(pid);
   modal('Novo relatório'+(pp?' – '+pp.nome:''),`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).filter(([,t])=>!t.hidden).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.ic?'<span class="tic">'+ico(t.ic,20)+'</span>':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
-  box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?(pick==='protocolos'?{pick,prot:[{v:'',o:''}]}:{pick,sel:[]}):{}))});if(pp)linkReport(r,pp);closeModal();go('relatorios',r.id)}));
+  box=>$$('[data-t]',box).forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.t];const r=put({id:uid(),type:'report',tpl:b.dataset.t,title:t.docTitle||t.n,meta:{},secs:t.secs.map(([title,ph,pick])=>Object.assign({id:uid(),title,ph,html:''},pick?(pick==='protocolos'?{pick,prot:[{v:'',o:''}]}:{pick,sel:[]}):{}))});if(pp)linkReport(r,pp);closeModal();go('relatorios',r.id)}));
 }
 /* idade calculada pela data de nascimento */
 function ageText(nasc,ref){if(!nasc)return'';const b=parseD(nasc),d=ref?parseD(ref):new Date();if(isNaN(b)||b>d)return'';
   let y=d.getFullYear()-b.getFullYear(),m=d.getMonth()-b.getMonth();if(d.getDate()<b.getDate())m--;if(m<0){y--;m+=12}
   const Y=y?y+(y>1?' anos':' ano'):'',M=m?m+(m>1?' meses':' mês'):'';return Y&&M?Y+' e '+M:(Y||M||'menos de 1 mês')}
-function metaVal(r,k,ty){const v=r.meta[k]||'';if(ty==='age')return r.meta.nasc?ageText(r.meta.nasc,/^\d{4}-\d{2}-\d{2}$/.test(r.meta.data||'')?r.meta.data:null):v;if(ty==='date')return v?fmtD(v):'';return v}
+function metaVal(r,k,ty){const v=r.meta[k]||'';if(ty==='auto')return profLine(cfg());if(ty==='age')return r.meta.nasc?ageText(r.meta.nasc,/^\d{4}-\d{2}-\d{2}$/.test(r.meta.data||'')?r.meta.data:null):v;if(ty==='date')return v?fmtD(v):'';return v}
 function metaList(r,t){return t.meta.map(([k,l,ty])=>[l,metaVal(r,k,ty)]).filter(([,v])=>v)}
 function reportEditor(m,r){
   if(!r.patient&&r.meta&&r.meta.cod){const pp=findPatientByName(r.meta.cod);if(pp){r.patient=pp.id;put(r)}}
@@ -1419,7 +1441,7 @@ function reportEditor(m,r){
     <button class="btn" id="rCh"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg> Inserir gráfico</button><button class="btn" id="rPr"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Imprimir / PDF</button><button class="btn" id="rDoc"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Word</button><button class="btn" id="rDup">⧉</button><button class="btn d" id="rDel"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
    <div class="card" style="max-width:900px;margin:0 auto">
    <input class="ttl" id="rT" value="${esc(r.title)}" placeholder="Título do relatório">
-   ${t.meta.length?`${t.metaTitle?`<h3 class="mt">${esc(t.metaTitle)}</h3>`:''}<div class="meta">${t.meta.map(([k,l,ty])=>`<div><label class="f">${esc(l)}</label>${ty==='age'?`<input class="in" data-age="${k}" readonly tabindex="-1" style="background:#F3F4F6" placeholder="Calculada pela data de nascimento" value="${esc(metaVal(r,k,ty))}">`:`<input class="in" data-k="${k}" ${ty==='date'?'type="date"':''} value="${esc(r.meta[k]||'')}">`}</div>`).join('')}</div>`:''}
+   ${t.meta.length?`${t.metaTitle?`<h3 class="mt">${esc(t.metaTitle)}</h3>`:''}<div class="meta">${t.meta.map(([k,l,ty])=>`<div><label class="f">${esc(l)}</label>${ty==='auto'?`<input class="in" readonly tabindex="-1" style="background:#F3F4F6" placeholder="Preencha nome e CRP em Ajustes" value="${esc(metaVal(r,k,ty))}">`:ty==='age'?`<input class="in" data-age="${k}" readonly tabindex="-1" style="background:#F3F4F6" placeholder="Calculada pela data de nascimento" value="${esc(metaVal(r,k,ty))}">`:`<input class="in" data-k="${k}" ${ty==='date'?'type="date"':''} value="${esc(r.meta[k]||'')}">`}</div>`).join('')}</div>`:''}
    <div id="secs" style="margin-top:16px"></div>
    <button class="btn g" id="sAdd">+ Adicionar seção</button></div>`;
   const drawSecs=()=>{const W=$('#secs');W.innerHTML='';r.secs.forEach((s,i)=>{const d=document.createElement('div');d.className='sec';
@@ -1497,19 +1519,96 @@ function protBox(box,s,onChange){
     $('#pAdd',box).onclick=()=>{s.prot.push({v:'',o:''});onChange();draw()}};
   draw();
 }
-function docHtml(title,meta,secs){
-  const c=cfg();
-  return `<div class="hdr"><span>${esc(c.clinica||'')}</span><span>${esc(fmtD(todayS()))}</span></div><h1>${esc(title)}</h1>
+/* ---- identidade profissional nos documentos ---- */
+const dataExt=s=>{const d=parseD(s);return d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear()};
+const profTitle=c=>[c.prof||'Psicóloga',c.crp?'CRP '+c.crp:''].filter(Boolean).join(' – ');
+const profLine=c=>[c.nome,profTitle(c)].filter(Boolean).join(' – ');
+const contactLine=c=>[c.end,c.fone,c.email].filter(Boolean).join(' · ');
+function docHtml(title,meta,secs,o={}){
+  const c=cfg(),sign=o.sign!==false,ac=docColor(c);
+  const head=`<div class="hdr" style="border-color:#9CA3AF">${c.logo?`<img class="lg" src="${c.logo}" alt="">`:''}<div class="hc"><div class="cn" style="color:${ac}">${esc(c.clinica||'')}</div>${c.nome?`<div class="pn">${esc(profLine(c))}</div>`:''}</div><div class="hd">${esc(fmtD(todayS()))}</div></div>`;
+  const body=`<h1>${esc(title)}</h1>
    ${meta&&meta.length?`${meta.title?`<h2>${esc(meta.title)}</h2>`:''}<table class="m">${meta.map(([l,v])=>`<tr><td style="width:35%"><b>${esc(l)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>`:''}
-   ${secs.filter(s=>stripHtml(secHtml(s))||/<img/i.test(s.html||'')).map(s=>(s.title?`<h2>${esc(s.title)}</h2>`:'')+`<div>${secHtml(s)}</div>`).join('')}
-   ${c.nome?`<div class="ft">${esc(c.nome)}${c.clinica?' · '+esc(c.clinica):''}</div>`:''}`;
+   ${secs.filter(s=>stripHtml(secHtml(s))||/<img/i.test(s.html||'')).map(s=>(s.title?`<h2>${esc(s.title)}</h2>`:'')+`<div>${secHtml(s)}</div>`).join('')}`;
+  const place=[c.cidade,dataExt(todayS())].filter(Boolean).join(', ');
+  const sig=sign&&c.nome?`<div class="sig"><p class="dpl">${esc(place)}.</p>${c.sig&&c.sigOn!==false?`<img class="si" src="${c.sig}" alt="">`:'<div class="sgap"></div>'}<div class="line"></div><div class="sn">${esc(c.nome)}</div><div class="sp2">${esc(profTitle(c))}</div></div>`:'';
+  const foot=(c.clinica||contactLine(c))?`<div class="pfoot">${esc([c.clinica,contactLine(c)].filter(Boolean).join(' · '))}</div>`:'';
+  return `<style>.pr h2{color:${ac}}</style>`+head+body+sig+foot;
 }
-function printDoc(title,meta,secs){const p=$('#print');p.innerHTML=`<style>@page{size:A4;margin:18mm 16mm}</style><div class="pr">${docHtml(title,meta,secs)}</div>`;setTimeout(()=>window.print(),80)}
-function wordDoc(title,meta,secs){
-  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title>
-   <style>body{font-family:Calibri,Arial,sans-serif;font-size:11.5pt;line-height:1.5}h1{font-size:18pt}h2{font-size:13pt;color:#223;margin-top:14pt}table.m{border-collapse:collapse;width:100%}table.m td{border:1px solid #999;padding:4pt}.hdr{border-bottom:1px solid #333;color:#555;font-size:10pt}img{max-width:16cm}</style></head><body>${docHtml(title,meta,secs).replace('<div class="hdr"><span>','<p class="hdr">').replace('</span><span>',' · ').replace('</span></div>','</p>').replace(/<img /g,'<img width="600" ')}</body></html>`;
-  download(safeName(title)+'.doc',new Blob(['\ufeff',html],{type:'application/msword'}));toast('Arquivo do Word baixado.');
+function printDoc(title,meta,secs,o){const p=$('#print');p.innerHTML=`<style>@page{size:A4;margin:16mm 16mm 16mm}</style><div class="pr">${docHtml(title,meta,secs,o)}</div>`;setTimeout(()=>window.print(),80)}
+/* ---- Word (.docx de verdade, abre em qualquer programa) ---- */
+let docxP=null;
+function loadDocx(){if(docxP)return docxP;docxP=new Promise((res,rej)=>{if(window.docx)return res(window.docx);const s=document.createElement('script');s.src='docx.min.js';s.onload=()=>res(window.docx);s.onerror=()=>{docxP=null;rej()};document.head.appendChild(s)});return docxP}
+function imgInfo(src){return new Promise(res=>{const m=/^data:(image\/[a-z+.-]+);base64,(.+)$/.exec(src||'');if(!m)return res(null);const im=new Image();im.onload=()=>res({type:m[1].includes('jpeg')||m[1].includes('jpg')?'jpg':'png',data:b642u(m[2]),w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>res(null);im.src=src})}
+async function wordDoc(title,meta,secs,o={}){
+  let D;try{D=await loadDocx()}catch(e){return toast('Para gerar o Word, abra o app com internet uma vez.')}
+  const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,BorderStyle,AlignmentType,Header,Footer,HeadingLevel,LevelFormat}=D;
+  const c=cfg(),sign=o.sign!==false;
+  const fit=(inf,maxW,maxH)=>{const k=Math.min(1,maxW/inf.w,maxH/inf.h);return{width:Math.round(inf.w*k),height:Math.round(inf.h*k)}};
+  const imgRun=(inf,maxW,maxH)=>new ImageRun({type:inf.type,data:inf.data,transformation:fit(inf,maxW,maxH)});
+  // conteúdo HTML -> parágrafos
+  const blocks=[];
+  async function walk(node,ctx){
+    for(const n of [...node.childNodes]){
+      if(n.nodeType===3){if(n.textContent.trim()||ctx.runs.length)ctx.runs.push(new TextRun({text:n.textContent.replace(/\s+/g,' '),bold:ctx.b,italics:ctx.i,underline:ctx.u?{}:undefined,highlight:ctx.hl?'yellow':undefined}));continue}
+      if(n.nodeType!==1)continue;const t=n.tagName.toLowerCase();
+      if(['b','strong','i','em','u','mark','span','font','a'].includes(t)){const bg=(n.getAttribute('style')||'').match(/background/i);await walk(n,Object.assign({},ctx,{b:ctx.b||t==='b'||t==='strong',i:ctx.i||t==='i'||t==='em',u:ctx.u||t==='u',hl:ctx.hl||t==='mark'||!!bg}));continue}
+      if(t==='br'){ctx.runs.push(new TextRun({break:1}));continue}
+      if(t==='img'){flush(ctx);const inf=await imgInfo(n.getAttribute('src'));if(inf)blocks.push(new Paragraph({alignment:AlignmentType.CENTER,children:[imgRun(inf,600,380)]}));continue}
+      if(t==='ul'||t==='ol'){flush(ctx);for(const li of n.querySelectorAll(':scope>li')){const c2={runs:[],b:false,i:false,u:false,hl:false};await walk(li,c2);blocks.push(new Paragraph(Object.assign({children:c2.runs},t==='ul'?{bullet:{level:0}}:{numbering:{reference:'num',level:0}})))}continue}
+      if(['p','div','h1','h2','h3','li','section'].includes(t)){flush(ctx);const c2={runs:[],b:ctx.b,i:ctx.i,u:ctx.u,hl:ctx.hl,head:t==='h2'||t==='h3'};await walk(n,c2);flush(c2);continue}
+      await walk(n,ctx);
+    }
+  }
+  function flush(ctx){if(ctx.runs.length){blocks.push(new Paragraph(ctx.head?{heading:HeadingLevel.HEADING_3,children:ctx.runs}:{children:ctx.runs,spacing:{after:120}}));ctx.runs=[]}}
+  async function addHtml(html){const box=document.createElement('div');box.innerHTML=html||'';const ctx={runs:[],b:false,i:false,u:false,hl:false};await walk(box,ctx);flush(ctx)}
+  blocks.push(new Paragraph({heading:HeadingLevel.TITLE,children:[new TextRun(title)]}));
+  if(meta&&meta.length){if(meta.title)blocks.push(new Paragraph({heading:HeadingLevel.HEADING_2,children:[new TextRun(meta.title)]}));
+    const cell=(txt,b,w)=>new TableCell({width:{size:w,type:WidthType.PERCENTAGE},margins:{top:60,bottom:60,left:100,right:100},children:[new Paragraph({children:[new TextRun({text:String(txt),bold:b})]})]});
+    blocks.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:meta.map(([l,v])=>new TableRow({children:[cell(l,true,35),cell(v,false,65)]}))}));}
+  for(const s of secs){const h=secHtml(s);if(!stripHtml(h)&&!/<img/i.test(s.html||''))continue;if(s.title)blocks.push(new Paragraph({heading:HeadingLevel.HEADING_2,children:[new TextRun(s.title)]}));await addHtml(h)}
+  if(sign&&c.nome){const place=[c.cidade,dataExt(todayS())].filter(Boolean).join(', ')+'.';
+    blocks.push(new Paragraph({alignment:AlignmentType.RIGHT,spacing:{before:480,after:360},children:[new TextRun(place)]}));
+    const si=c.sig&&c.sigOn!==false?await imgInfo(c.sig):null;
+    blocks.push(new Paragraph({alignment:AlignmentType.CENTER,children:si?[imgRun(si,230,75)]:[new TextRun({text:' ',size:40})]}));
+    blocks.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun('_________________________________________')]}));
+    blocks.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:c.nome,bold:true})]}));
+    blocks.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:profTitle(c),size:20})]}))}
+  // cabeçalho e rodapé de toda página
+  const lg=c.logo?await imgInfo(c.logo):null;
+  const head=new Header({children:[new Paragraph({border:{bottom:{style:BorderStyle.SINGLE,size:8,color:'9CA3AF',space:4}},children:[
+    ...(lg?[imgRun(lg,120,72),new TextRun('   ')]:[]),new TextRun({text:c.clinica||'',bold:true,size:24,color:docColor(c).slice(1)}),
+    ...(c.nome?[new TextRun({text:(c.clinica?'   ':'')+profLine(c),size:18,color:'444444'})]:[])]})]});
+  const fl=[c.clinica,contactLine(c)].filter(Boolean).join(' · ');
+  const foot=new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,border:{top:{style:BorderStyle.SINGLE,size:6,color:'CCCCCC',space:4}},children:[new TextRun({text:fl,size:16,color:'555555'})]})]});
+  const doc=new Document({creator:c.nome||'Integra ABA',title,
+    styles:{default:{document:{run:{font:'Calibri',size:23}}},paragraphStyles:[
+      {id:'Title',name:'Title',basedOn:'Normal',run:{size:34,bold:true,color:'1E2333'},paragraph:{spacing:{before:120,after:200}}},
+      {id:'Heading2',name:'Heading 2',basedOn:'Normal',next:'Normal',run:{size:25,bold:true,color:docColor(c).slice(1)},paragraph:{spacing:{before:280,after:100}}},
+      {id:'Heading3',name:'Heading 3',basedOn:'Normal',next:'Normal',run:{size:23,bold:true},paragraph:{spacing:{before:200,after:80}}}]},
+    numbering:{config:[{reference:'num',levels:[{level:0,format:LevelFormat.DECIMAL,text:'%1.',alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]}]},
+    sections:[{properties:{page:{margin:{top:1300,bottom:1200,left:1134,right:1134}}},headers:{default:head},footers:{default:foot},children:blocks}]});
+  const blob=await Packer.toBlob(doc);download(safeName(title)+'.docx',blob);toast('Arquivo do Word baixado.');
 }
+const docColor=c=>'#1F2937'; /* relatório só com letras pretas/cinza */
+function logoColor(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,120/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);const d=x.getImageData(0,0,cv.width,cv.height).data,cnt={};
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<200||Math.max(r,g,b)-Math.min(r,g,b)<90)continue;const key=(r>>4)+','+(g>>4)+','+(b>>4);cnt[key]=(cnt[key]||0)+1}
+  const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(!best)return res('');let [r,g,b]=best[0].split(',').map(v=>v*16+8);const l=.299*r+.587*g+.114*b;if(l>110){const f=110/l;r*=f;g*=f;b*=f}
+  res('#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase())};im.onerror=()=>res('');im.src=src})}
+/* logo da clínica já vem no app; só é usado enquanto nenhum outro foi escolhido */
+async function defaultLogo(){const c=cfg();if(c.logo!==undefined)return;try{const r=await fetch('logo-clinica.png');if(!r.ok)return;const b=await r.blob();const url=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)});c.logo=url;c.docCor=await logoColor(url);if(!c.clinica)c.clinica='ABA Intervenções – Clínica de Terapias Integradas';saveCfg();if(location.hash==='#config')render()}catch(e){}}
+/* imagens da identidade (PNG, mantém transparência) */
+function loadImg(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file)})}
+async function logoFrom(file){const img=await loadImg(file);const k=Math.min(1,600/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/png')}
+async function signatureFrom(file){const img=await loadImg(file);const k=Math.min(1,900/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+  const x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);const d=x.getImageData(0,0,cv.width,cv.height),p=d.data;
+  // fundo claro vira transparente; tinta vira azul-escuro
+  let minX=cv.width,minY=cv.height,maxX=0,maxY=0;
+  for(let i=0;i<p.length;i+=4){const l=.299*p[i]+.587*p[i+1]+.114*p[i+2];const px=(i/4)%cv.width,py=Math.floor(i/4/cv.width);
+    if(l>170||p[i+3]<20){p[i+3]=0}else{const a=Math.min(255,(170-l)*3+60);p[i]=20;p[i+1]=35;p[i+2]=90;p[i+3]=a;if(px<minX)minX=px;if(py<minY)minY=py;if(px>maxX)maxX=px;if(py>maxY)maxY=py}}
+  x.putImageData(d,0,0);if(maxX<=minX||maxY<=minY)return cv.toDataURL('image/png');
+  const pad=10,w=maxX-minX+pad*2,h=maxY-minY+pad*2,cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;cv2.getContext('2d').drawImage(cv,minX-pad,minY-pad,w,h,0,0,w,h);return cv2.toDataURL('image/png')}
+function sampleDoc(){printDoc('Relatório Psicológico',[['Pessoa atendida','Nome do paciente'],['Finalidade','Exemplo de documento']],[{title:'Descrição da demanda',html:'<p>Este é um exemplo para conferir o cabeçalho, a assinatura e o rodapé dos documentos.</p>'}])}
 
 /* =================== GRÁFICOS =================== */
 const CTPL={
@@ -2089,7 +2188,21 @@ VIEWS.config=(m)=>{
   const c=cfg();const perm='Notification' in window?Notification.permission:'indisponível';const nT=trashList().length;
   m.innerHTML=`<h1>Ajustes</h1><p class="sub">Tudo fica guardado só neste tablet, nada vai para a internet (só o que você mandar ao Google Agenda ou ao Drive).</p>
   <div class="grid g2">
-   <div class="card"><h2>Você</h2><label class="f">Seu nome</label><input class="in" id="cN" value="${esc(c.nome)}"><label class="f">Clínica (aparece nos relatórios)</label><input class="in" id="cC" value="${esc(c.clinica)}"></div>
+   <div class="card" style="grid-column:1/-1"><h2>Identidade nos documentos</h2><p class="sm-t mut" style="margin-top:-6px">Aparece no cabeçalho, na assinatura e no rodapé de relatórios e supervisões.</p>
+     <div class="meta"><div><label class="f">Seu nome</label><input class="in" data-c="nome" value="${esc(c.nome||'')}"></div>
+       <div><label class="f">Título profissional</label><input class="in" data-c="prof" placeholder="Psicóloga" value="${esc(c.prof||'')}"></div>
+       <div><label class="f">CRP</label><input class="in" data-c="crp" placeholder="00/00000" value="${esc(c.crp||'')}"></div>
+       <div><label class="f">Clínica</label><input class="in" data-c="clinica" value="${esc(c.clinica||'')}"></div>
+       <div><label class="f">Cidade (para “Cidade, data” na assinatura)</label><input class="in" data-c="cidade" placeholder="Ex.: Uberlândia – MG" value="${esc(c.cidade||'')}"></div>
+       <div><label class="f">Endereço da clínica</label><input class="in" data-c="end" value="${esc(c.end||'')}"></div>
+       <div><label class="f">Telefone</label><input class="in" data-c="fone" type="tel" value="${esc(c.fone||'')}"></div>
+       <div><label class="f">E-mail</label><input class="in" data-c="email" type="email" value="${esc(c.email||'')}"></div></div>
+     <div class="idg"><div class="idb"><div class="pkh">Logo da clínica</div><div class="idp">${c.logo?`<img src="${c.logo}" alt="Logo">`:'<span class="mut sm-t">Sem logo</span>'}</div>
+         <div class="row wrap"><label class="btn sm">${c.logo?'Trocar':'Enviar'} logo<input type="file" id="idLogo" accept="image/*" hidden></label>${c.logo?'<button class="btn sm d" id="idLogoX">Remover</button>':''}</div></div>
+       <div class="idb"><div class="pkh">Assinatura</div><div class="idp">${c.sig?`<img src="${c.sig}" alt="Assinatura">`:'<span class="mut sm-t">Sem assinatura</span>'}</div>
+         <div class="row wrap"><label class="btn sm">${c.sig?'Trocar':'Enviar'} assinatura<input type="file" id="idSig" accept="image/*" capture="environment" hidden></label>${c.sig?'<button class="btn sm d" id="idSigX">Remover</button>':''}</div>
+         ${c.sig?`<label class="row sm-t" style="margin-top:8px"><input type="checkbox" id="idSigOn" ${c.sigOn!==false?'checked':''} style="width:18px;height:18px"> Usar a assinatura nos documentos</label>`:'<p class="sm-t mut" style="margin:8px 0 0">Assine em papel branco e fotografe de perto. O app limpa o fundo sozinho.</p>'}</div></div>
+     <button class="btn sm g" id="idTest" style="margin-top:12px">${ico('printer',16)} Imprimir documento de exemplo</button></div>
    <div class="card"><h2>Proteção</h2>
      ${lockOn()?`<p class="sm-t"><span class="pill" style="background:#DCFCE7;color:#166534">PIN ativado</span> Depois de entrar, o acesso fica liberado pelo tempo abaixo. Os backups saem criptografados.</p>
        <label class="f">Pedir o PIN de novo depois de</label><select class="in" id="lkH" style="max-width:220px">${opts(LOCKH,lockHours())}</select>
@@ -2108,8 +2221,12 @@ VIEWS.config=(m)=>{
    <div class="card"><h2>Privacidade</h2><ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com bloqueio de tela.</li><li>Guarde o código de recuperação do PIN em papel, em local seguro.</li><li>Registros psicológicos devem ser guardados por no mínimo 5 anos (Resolução CFP 01/2009): mantenha os backups.</li></ul>
      <button class="btn d sm" id="wipe" style="margin-top:14px">Apagar todos os dados</button></div>
   </div>`;
-  $('#cN').oninput=debounce(e=>{c.nome=e.target.value;saveCfg();renderNav()},400);
-  $('#cC').oninput=debounce(e=>{c.clinica=e.target.value;saveCfg()},400);
+  $$('[data-c]',m).forEach(e=>e.oninput=debounce(()=>{c[e.dataset.c]=e.value.trim();saveCfg();if(e.dataset.c==='nome')renderNav()},400));
+  $('#idLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;c.logo=await logoFrom(f);c.docCor=await logoColor(c.logo);saveCfg();render()};
+  $('#idSig').onchange=async e=>{const f=e.target.files[0];if(!f)return;c.sig=await signatureFrom(f);c.sigOn=true;saveCfg();render()};
+  $('#idLogoX')&&($('#idLogoX').onclick=()=>{c.logo='';c.docCor='';saveCfg();render()});$('#idSigX')&&($('#idSigX').onclick=()=>{delete c.sig;saveCfg();render()});
+  $('#idSigOn')&&($('#idSigOn').onchange=e=>{c.sigOn=e.target.checked;saveCfg()});
+  $('#idTest').onclick=sampleDoc;
   $('#nA').onclick=askNotif;$('#nT').onclick=()=>notify('Teste de lembrete','Se você está vendo isto, os avisos funcionam!');
   $('#gH').onclick=()=>{cfg().gcalDone=false;sendToGcalHelp()};
   $('#bS').onclick=()=>exportBackup(false,true);$('#bA').onclick=()=>exportBackup(false);$('#bF').onclick=()=>exportBackup(true,true);
@@ -2133,7 +2250,7 @@ function sendToGcalHelp(){modal('Lembretes por e-mail',`<div class="info"><b>Con
 (async function boot(){
   await idbOpen();
   if(!S.idb)toast('Atenção: este navegador não deixou guardar dados. Abra pelo Chrome.',8000);
-  await loadAll();cfg();purgeTrash();trackActivity();checkSession();
+  await loadAll();cfg();purgeTrash();trackActivity();checkSession();defaultLogo();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   render();checkReminders();setInterval(checkReminders,20000);
