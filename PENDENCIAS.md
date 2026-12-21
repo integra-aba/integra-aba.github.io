@@ -6,7 +6,8 @@ Ideias combinadas para fazer depois. Quando uma for feita, ela sai desta lista.
 - Avaliação: pontuação por domínio do protocolo → gráfico de avaliação e reavaliações.
 - Programas criados a partir da avaliação (ponto de partida) ou um por um; % de acerto registrada na sessão ou na supervisão → um gráfico por programa.
 - Presença por atendimento na agenda → frequência mensal. Tudo na aba "Gráficos" da pasta e no "Inserir gráfico" do relatório.
-- A validar com a Kauane: domínios dos protocolos AFLS, Socially Savvy e Social Skills (hoje ela adiciona à mão); gráficos do paciente também nos slides.
+- Inspirado no módulo TEA/ABA do Cliniconect: VB-MAPP e CARS aplicados item a item (mapa de marcos, % por domínio, onde parou), protocolos próprios da clínica, programas com alvos (linha de base, em treino, adquirido, manutenção), Aplicar sessão tentativa a tentativa com aviso de critério atingido, alvos adquiridos acumulados e PTI gerado dos programas.
+- A validar com a Kauane: estrutura item a item do ABLLS-R, AFLS, Portage, Socially Savvy e Social Skills (hoje por domínio, ou ela cadastra como protocolo da clínica); gráficos do paciente também nos slides.
 
 ## Foto do paciente
 - Foto opcional na ficha, tirada pela câmera ou escolhida da galeria. O app reduz o tamanho e guarda só no tablet.

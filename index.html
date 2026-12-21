@@ -195,7 +195,18 @@ textarea.in{min-height:90px;resize:vertical}
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stg .btn{justify-content:flex-start;min-height:52px}
 .scb{margin:6px 0 10px;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;background:#FAFBFF}.scb summary{cursor:pointer;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
 .scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px;margin:10px 0}.scg label{display:flex;align-items:center;gap:8px;font-size:13px}.scg span{flex:1}.scg .in{width:72px;padding:6px 8px;min-height:36px}
-.pfe{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:6px;margin-bottom:6px}@media (max-width:700px){.pfe{grid-template-columns:1fr}}
+.pfe{display:grid;grid-template-columns:1fr 1.3fr 1.1fr 1.3fr;gap:6px;margin-bottom:6px}
+#modal .box.wide{width:min(980px,100%)}
+.apr{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.apn{width:170px;flex:none;display:flex;flex-direction:column}.api{display:flex;flex-wrap:wrap;gap:6px}
+.apc{width:46px;height:46px;border-radius:10px;border:2px solid #CBD5E1;background:#fff;font-weight:700;color:#475569;cursor:pointer;position:relative;overflow:hidden}
+.apc.z{border-color:#94A3B8;background:#F1F5F9}.apc.h{border-color:#2563EB;background:linear-gradient(to top,#93C5FD 50%,#fff 50%)}.apc.f{border-color:#2563EB;background:#2563EB;color:#fff}
+.aps{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px}.aps select{min-height:40px;border-radius:8px;border:1px solid var(--ln);padding:2px 4px}
+.ssg{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.ssr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--ln);margin-top:6px}.ssn{flex:1;min-width:0;font-weight:600}
+.ssb{display:flex;gap:6px}.ss{width:58px;height:52px;border-radius:12px;border:0;font-size:20px;font-weight:700;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ss small{font-size:10px;font-weight:600;margin-top:3px}.ss.i{background:#16A34A}.ss.d{background:#D97706}.ss.e{background:#DC2626}.ss.u{background:#E5E7EB;color:#374151;width:44px}
+.sst{width:64px;text-align:right;display:flex;flex-direction:column}.sst span{font-size:12px;color:var(--mut)}
+@media (max-width:700px){.apr{flex-direction:column;align-items:flex-start}.ssr{flex-wrap:wrap}.ss{width:52px}}@media (max-width:700px){.pfe{grid-template-columns:1fr}}
 table.rt,table.spt{width:100%;margin-top:10px}table.spt .in{min-height:38px;padding:6px 8px}
 /* modal + toast */
 #modal{position:fixed;inset:0;background:rgba(17,20,35,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
@@ -505,7 +516,7 @@ function toast(msg,ms=3200){const t=document.createElement('div');t.className='t
 function remToast(title,body){const t=document.createElement('div');t.className='toast rem';t.innerHTML=`<b style="display:flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> ${esc(title)}</b>${esc(body)}<div style="margin-top:8px"><button class="btn sm">OK</button></div>`;$('button',t).onclick=()=>t.remove();$('#toasts').appendChild(t);setTimeout(()=>t.remove(),60000)}
 function modal(title,html,acts=[],onOpen){
   const box=$('#modal .box');
-  box.innerHTML=`<h2>${esc(title)}</h2><div class="mb">${html}</div><div class="acts"></div>`;
+  box.classList.remove('wide');box.innerHTML=`<h2>${esc(title)}</h2><div class="mb">${html}</div><div class="acts"></div>`;
   const a=$('.acts',box);
   acts.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.cls||'');b.innerHTML=x.label;b.onclick=async()=>{const r=await x.fn?.(box);if(r!==false)closeModal()};a.appendChild(b)});
   $('#modal').classList.add('on');onOpen&&onOpen(box);
@@ -1298,27 +1309,72 @@ function patientFolder(m,p){
   $('#pfHist')&&($('#pfHist').onclick=()=>printSupHistory(p));
 }
 
-/* =================== GRÁFICOS AUTOMÁTICOS (programas, protocolos, frequência) =================== */
+/* =================== PROTOCOLOS, PROGRAMAS, ALVOS E GRÁFICOS =================== */
 const DICAS=['Independente','Dica verbal','Dica gestual','Dica de modelo','Física parcial','Física total'];
 const PSTAT={ativo:'Em andamento',aprendido:'Aprendido',pausado:'Pausado'};
+const ALST={base:['Linha de base','#6B7280'],treino:['Em treino','#2563EB'],adq:['Adquirido','#16A34A'],man:['Manutenção','#7C3AED']};
 const SRC={sessao:'Sessão',sup:'Supervisão',aval:'Avaliação'};
 const EST={realizado:['Realizado','#16A34A'],falta:['Falta','#DC2626'],cancelado:['Cancelado','#6B7280'],reposicao:['Reposição','#D97706']};
-const PDOM={'VB-MAPP':['Mando','Tato','Ouvinte','Percepção visual e pareamento (PV/MTS)','Brincar independente','Comportamento social e brincar social','Imitação motora','Ecoico','Vocal espontâneo','Ouvinte por função, característica e classe (LRFFC)','Intraverbal','Rotinas de sala e grupo','Estrutura linguística','Leitura','Escrita','Matemática'],
-  'ABLLS-R':['A Cooperação e reforçadores','B Desempenho visual','C Linguagem receptiva','D Imitação motora','E Imitação vocal','F Pedidos','G Nomeação','H Intraverbal','I Vocalizações espontâneas','J Sintaxe e gramática','K Brincar e lazer','L Interação social','M Instrução em grupo','N Rotinas de sala','P Generalização','Q Leitura','R Matemática','S Escrita','T Soletração','U Vestir-se','V Alimentação','W Higiene','X Uso do banheiro','Y Motricidade ampla','Z Motricidade fina'],
+/* domínios para pontuação simples (sem itens) */
+const PDOM={'ABLLS-R':['A Cooperação e reforçadores','B Desempenho visual','C Linguagem receptiva','D Imitação motora','E Imitação vocal','F Pedidos','G Nomeação','H Intraverbal','I Vocalizações espontâneas','J Sintaxe e gramática','K Brincar e lazer','L Interação social','M Instrução em grupo','N Rotinas de sala','P Generalização','Q Leitura','R Matemática','S Escrita','T Soletração','U Vestir-se','V Alimentação','W Higiene','X Uso do banheiro','Y Motricidade ampla','Z Motricidade fina'],
   'Portage':['Socialização','Linguagem','Cognição','Autocuidados','Desenvolvimento motor'],
   'IDADI':['Cognitivo','Comunicação e linguagem receptiva','Comunicação e linguagem expressiva','Motricidade ampla','Motricidade fina','Socioemocional','Comportamento adaptativo']};
-const domsOf=pn=>[...(PDOM[pn]||[]),...((cfg().doms||{})[pn]||[])];
+/* protocolos aplicados item a item */
+const VBL=[[1,['Mando','Tato','Ouvinte','PV/MTS','Brincar independente','Social','Imitação motora','Ecoico','Vocal espontâneo']],
+  [2,['Mando','Tato','Ouvinte','PV/MTS','Brincar independente','Social','Imitação motora','Ecoico','LRFFC','Intraverbal','Rotinas de grupo','Estrutura linguística']],
+  [3,['Mando','Tato','Ouvinte','PV/MTS','Brincar independente','Social','Leitura','Escrita','LRFFC','Intraverbal','Rotinas de grupo','Estrutura linguística','Matemática']]];
+const CARS_IT=['Relacionamento com pessoas','Imitação','Resposta emocional','Uso corporal','Uso de objetos','Resposta a mudanças','Resposta visual','Resposta auditiva','Paladar, olfato e tato','Medo ou nervosismo','Comunicação verbal','Comunicação não verbal','Nível de atividade','Resposta intelectual','Impressões gerais'];
+const BUILTIN={'VB-MAPP':{name:'VB-MAPP',scale:[0,.5,1],unit:'marco',items:VBL.flatMap(([l,D])=>D.flatMap(d=>[1,2,3,4,5].map(k=>{const n=(l-1)*5+k;return {d,l,k:d+'|'+n,n:String(n)}})))},
+  'CARS':{name:'CARS',scale:[1,1.5,2,2.5,3,3.5,4],unit:'item',total:true,items:CARS_IT.map((d,i)=>({d,k:'c'+(i+1),n:String(i+1)}))}};
+const PROT_BASE=['Observação direta','VB-MAPP','ABLLS-R','AFLS','CARS','Portage','Socially Savvy','Social Skills','IDADI'];
+const customProts=()=>cfg().protos||[];
+const protList=()=>[...PROT_BASE,...customProts().map(p=>p.name).filter(n=>!PROT_BASE.includes(n)),'Outro'];
+function protDef(pn){if(BUILTIN[pn])return BUILTIN[pn];const c=customProts().find(p=>p.name===pn);if(!c||!c.scale||!c.scale.length)return null;
+  return {name:c.name,scale:c.scale,unit:'item',custom:true,items:(c.doms||[]).flatMap(d=>(d.items||[]).map((n,i)=>({d:d.n,k:d.n+'|'+(i+1),n:n||String(i+1)})))}}
+const domsOf=pn=>{const df=protDef(pn);if(df)return [...new Set(df.items.map(i=>i.d))];const c=customProts().find(p=>p.name===pn);return [...(PDOM[pn]||[]),...(c?(c.doms||[]).map(d=>d.n):[]),...((cfg().doms||{})[pn]||[])].filter((d,i,a)=>a.indexOf(d)===i)};
+const smax=df=>Math.max(...df.scale);
+function domStats(df,it){const o={};df.items.forEach(x=>{const r=o[x.d]=o[x.d]||{sum:0,max:0,n:0};r.max+=smax(df);const v=it[x.k];if(v!==''&&v!=null){r.sum+=+v;r.n++}});return o}
+function stopAt(df,it,d){const L=df.items.filter(x=>x.d===d);const x=L.find(x=>!(+it[x.k]>=smax(df)));if(!x)return 'domínio completo';return (x.l?'Nível '+x.l+', ':'')+df.unit+' '+x.n}
+function syncScores(x){const df=protDef(protName(x));if(!df||!x.it)return;const st=domStats(df,x.it);x.sc={};x.mx={};Object.entries(st).forEach(([d,r])=>{if(r.n){x.sc[d]=Math.round(r.sum*10)/10;x.mx[d]=r.max}})}
+/* aplicar protocolo item a item */
+function applyProtocol(x,onSave){const pn=protName(x),df=protDef(pn);if(!df)return;const it=Object.assign({},x.it||{});
+  const lv=[...new Set(df.items.map(i=>i.l).filter(Boolean))];let L=lv[0]||0;const sel=df.scale.length>3;
+  const cell=v=>v===''||v==null?'':+v>=smax(df)?'f':+v>0?'h':'z';
+  const draw=box=>{const D=[...new Set(df.items.filter(i=>!lv.length||i.l===L).map(i=>i.d))],st=domStats(df,it);
+    $('#apB',box).innerHTML=(lv.length?`<div class="row wrap" style="gap:6px;margin-bottom:10px">${lv.map(l=>`<button class="chip${l===L?' on':''}" data-lv="${l}">Nível ${l}</button>`).join('')}<span class="sp"></span><span class="sm-t mut">Toque para marcar: vazio → 0 → ½ → 1</span></div>`:'')+
+      D.map(d=>{const I=df.items.filter(i=>i.d===d&&(!lv.length||i.l===L));return `<div class="apr"><div class="apn"><b>${esc(d)}</b><span class="mut sm-t">${fmtN(st[d].sum)} de ${fmtN(st[d].max)}</span></div><div class="api">${I.map(i=>sel?`<label class="aps"><span>${esc(i.n)}</span><select data-k="${esc(i.k)}"><option value="">—</option>${df.scale.map(v=>`<option value="${v}"${String(it[i.k])===String(v)?' selected':''}>${fmtN(v)}</option>`).join('')}</select></label>`:`<button class="apc ${cell(it[i.k])}" data-k="${esc(i.k)}" title="${esc(df.unit+' '+i.n)}">${esc(i.n)}</button>`).join('')}</div></div>`}).join('')+
+      (df.total?`<p style="margin:12px 0 0"><b>Total: ${fmtN(Object.values(st).reduce((a,r)=>a+r.sum,0))}</b> <span class="mut sm-t">(${Object.values(st).filter(r=>r.n).length} de ${df.items.length} itens pontuados)</span></p>`:'');
+    $$('[data-lv]',box).forEach(b=>b.onclick=()=>{L=+b.dataset.lv;draw(box)});
+    $$('button.apc',box).forEach(b=>b.onclick=()=>{const k=b.dataset.k,seq=['',...df.scale],i=seq.findIndex(v=>String(v)===String(it[k]??''));const nv=seq[(i+1)%seq.length];if(nv==='')delete it[k];else it[k]=nv;draw(box)});
+    $$('select[data-k]',box).forEach(e=>e.onchange=()=>{if(e.value==='')delete it[e.dataset.k];else it[e.dataset.k]=+e.value;draw(box)})};
+  modal('Aplicar '+pn,`<div id="apB"></div>`,[{label:'Cancelar'},{label:'Salvar pontuação',cls:'p',fn:()=>{x.it=it;syncScores(x);onSave()}}],box=>{box.closest('.box')&&box.closest('.box').classList.add('wide');draw(box)})}
+/* mapa de marcos (estilo folha de pontuação) */
+function mapSVG(df,it,W=800,H=450){const lv=[...new Set(df.items.map(i=>i.l))];const cols=[];lv.forEach(l=>{[...new Set(df.items.filter(i=>i.l===l).map(i=>i.d))].forEach(d=>cols.push({l,d,I:df.items.filter(i=>i.l===l&&i.d===d)}))});
+  const gap=18,cw=(W-60-gap*(lv.length-1))/cols.length,rows=Math.max(...cols.map(c=>c.I.length)),T=56,ch=(H-T-90)/rows;let x=40,lastL=lv[0],o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="system-ui,Segoe UI,Roboto,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><text x="${W/2}" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#1E2333">${esc(df.name)} – mapa de ${df.unit}s</text>`;
+  const lx={};cols.forEach(c=>{if(c.l!==lastL){x+=gap;lastL=c.l}lx[c.l]=lx[c.l]||[x,x];lx[c.l][1]=x+cw;
+    c.I.forEach((i,r)=>{const y=T+(rows-1-r)*ch,v=it[i.k],f=v===''||v==null?0:+v/smax(df);o+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${ch-4}" rx="3" fill="#fff" stroke="#9CA3AF"/>`;
+      if(f>0)o+=`<rect x="${x+2}" y="${y+2+(ch-4)*(1-f)}" width="${cw-4}" height="${(ch-4)*f}" rx="3" fill="#2563EB"/>`});
+    o+=`<text transform="translate(${x+cw/2+4},${T+rows*ch+8}) rotate(60)" font-size="11" fill="#374151">${esc(c.d.length>14?c.d.slice(0,13)+'…':c.d)}</text>`;x+=cw});
+  Object.entries(lx).forEach(([l,[a,b]])=>{o+=`<text x="${(a+b)/2}" y="${T-8}" text-anchor="middle" font-size="13" font-weight="600" fill="#1E2333">Nível ${l}</text>`});
+  return o+'</svg>'}
+/* gráficos */
 const progsOf=pid=>all('prog').filter(g=>g.patient===pid).sort((a,b)=>(a.status==='ativo'?0:1)-(b.status==='ativo'?0:1)||(a.name||'').localeCompare(b.name||''));
 const fmtS=ds=>{const d=parseD(ds);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
 const recsOf=g=>[...(g.recs||[])].sort((a,b)=>a.date.localeCompare(b.date));
-function progChart(g){const R=recsOf(g);return {title:g.name,ct:'line',labels:R.map(r=>fmtS(r.date)),series:[{name:'% de acerto',values:R.map(r=>r.pct)}],ymax:100,ylabel:'% de acerto',crit:g.crit||''}}
 const evalDate=r=>r.meta&&r.meta.data||ymd(new Date(r.created||r.updated));
+function progChart(g){const R=recsOf(g),A=(g.alvos||[]).filter(a=>R.some(r=>r.al&&r.al[a.id]));
+  const series=A.length?A.slice(0,6).map(a=>({name:a.n,values:R.map(r=>r.al&&r.al[a.id]?r.al[a.id].pct:'')})):[{name:'% de acerto',values:R.map(r=>r.pct)}];
+  return {title:g.name,ct:'line',labels:R.map(r=>fmtS(r.date)),series,ymax:100,ylabel:'% de acerto',crit:g.crit||''}}
 function protData(pid){const by={};
-  repsOf(pid).forEach(r=>{const date=r.meta&&r.meta.data||ymd(new Date(r.created||r.updated));(r.secs||[]).forEach(s=>{if(s.pick!=='protocolos')return;(s.prot||[]).forEach(x=>{const pn=protName(x);if(!pn||!x.sc)return;const v=Object.entries(x.sc).filter(([,n])=>n!==''&&n!=null);if(!v.length)return;(by[pn]=by[pn]||[]).push({date,sc:x.sc,rid:r.id})})})});
+  repsOf(pid).forEach(r=>{const date=evalDate(r);(r.secs||[]).forEach(s=>{if(s.pick!=='protocolos')return;(s.prot||[]).forEach(x=>{const pn=protName(x);if(!pn||!x.sc)return;if(!Object.values(x.sc).some(n=>n!==''&&n!=null))return;(by[pn]=by[pn]||[]).push({date,sc:x.sc,mx:x.mx||{},it:x.it,rid:r.id})})})});
   return by}
-function protCharts(pid){const by=protData(pid);return Object.entries(by).map(([pn,L])=>{L.sort((a,b)=>a.date.localeCompare(b.date));L=L.slice(-6);
+function protCharts(pid){const by=protData(pid),out=[];Object.entries(by).forEach(([pn,L])=>{L.sort((a,b)=>a.date.localeCompare(b.date));const df=protDef(pn);
+  const last=L[L.length-1];if(df&&df.items.some(i=>i.l)&&last.it)out.push({title:pn+' – mapa ('+fmtD(last.date)+')',raw:(W,H)=>mapSVG(df,last.it,W,H)});
+  L=L.slice(-6);const pctMode=df&&!df.total;
   const doms=[...domsOf(pn),...new Set(L.flatMap(x=>Object.keys(x.sc)))].filter((d,i,a)=>a.indexOf(d)===i&&L.some(x=>x.sc[d]!==''&&x.sc[d]!=null));
-  return {title:pn+' – pontuação por domínio',ct:'bar',labels:doms.map(d=>d.length>18?d.slice(0,17)+'…':d),series:L.map(x=>({name:fmtD(x.date),values:doms.map(d=>x.sc[d]===''||x.sc[d]==null?'':+x.sc[d])})),ylabel:'Pontuação'}})}
+  out.push({title:pn+(pctMode?' – % do máximo por domínio':' – pontuação por domínio'),ct:'bar',labels:doms.map(d=>d.length>16?d.slice(0,15)+'…':d),
+    series:L.map(x=>({name:fmtD(x.date),values:doms.map(d=>x.sc[d]===''||x.sc[d]==null?'':pctMode&&x.mx[d]?Math.round(x.sc[d]/x.mx[d]*100):+x.sc[d])})),ylabel:pctMode?'% do máximo':'Pontuação',ymax:pctMode?100:''})});
+  return out}
 function freqData(pid,months=6){const t=todayS(),now=parseD(t),M=[];
   for(let k=months-1;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);M.push({y:d.getFullYear(),m:d.getMonth(),c:{realizado:0,falta:0,cancelado:0,reposicao:0},sem:0})}
   M.forEach(mm=>{const n=new Date(mm.y,mm.m+1,0).getDate();for(let i=1;i<=n;i++){const ds=ymd(new Date(mm.y,mm.m,i));if(ds>t)break;
@@ -1326,23 +1382,29 @@ function freqData(pid,months=6){const t=todayS(),now=parseD(t),M=[];
   return M}
 function freqChart(pid){const M=freqData(pid);if(!M.some(m=>Object.values(m.c).some(Boolean)))return null;
   return {title:'Frequência nos atendimentos',ct:'bar',labels:M.map(m=>MESES[m.m].slice(0,3)+'/'+String(m.y).slice(2)),series:Object.entries(EST).map(([k,[n]])=>({name:n,values:M.map(m=>m.c[k])})),pal:Object.values(EST).map(x=>x[1]),ylabel:'Sessões'}}
-function autoCharts(pid){if(!pid)return[];return [...progsOf(pid).filter(g=>(g.recs||[]).length).map(progChart),...protCharts(pid),freqChart(pid)].filter(Boolean)}
+function acqChart(pid){const A=progsOf(pid).flatMap(g=>(g.alvos||[]).filter(a=>a.dA));if(!A.length)return null;const now=parseD(todayS()),M=[];
+  const f=parseD(A.map(a=>a.dA).sort()[0]);const back=Math.min(11,Math.max(5,(now.getFullYear()-f.getFullYear())*12+now.getMonth()-f.getMonth()+1));
+  for(let k=back;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k+1,0);M.push(d)}
+  return {title:'Alvos adquiridos (acumulado)',ct:'line',labels:M.map(d=>MESES[d.getMonth()].slice(0,3)+'/'+String(d.getFullYear()).slice(2)),series:[{name:'Alvos adquiridos',values:M.map(d=>A.filter(a=>a.dA<=ymd(d)).length)}],ymax:Math.max(5,Math.ceil(A.length/5)*5),ylabel:'Alvos'}}
+function autoCharts(pid){if(!pid)return[];return [...protCharts(pid),...progsOf(pid).filter(g=>(g.recs||[]).length).map(progChart),acqChart(pid),freqChart(pid)].filter(Boolean)}
 
-
-/* da avaliação nascem os programas da criança (a partir de onde parou) */
-function progsFromEval(sec,x){const r=all('report').find(r=>(r.secs||[]).includes(sec));const pn=protName(x);
+/* da avaliação nascem os programas (a partir de onde parou) */
+function progsFromEval(sec,x){const r=all('report').find(r=>(r.secs||[]).includes(sec));const pn=protName(x),df=protDef(pn);
   if(!r||!r.patient){toast('Escolha o paciente da lista no campo “Paciente” antes de criar programas.');return}
   const D=[...new Set([...Object.keys(x.sc||{}),...domsOf(pn)])],made=all('prog').filter(g=>g.rid===r.id);
-  const row=(d='')=>`<div class="pfe"><select class="in" data-fd><option value="">Domínio…</option>${D.map(o=>`<option${o===d?' selected':''}>${esc(o)}</option>`).join('')}</select><input class="in" data-fn placeholder="Nome do programa"><input class="in" data-fs placeholder="Ponto de partida (ex.: nível 1, marco 3)"></div>`;
+  const where=d=>df&&x.it&&d?stopAt(df,x.it,d):'';
+  const row=(d='')=>`<div class="pfe"><select class="in" data-fd><option value="">Domínio…</option>${D.map(o=>`<option${o===d?' selected':''}>${esc(o)}</option>`).join('')}</select><input class="in" data-fn placeholder="Nome do programa"><input class="in" data-fs placeholder="Ponto de partida" value="${esc(where(d))}"><input class="in" data-fa placeholder="Alvos (separe por ;)"></div>`;
   modal('Programas a partir da avaliação',`<p class="sm-t mut" style="margin-top:0">${esc(pn)} · ${esc(fmtD(evalDate(r)))} · ${esc((get(r.patient)||{}).nome||'')}</p>
     ${made.length?`<p class="sm-t"><b>Já criados desta avaliação:</b> ${made.map(g=>esc(g.name)).join('; ')}</p>`:''}
     <div id="pfeL">${row(Object.keys(x.sc||{})[0]||'')}</div><button class="btn sm g" id="pfeA" style="margin-top:6px">+ Outro programa</button>
-    <p class="sm-t mut">Cada programa ganha seu próprio gráfico na pasta do paciente, conforme for aplicado.</p>`,
-    [{label:'Cancelar'},{label:'Criar programas',cls:'p',fn:box=>{const rows=$$('.pfe',box).map(e=>({area:$('[data-fd]',e).value,name:$('[data-fn]',e).value.trim(),start:$('[data-fs]',e).value.trim()})).filter(x=>x.name);
+    <p class="sm-t mut">${df?'O ponto de partida vem preenchido com o primeiro '+df.unit+' não atingido do domínio. ':''}Cada programa ganha seu próprio gráfico na pasta do paciente, e cada alvo uma linha.</p>`,
+    [{label:'Cancelar'},{label:'Criar programas',cls:'p',fn:box=>{const rows=$$('.pfe',box).map(e=>({area:$('[data-fd]',e).value,name:$('[data-fn]',e).value.trim(),start:$('[data-fs]',e).value.trim(),al:$('[data-fa]',e).value})).filter(x=>x.name);
       if(!rows.length){toast('Escreva o nome de pelo menos um programa.');return false}
-      rows.forEach(o=>put({id:uid(),type:'prog',patient:r.patient,name:o.name,area:o.area,proto:PROTOCOLOS.includes(pn)?pn:'',start:o.start,rid:r.id,crit:80,status:'ativo',recs:[]}));
+      rows.forEach(o=>put({id:uid(),type:'prog',patient:r.patient,name:o.name,area:o.area,proto:protList().includes(pn)?pn:'',start:o.start,rid:r.id,crit:80,critN:3,status:'ativo',recs:[],alvos:splitAlvos(o.al)}));
       toast(rows.length+(rows.length>1?' programas criados':' programa criado')+' na pasta do paciente.')}}],
-    box=>{$('#pfeA',box).onclick=()=>{$('#pfeL',box).insertAdjacentHTML('beforeend',row());const l=$$('[data-fn]',box);l[l.length-1].focus()}})}
+    box=>{box.classList.add('wide');const bind=()=>$$('[data-fd]',box).forEach(s=>s.onchange=()=>{const f=$('[data-fs]',s.parentNode);if(f&&(!f.value||f.dataset.auto)){f.value=where(s.value);f.dataset.auto=1}});bind();
+      $('#pfeA',box).onclick=()=>{$('#pfeL',box).insertAdjacentHTML('beforeend',row());bind();const l=$$('[data-fn]',box);l[l.length-1].focus()}})}
+const splitAlvos=t=>String(t||'').split(/[;\n]/).map(s=>s.trim()).filter(Boolean).map(n=>({id:uid(),n,st:'treino',d0:todayS()}));
 
 /* status do atendimento (por dia, também nos repetidos) */
 function statusPill(o,after){const it=o.it;if(o.k!=='ev'||!PATK.includes(it.kind)||o.ds>todayS())return null;
@@ -1353,18 +1415,19 @@ function statusPill(o,after){const it=o.it;if(o.k!=='ev'||!PATK.includes(it.kind
     box=>$$('[data-st]',box).forEach(x=>x.onclick=()=>{it.st=it.st||{};it.st[o.ds]=x.dataset.st;put(it);closeModal();after&&after()}))};
   return b}
 
-/* programas do paciente: cadastrar um por um */
+/* programa: cadastro */
 function progModal(pid,g,after){const p=get(pid);g=g||{};
   modal(g.id?'Editar programa':'Novo programa',`<label class="f" style="margin-top:0">Nome do programa *</label><input class="in" name="name" placeholder="Ex.: Mando por itens preferidos" value="${esc(g.name||'')}">
-    <div class="two"><div><label class="f">Área / domínio</label><input class="in" name="area" list="pgA" placeholder="Ex.: Mando" value="${esc(g.area||'')}"><datalist id="pgA">${[...new Set([...Object.values(PDOM).flat(),...all('prog').map(x=>x.area).filter(Boolean)])].map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
-     <div><label class="f">Protocolo de origem</label><select class="in" name="proto"><option value="">—</option>${PROTOCOLOS.filter(x=>x!=='Outro').map(x=>`<option${x===g.proto?' selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <div class="two"><div><label class="f">Área / domínio</label><input class="in" name="area" list="pgA" placeholder="Ex.: Mando" value="${esc(g.area||'')}"><datalist id="pgA">${[...new Set([...protList().flatMap(domsOf),...all('prog').map(x=>x.area).filter(Boolean)])].map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
+     <div><label class="f">Protocolo de origem</label><select class="in" name="proto"><option value="">—</option>${protList().filter(x=>x!=='Outro').map(x=>`<option${x===g.proto?' selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
     <label class="f">Objetivo</label><input class="in" name="obj" placeholder="O que se espera que o paciente faça" value="${esc(g.obj||'')}">
     <label class="f">Ponto de partida (onde parou na avaliação)</label><input class="in" name="start" placeholder="Ex.: Nível 1, marco 3" value="${esc(g.start||'')}">
-    <div class="two"><div><label class="f">Critério de aprendizagem (%)</label><input class="in" name="crit" inputmode="numeric" value="${esc(g.crit??80)}"></div>
+    ${g.id?'':`<label class="f">Alvos (um por linha)</label><textarea class="in" name="alvos" style="min-height:80px" placeholder="Ex.:&#10;Pedir água&#10;Pedir bola"></textarea>`}
+    <div class="three"><div><label class="f">Critério (%)</label><input class="in" name="crit" inputmode="numeric" value="${esc(g.crit??80)}"></div><div><label class="f">Em sessões seguidas</label><input class="in" name="critN" inputmode="numeric" value="${esc(g.critN??3)}"></div>
      <div><label class="f">Situação</label><select class="in" name="status">${opts(Object.entries(PSTAT),g.status||'ativo')}</select></div></div>
     ${p?`<p class="sm-t mut">Paciente: ${esc(p.nome)}</p>`:''}`,
     [{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{const name=val(box,'name');if(!name){toast('Dê um nome ao programa.');return false}
-      const crit=+String(val(box,'crit')).replace(',','.');const it=Object.assign(g.id?g:{id:uid(),type:'prog',patient:pid,recs:[]},{name,area:val(box,'area'),proto:val(box,'proto'),obj:val(box,'obj'),start:val(box,'start'),crit:crit>0&&crit<=100?crit:'',status:val(box,'status')});put(it);after&&after(it)}}])}
+      const crit=+String(val(box,'crit')).replace(',','.'),cn=parseInt(val(box,'critN'));const it=Object.assign(g.id?g:{id:uid(),type:'prog',patient:pid,recs:[],alvos:splitAlvos(val(box,'alvos'))},{name,area:val(box,'area'),proto:val(box,'proto'),obj:val(box,'obj'),start:val(box,'start'),crit:crit>0&&crit<=100?crit:'',critN:cn>0?cn:3,status:val(box,'status')});put(it);after&&after(it)}}])}
 function recModal(g,rec,after){rec=rec||{};
   modal('Registrar: '+g.name,`<div class="two"><div><label class="f" style="margin-top:0">Data</label><input class="in" type="date" name="date" value="${esc(rec.date||todayS())}"></div>
      <div><label class="f" style="margin-top:0">Onde foi registrado</label><select class="in" name="src">${opts(Object.entries(SRC),rec.src||'sessao')}</select></div></div>
@@ -1377,31 +1440,92 @@ function recModal(g,rec,after){rec=rec||{};
       if(ac!=null&&tt){pct=Math.round(ac/tt*1000)/10}if(pct==null||pct<0||pct>100){toast('Informe acertos e tentativas, ou a % de acerto (0 a 100).');return false}
       const r=Object.assign(rec.id?rec:{id:uid()},{date:val(box,'date')||todayS(),src:val(box,'src'),ac:ac!=null&&tt?ac:'',tt:ac!=null&&tt?tt:'',pct,dica:val(box,'dica'),obs:val(box,'obs')});
       g.recs=g.recs||[];if(!rec.id)g.recs.push(r);put(g);after&&after()}}])}
-function progDetail(g,after){const draw=()=>{const R=recsOf(g).reverse();
-  modal(g.name,`<div class="sm-t mut" style="margin:-6px 0 8px">${[g.area,g.proto,PSTAT[g.status||'ativo'],g.crit?'Critério '+g.crit+'%':''].filter(Boolean).map(esc).join(' · ')}</div>${g.obj?`<p class="sm-t" style="margin-top:0">${esc(g.obj)}</p>`:''}${g.start||g.rid?`<p class="sm-t" style="margin-top:0"><b>Ponto de partida:</b> ${esc(g.start||'—')}${g.rid&&get(g.rid)?` · <a href="#relatorios/${g.rid}">ver avaliação</a>`:''}</p>`:''}
-    <div class="chartbox">${R.length?chartSVG(progChart(g)):'<div class="empty sm-t">Sem registros ainda.</div>'}</div>
-    ${R.length?`<table class="dt rt"><tr><th>Data</th><th>Acerto</th><th>Dica</th><th>Onde</th><th></th></tr>${R.map(r=>`<tr><td>${fmtD(r.date)}</td><td><b>${fmtN(r.pct)}%</b>${r.tt?` <span class="mut">(${r.ac}/${r.tt})</span>`:''}</td><td>${esc(r.dica||'—')}</td><td>${esc(SRC[r.src]||'')}${r.obs?`<div class="mut sm-t">${esc(r.obs)}</div>`:''}</td><td style="white-space:nowrap"><button class="icb" data-re="${r.id}" title="Editar">✎</button><button class="icb" data-rd="${r.id}" title="Apagar">✕</button></td></tr>`).join('')}</table>`:''}`,
+function progDetail(g,after){const draw=()=>{const R=recsOf(g).reverse(),A=g.alvos||[];
+  modal(g.name,`<div class="sm-t mut" style="margin:-6px 0 8px">${[g.area,g.proto,PSTAT[g.status||'ativo'],g.crit?'Critério '+g.crit+'% em '+(g.critN||3)+' sessões':''].filter(Boolean).map(esc).join(' · ')}</div>${g.obj?`<p class="sm-t" style="margin-top:0">${esc(g.obj)}</p>`:''}${g.start||g.rid?`<p class="sm-t" style="margin-top:0"><b>Ponto de partida:</b> ${esc(g.start||'—')}${g.rid&&get(g.rid)?` · <a href="#relatorios/${g.rid}">ver avaliação</a>`:''}</p>`:''}
+    <div class="chartbox">${R.length?chartSVG(progChart(g)):'<div class="empty sm-t">Sem registros ainda. Use “Aplicar sessão” na pasta do paciente.</div>'}</div>
+    <div class="pkh" style="margin-top:12px">Alvos</div>
+    ${A.length?`<table class="dt rt"><tr><th>Alvo</th><th style="width:150px">Situação</th><th>Desde</th><th></th></tr>${A.map(a=>`<tr><td><b>${esc(a.n)}</b></td><td><select class="in" data-as="${a.id}" style="min-height:34px;padding:4px 6px;border-left:5px solid ${ALST[a.st||'treino'][1]}">${opts(Object.entries(ALST).map(([k,[n]])=>[k,n]),a.st||'treino')}</select></td><td class="sm-t">${a.st==='adq'||a.st==='man'?fmtD(a.dA):fmtD(a.d0)}</td><td><button class="icb" data-ax="${a.id}" title="Remover">✕</button></td></tr>`).join('')}</table>`:'<div class="mut sm-t">Sem alvos. O programa é registrado como um todo.</div>'}
+    <div class="row" style="margin-top:6px;gap:6px"><input class="in" id="alN" placeholder="Novo alvo" style="flex:1"><button class="btn sm" id="alA">+ Alvo</button></div>
+    ${R.length?`<div class="pkh" style="margin-top:14px">Registros</div><table class="dt rt"><tr><th>Data</th><th>Acerto</th><th>Dica</th><th>Onde</th><th></th></tr>${R.map(r=>`<tr><td>${fmtD(r.date)}</td><td><b>${fmtN(r.pct)}%</b>${r.tt?` <span class="mut">(${r.ac}/${r.tt})</span>`:''}${r.al?`<div class="mut sm-t">${Object.entries(r.al).map(([id,v])=>{const a=A.find(x=>x.id===id);return a?esc(a.n)+' '+fmtN(v.pct)+'%':''}).filter(Boolean).join(' · ')}</div>`:''}</td><td>${esc(r.dica||'—')}</td><td>${esc(SRC[r.src]||'')}${r.obs?`<div class="mut sm-t">${esc(r.obs)}</div>`:''}</td><td style="white-space:nowrap">${r.al?'':`<button class="icb" data-re="${r.id}" title="Editar">✎</button>`}<button class="icb" data-rd="${r.id}" title="Apagar">✕</button></td></tr>`).join('')}</table>`:''}`,
     [{label:'Excluir programa',cls:'d',fn:()=>{confirmM('Excluir o programa “'+g.name+'” e seus registros?',()=>{del(g.id);after&&after()});}},{label:'Editar',fn:()=>progModal(g.patient,g,()=>{after&&after();progDetail(g,after)})},
      ...(R.length?[{label:'Baixar imagem',fn:async()=>{const u=await chartPng(progChart(g));download(safeName(g.name)+'.png',await (await fetch(u)).blob());return false}}]:[]),
      {label:'+ Registrar',cls:'p',fn:()=>recModal(g,null,()=>{after&&after();progDetail(g,after)})}],
     box=>{$$('[data-rd]',box).forEach(b=>b.onclick=()=>{g.recs=g.recs.filter(r=>r.id!==b.dataset.rd);put(g);after&&after();draw()});
-      $$('[data-re]',box).forEach(b=>b.onclick=()=>{closeModal();recModal(g,g.recs.find(r=>r.id===b.dataset.re),()=>{after&&after();progDetail(g,after)})})})};draw()}
-function chartsTab(B,p){const G=progsOf(p.id),PC=protCharts(p.id),FC=freqChart(p.id),FD=freqData(p.id);
+      $$('[data-re]',box).forEach(b=>b.onclick=()=>{closeModal();recModal(g,g.recs.find(r=>r.id===b.dataset.re),()=>{after&&after();progDetail(g,after)})});
+      $$('[data-as]',box).forEach(e=>e.onchange=()=>{const a=A.find(x=>x.id===e.dataset.as);a.st=e.value;if((a.st==='adq'||a.st==='man')&&!a.dA)a.dA=todayS();if(a.st==='treino'||a.st==='base')delete a.dA;put(g);after&&after();draw()});
+      $$('[data-ax]',box).forEach(b=>b.onclick=()=>{g.alvos=A.filter(x=>x.id!==b.dataset.ax);put(g);after&&after();draw()});
+      const add=()=>{const v=$('#alN',box).value.trim();if(!v)return;g.alvos=[...A,...splitAlvos(v)];put(g);after&&after();draw()};$('#alA',box).onclick=add;$('#alN',box).onkeydown=e=>{if(e.key==='Enter')add()}})};draw()}
+
+/* aplicar sessão: registro rápido tentativa a tentativa */
+function sessionModal(p,after){const G=progsOf(p.id).filter(g=>g.status==='ativo');
+  if(!G.length){toast('Cadastre ou crie programas a partir da avaliação primeiro.');return}
+  const T={};const key=(g,a)=>g.id+'|'+(a?a.id:'');
+  const tl=k=>{const t=T[k]||[];const i=t.filter(x=>x==='i').length;return {i,d:t.filter(x=>x==='d').length,e:t.filter(x=>x==='e').length,n:t.length,pct:t.length?Math.round(i/t.length*100):null}};
+  const rowH=(g,a)=>{const k=key(g,a),s=tl(k);return `<div class="ssr"><div class="ssn">${esc(a?a.n:'Programa todo')}${a&&a.st==='base'?' <span class="pill">linha de base</span>':''}</div>
+    <div class="ssb"><button class="ss i" data-t="i" data-k="${k}">✓<small>Indep.</small></button><button class="ss d" data-t="d" data-k="${k}">D<small>Com dica</small></button><button class="ss e" data-t="e" data-k="${k}">✗<small>Erro</small></button><button class="ss u" data-t="u" data-k="${k}" title="Desfazer">↶</button></div>
+    <div class="sst" data-st="${k}">${s.n?`<b>${s.pct}%</b><span>${s.i}/${s.n}</span>`:'<span class="mut">—</span>'}</div></div>`};
+  modal('Aplicar sessão – '+p.nome,`<div class="row wrap" style="gap:10px;margin-bottom:8px"><label class="sm-t">Data <input class="in" type="date" id="ssD" value="${todayS()}" style="width:auto;display:inline-block"></label><span class="sm-t mut">✓ acerto independente · D acerto com dica · ✗ erro ou sem resposta</span></div>
+    ${G.map(g=>{const A=(g.alvos||[]).filter(a=>a.st==='treino'||a.st==='base');return `<div class="ssg"><div class="row"><b class="sp">${esc(g.name)}</b><select class="in" data-dc="${g.id}" style="width:auto;min-height:34px;padding:4px 8px"><option value="">Dica mais usada…</option>${DICAS.slice(1).map(d=>`<option>${d}</option>`).join('')}</select></div>${(A.length?A:[null]).map(a=>rowH(g,a)).join('')}</div>`}).join('')}`,
+    [{label:'Cancelar'},{label:'Salvar sessão',cls:'p',fn:box=>{const date=$('#ssD',box).value||todayS();let n=0;const hit=[];
+      G.forEach(g=>{const A=(g.alvos||[]).filter(a=>a.st==='treino'||a.st==='base');const parts=(A.length?A:[null]).map(a=>[a,tl(key(g,a))]).filter(([,s])=>s.n);if(!parts.length)return;
+        const ac=parts.reduce((x,[,s])=>x+s.i,0),tt=parts.reduce((x,[,s])=>x+s.n,0);const r={id:uid(),date,src:'sessao',ac,tt,pct:Math.round(ac/tt*1000)/10,dica:$(`[data-dc="${g.id}"]`,box).value};
+        if(A.length){r.al={};parts.forEach(([a,s])=>r.al[a.id]={ac:s.i,tt:s.n,pct:s.pct})}g.recs=g.recs||[];g.recs.push(r);put(g);n++;
+        const N=g.critN||3,C=g.crit||80,R=recsOf(g);
+        if(A.length)A.forEach(a=>{if(a.st!=='treino')return;const L=R.filter(x=>x.al&&x.al[a.id]).slice(-N);if(L.length>=N&&L.every(x=>x.al[a.id].pct>=C))hit.push({g,a})});
+        else{const L=R.slice(-N);if(L.length>=N&&L.every(x=>x.pct>=C)&&g.status==='ativo')hit.push({g,a:null})}});
+      if(!n){toast('Nenhuma tentativa marcada.');return false}
+      toast(n+(n>1?' programas registrados.':' programa registrado.'));after&&after();if(hit.length)setTimeout(()=>critModal(hit,after),300)}}],
+    box=>{box.closest('.box')&&box.closest('.box').classList.add('wide');
+      $$('.ss',box).forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=T[k]=T[k]||[];if(b.dataset.t==='u')t.pop();else t.push(b.dataset.t);const s=tl(k);$(`[data-st="${k}"]`,box).innerHTML=s.n?`<b>${s.pct}%</b><span>${s.i}/${s.n}</span>`:'<span class="mut">—</span>'})})}
+function critModal(hit,after){modal('Critério atingido',`<p class="sm-t" style="margin-top:0">Estes alcançaram o critério nas últimas sessões. Marcar como adquiridos?</p>${hit.map((h,i)=>`<label class="row" style="gap:8px;margin:6px 0"><input type="checkbox" data-h="${i}" checked style="width:20px;height:20px"> <span><b>${esc(h.a?h.a.n:h.g.name)}</b>${h.a?` <span class="mut sm-t">· ${esc(h.g.name)}</span>`:' <span class="mut sm-t">· programa todo</span>'}</span></label>`).join('')}`,
+  [{label:'Agora não'},{label:'Marcar como adquiridos',cls:'p',fn:box=>{$$('[data-h]',box).forEach(c=>{if(!c.checked)return;const h=hit[+c.dataset.h];if(h.a){h.a.st='adq';h.a.dA=todayS()}else h.g.status='aprendido';put(h.g)});after&&after()}}])}
+
+/* PTI: plano terapêutico individual a partir dos programas */
+function makePTI(p){const G=progsOf(p.id).filter(g=>g.status!=='pausado');if(!G.length){toast('Este paciente ainda não tem programas.');return}
+  const by={};G.forEach(g=>{(by[g.area||'Outros']=by[g.area||'Outros']||[]).push(g)});
+  const secs=[{id:uid(),title:'Objetivo geral',html:''},...Object.entries(by).map(([a,L])=>({id:uid(),title:a,html:L.map(g=>`<p><b>${esc(g.name)}</b>${g.proto?' ('+esc(g.proto)+')':''}</p><ul>${g.obj?`<li>Objetivo: ${esc(g.obj)}</li>`:''}${g.start?`<li>Ponto de partida: ${esc(g.start)}</li>`:''}${g.crit?`<li>Critério: ${g.crit}% em ${g.critN||3} sessões seguidas</li>`:''}${(g.alvos||[]).length?`<li>Alvos: ${g.alvos.map(x=>esc(x.n)+' ('+ALST[x.st||'treino'][0].toLowerCase()+')').join('; ')}</li>`:''}</ul>`).join('')})),
+    {id:uid(),title:'Orientações à família',html:''},{id:uid(),title:'Reavaliação prevista',html:''}];
+  const r=put({id:uid(),type:'report',tpl:'pti',title:'Plano Terapêutico Individual – '+p.nome,meta:{data:todayS()},secs});linkReport(r,p);go('relatorios',r.id)}
+
+/* protocolos personalizados */
+const SCALES=[['0,0.5,1','0 / ½ / 1 (como o VB-MAPP)'],['0,1,2','0 / 1 / 2'],['0,1,2,3,4','0 a 4'],['0,1','Não / Sim (0 ou 1)'],['','Só a pontuação do domínio']];
+function protEditModal(c,after){c=c||{};const txt=(c.doms||[]).map(d=>d.n+(d.items&&d.items.length?': '+(d.items.every((x,i)=>!x||x===String(i+1))?d.items.length:d.items.join('; ')):'')).join('\n');
+  modal(c.name?'Editar protocolo':'Cadastrar protocolo',`<label class="f" style="margin-top:0">Nome do protocolo *</label><input class="in" name="n" value="${esc(c.name||'')}" placeholder="Ex.: Checklist da clínica">
+    <label class="f">Como cada item é pontuado</label><select class="in" name="sc">${opts(SCALES,(c.scale||[]).join(','))}</select>
+    <label class="f">Domínios, um por linha</label><textarea class="in" name="d" style="min-height:150px" placeholder="Comunicação: 10&#10;Social: Contato visual; Atenção compartilhada; Imitar o colega&#10;Autocuidados">${esc(txt)}</textarea>
+    <p class="sm-t mut">Depois dos dois-pontos, coloque quantos itens o domínio tem (ex.: <b>Comunicação: 10</b>) ou os nomes dos itens separados por ponto e vírgula.</p>`,
+    [...(c.name?[{label:'Excluir',cls:'d',fn:()=>{const k=cfg();k.protos=customProts().filter(p=>p!==c);saveCfg();after&&after()}}]:[]),{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{const n=val(box,'n');if(!n){toast('Dê um nome ao protocolo.');return false}
+      if(PROT_BASE.includes(n)&&!c.name){toast('Esse nome já existe na lista.');return false}
+      const scale=val(box,'sc')?val(box,'sc').split(',').map(Number):[];
+      const doms=val(box,'d').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [a,...b]=l.split(':');const rest=b.join(':').trim();const items=!rest?[]:/^\d+$/.test(rest)?[...Array(Math.min(+rest,100))].map((_,i)=>String(i+1)):rest.split(';').map(s=>s.trim()).filter(Boolean);return {n:a.trim(),items}});
+      if(!doms.length){toast('Escreva pelo menos um domínio.');return false}
+      if(scale.length&&!doms.some(d=>d.items.length)){toast('Informe os itens dos domínios, ou escolha “Só a pontuação do domínio”.');return false}
+      const k=cfg();k.protos=customProts();Object.assign(c,{name:n,scale,doms});if(!k.protos.includes(c))k.protos.push(c);saveCfg();after&&after()}}])}
+
+/* aba da pasta do paciente */
+function chartsTab(B,p){const G=progsOf(p.id),PC=protCharts(p.id),FC=freqChart(p.id),AC=acqChart(p.id),FD=freqData(p.id);
   const tot=FD.reduce((a,m)=>{Object.entries(m.c).forEach(([k,v])=>a[k]=(a[k]||0)+v);return a},{}),base=(tot.realizado||0)+(tot.falta||0)+(tot.reposicao||0);
-  B.innerHTML=`<div class="card"><h2>Resultado das avaliações</h2>${PC.length?`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px">${PC.map(c=>`<div class="chartbox">${chartSVG(c)}</div>`).join('')}</div>`
-      :'<div class="empty sm-t">Na Avaliação, escolha o protocolo e preencha “Pontuação por domínio”. Avaliação e reavaliações aparecem aqui lado a lado, e dali você já cria os programas.</div>'}</div>
-   <div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">Programas</h2><button class="btn sm p" id="pgNew">${ico('plus',14)} Programa</button></div>
-     ${G.length?`<div class="grid g3" style="margin-top:8px">${G.map(g=>{const R=recsOf(g),last=R[R.length-1];return `<div class="card pgc clk" data-pg="${g.id}"><div class="row" style="gap:6px"><b class="sp ell">${esc(g.name)}</b>${g.status&&g.status!=='ativo'?`<span class="pill">${esc(PSTAT[g.status])}</span>`:''}</div>
-       <div class="sm-t mut ell">${esc([g.area,g.proto,g.rid&&get(g.rid)?'avaliação de '+fmtS(evalDate(get(g.rid))):''].filter(Boolean).join(' · ')||' ')}</div>
+  const nA=G.flatMap(g=>g.alvos||[]),cnt=k=>nA.filter(a=>(a.st||'treino')===k).length;
+  B.innerHTML=`<div class="card"><h2>Resultado das avaliações</h2>${PC.length?`<div class="grid" style="grid-template-columns:1fr;gap:12px">${PC.map(c=>`<div class="chartbox">${chartSVG(c)}</div>`).join('')}</div>`
+      :'<div class="empty sm-t">Na Avaliação, escolha o protocolo e aplique (VB-MAPP e CARS marco a marco) ou preencha a pontuação por domínio. Avaliação e reavaliações aparecem aqui, e dali você já cria os programas.</div>'}</div>
+   <div class="card" style="margin-top:12px"><div class="row wrap"><h2 class="sp">Programas e alvos</h2><button class="btn sm" id="ptiB">${ico('relatorios',14)} Gerar PTI</button><button class="btn sm" id="pgNew">${ico('plus',14)} Programa</button><button class="btn sm p" id="ssB">${ico('tarefas',14)} Aplicar sessão</button></div>
+     ${nA.length?`<div class="row wrap" style="gap:6px;margin:6px 0 4px">${Object.entries(ALST).map(([k,[n,c]])=>`<span class="pill" style="background:${c}1A;color:${c}">${n}: <b>${cnt(k)}</b></span>`).join('')}</div>`:''}
+     ${G.length?`<div class="grid g3" style="margin-top:8px">${G.map(g=>{const R=recsOf(g),last=R[R.length-1],A=g.alvos||[];return `<div class="card pgc clk" data-pg="${g.id}"><div class="row" style="gap:6px"><b class="sp ell">${esc(g.name)}</b>${g.status&&g.status!=='ativo'?`<span class="pill">${esc(PSTAT[g.status])}</span>`:''}</div>
+       <div class="sm-t mut ell">${esc([g.area,g.proto,g.start?'início: '+g.start:''].filter(Boolean).join(' · ')||' ')}</div>
        <div class="chartbox mini">${R.length?chartSVG(Object.assign(progChart(g),{title:'',ylabel:''}),420,250):'<div class="empty sm-t">Sem registros</div>'}</div>
+       ${A.length?`<div class="sm-t">${A.filter(a=>a.st==='adq'||a.st==='man').length} de ${A.length} alvos adquiridos</div>`:''}
        <div class="row"><span class="sm-t sp">${last?`Último: <b>${fmtN(last.pct)}%</b> em ${fmtS(last.date)}`:''}</span><button class="btn sm" data-rg="${g.id}">+ Registrar</button></div></div>`}).join('')}</div>`
-      :'<div class="empty sm-t">Crie os programas a partir da avaliação (botão “Criar programas” na pontuação por domínio) ou aqui, um por um. Cada registro de % de acerto (na sessão, na supervisão ou na avaliação) vira um ponto no gráfico do programa.</div>'}</div>
+      :'<div class="empty sm-t">Crie os programas a partir da avaliação (botão “Criar programas” na pontuação) ou aqui, um por um, com seus alvos. Em “Aplicar sessão” você marca cada tentativa e o gráfico se atualiza sozinho.</div>'}</div>
+   ${AC?`<div class="card" style="margin-top:12px"><h2>Alvos adquiridos</h2><div class="chartbox">${chartSVG(AC)}</div></div>`:''}
    <div class="card" style="margin-top:12px"><h2>Frequência nos atendimentos</h2>${FC?`<div class="chartbox">${chartSVG(FC)}</div><p class="sm-t">Últimos 6 meses: <b>${tot.realizado||0}</b> realizados, <b>${tot.falta||0}</b> faltas, <b>${tot.cancelado||0}</b> cancelados, <b>${tot.reposicao||0}</b> reposições${base?` · presença de <b>${Math.round(((tot.realizado||0)+(tot.reposicao||0))/base*100)}%</b>`:''}.</p>`
       :'<div class="empty sm-t">Na agenda, toque em “Marcar presença” nos atendimentos deste paciente. Os números aparecem aqui por mês.</div>'}</div>`;
   $('#pgNew').onclick=()=>progModal(p.id,null,()=>render());
+  $('#ssB').onclick=()=>sessionModal(p,()=>render());
+  $('#ptiB').onclick=()=>makePTI(p);
   $$('[data-pg]',B).forEach(e=>e.onclick=()=>progDetail(get(e.dataset.pg),()=>render()));
   $$('[data-rg]',B).forEach(e=>e.onclick=ev=>{ev.stopPropagation();recModal(get(e.dataset.rg),null,()=>render())});
 }
+
 /* registro dos programas dentro da supervisão */
 function supProgBox(box,s){const draw=()=>{const p=get(s.patient);
   if(!p){box.innerHTML='<div class="mut sm-t">Escolha o paciente para registrar a % de acerto dos programas.</div>';return}
@@ -1525,6 +1649,7 @@ const TPL={
     secs:[['Pauta',''],['Discussão',''],['Decisões',''],['Responsáveis e prazos','']]},
   academico:{ic:'tAcad',n:'Trabalho acadêmico',meta:[['curso','Disciplina / curso'],['autor','Autor(a)'],['data','Data']],
     secs:[['Introdução',''],['Objetivos',''],['Método',''],['Resultados',''],['Discussão',''],['Considerações finais',''],['Referências','']]},
+  pti:{ic:'tAval',n:'Plano Terapêutico Individual',hidden:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['data','Data do plano','date'],['resp','Responsável técnico(a)']],secs:[['Objetivo geral','']]},
   branco:{ic:'tBlank',n:'Em branco',meta:[],secs:[['Seção 1','']]}
 };
 let RL={tab:'pastas',sem:false};
@@ -1610,12 +1735,11 @@ const PICKS={instrumentos:[
   ['Avaliação funcional e de preferências',['Registro ABC','FAST','QABF','MAS – Escala de Motivação','Análise funcional','Avaliação de preferência (pareada)','Avaliação de preferência (MSWO)','Avaliação de preferência (operante livre)']],
   ['Procedimentos',['Observação direta naturalística','Observação estruturada','Entrevista com a escola','Anamnese','Análise de documentos e laudos','Linha de base dos programas','Análise de vídeos','Visita domiciliar','Visita escolar']]
 ]};
-const PROTOCOLOS=['Observação direta','Portage','VB-MAPP','ABLLS-R','AFLS','Socially Savvy','Social Skills','IDADI','Outro'];
 const protName=x=>x.v==='Outro'?(x.o||'').trim():x.v;
 function secHtml(s){
   if(!s||!s.pick)return (s&&s.html)||'';
   if(s.pick==='protocolos'){const L=(s.prot||[]).map(protName).filter(Boolean);
-    const sc=(s.prot||[]).map(x=>{const v=Object.entries(x.sc||{}).filter(([,n])=>n!==''&&n!=null);return v.length?`<p><b>Pontuação – ${esc(protName(x))}:</b> ${v.map(([d,n])=>esc(d)+' '+fmtN(+n)).join('; ')}.</p>`:''}).join('');
+    const sc=(s.prot||[]).map(x=>{const v=Object.entries(x.sc||{}).filter(([,n])=>n!==''&&n!=null);const df=protDef(protName(x));return v.length?`<p><b>Pontuação – ${esc(protName(x))}:</b> ${v.map(([d,n])=>esc(d)+' '+fmtN(+n)+(x.mx&&x.mx[d]?'/'+fmtN(x.mx[d]):'')).join('; ')}.</p>`+(df&&df.total?`<p><b>Total:</b> ${fmtN(v.reduce((a,[,n])=>a+ +n,0))}</p>`:'')+(df&&x.it&&!df.total?`<p><b>Onde parou:</b> ${v.map(([d])=>esc(d)+' – '+esc(stopAt(df,x.it,d))).join('; ')}.</p>`:''):''}).join('');
     return (L.length?`<p><b>Protocolo${L.length>1?'s':''} avaliativo${L.length>1?'s':''}:</b> ${L.map(esc).join('; ')}.</p>`:'')+sc+(s.html||'')}
   const sel=s.sel||[],custom=cfg().picks||{},parts=[];
   (PICKS[s.pick]||[]).forEach(([g,opts],gi)=>{const all2=[...opts,...((custom[s.pick]||{})[gi]||[])];const chosen=all2.filter(o=>sel.includes(o));
@@ -1640,18 +1764,25 @@ function pickBox(box,s,onChange){
 function protBox(box,s,onChange){
   s.prot=s.prot&&s.prot.length?s.prot:[{v:'',o:''}];
   const draw=()=>{box.innerHTML=`<div class="pkh">Protocolo avaliativo</div>`+s.prot.map((x,i)=>`<div class="prow">
-      <select class="in" data-i="${i}"><option value="">Selecione o protocolo…</option>${PROTOCOLOS.map(o=>`<option${o===x.v?' selected':''}>${esc(o)}</option>`).join('')}</select>
+      <select class="in" data-i="${i}"><option value="">Selecione o protocolo…</option>${protList().map(o=>`<option${o===x.v?' selected':''}>${esc(o)}</option>`).join('')}</select>
       ${x.v==='Outro'?`<input class="in" data-o="${i}" placeholder="Nome do protocolo utilizado" value="${esc(x.o||'')}">`:''}
       ${s.prot.length>1?`<button class="icb" data-rm="${i}" title="Remover">✕</button>`:''}</div>${protName(x)&&x.v!=='Observação direta'?scoreBox(x,i):''}`).join('')+
-    `<button class="btn sm g" id="pAdd" style="margin-top:4px">+ Adicionar protocolo</button>`;
+    `<div class="row wrap" style="margin-top:4px"><button class="btn sm g" id="pAdd">+ Adicionar protocolo</button><button class="btn sm g" id="pNewP">Cadastrar protocolo da clínica</button></div>`;
     $$('select[data-i]',box).forEach(e=>e.onchange=()=>{const x=s.prot[+e.dataset.i];x.v=e.value;onChange();draw();if(x.v==='Outro')setTimeout(()=>$(`[data-o="${e.dataset.i}"]`,box)?.focus(),30)});
     $$('[data-o]',box).forEach(e=>e.oninput=()=>{s.prot[+e.dataset.o].o=e.value;onChange()});
     $$('[data-rm]',box).forEach(e=>e.onclick=()=>{s.prot.splice(+e.dataset.rm,1);onChange();draw()});
     $('#pAdd',box).onclick=()=>{s.prot.push({v:'',o:''});onChange();draw()};
+    $('#pNewP',box).onclick=()=>protEditModal(null,draw);
+    $$('[data-ap]',box).forEach(b=>b.onclick=()=>applyProtocol(s.prot[+b.dataset.ap],()=>{onChange();draw()}));
     $$('[data-sc]',box).forEach(e=>e.oninput=()=>{const[i,d]=[+e.dataset.sc,e.dataset.d];const x=s.prot[i];x.sc=x.sc||{};const t=e.value.replace(',','.').trim();if(t===''||isNaN(+t))delete x.sc[d];else x.sc[d]=+t;onChange();const n=$(`[data-scn="${i}"]`,box);if(n)n.textContent=Object.keys(x.sc).length||''});
     $$('[data-mkp]',box).forEach(b=>b.onclick=()=>progsFromEval(s,s.prot[+b.dataset.mkp]));
     $$('[data-dadd]',box).forEach(b=>b.onclick=()=>{const pn=protName(s.prot[+b.dataset.dadd]);modal('Novo domínio – '+pn,`<input class="in" name="d" placeholder="Nome do domínio ou área"><p class="sm-t mut">Fica salvo para as próximas avaliações com ${esc(pn)}.</p>`,[{label:'Cancelar'},{label:'Adicionar',cls:'p',fn:mb=>{const v=val(mb,'d');if(!v)return false;const c=cfg();c.doms=c.doms||{};const a=c.doms[pn]=c.doms[pn]||[];if(!domsOf(pn).includes(v))a.push(v);saveCfg();draw();setTimeout(()=>{const d=$(`details[data-sd="${b.dataset.dadd}"]`,box);if(d)d.open=true},20)}}])})};
-  const scoreBox=(x,i)=>{const pn=protName(x),D=[...new Set([...domsOf(pn),...Object.keys(x.sc||{})])],n=Object.keys(x.sc||{}).length;
+  const scoreBox=(x,i)=>{const pn=protName(x),df=protDef(pn);
+    if(df){const st=domStats(df,x.it||{}),D=Object.keys(st).filter(d=>st[d].n),n=Object.values(x.it||{}).length;
+      return `<div class="scb"><div class="row wrap" style="gap:8px"><b class="sp" style="font-size:14px">${ico('graficos',15)} ${esc(pn)}: ${n?`${n} de ${df.items.length} ${df.unit}s pontuados`:'ainda não aplicado'}</b><button class="btn sm p" data-ap="${i}">${n?'Continuar aplicação':'Aplicar '+df.unit+' a '+df.unit}</button></div>
+        ${D.length?`<table class="dt rt"><tr><th>Domínio</th><th>Pontos</th><th>Onde parou</th></tr>${D.map(d=>`<tr><td>${esc(d)}</td><td>${fmtN(st[d].sum)} / ${fmtN(st[d].max)}</td><td class="sm-t">${esc(stopAt(df,x.it,d))}</td></tr>`).join('')}</table>
+        <div class="row wrap" style="margin-top:8px"><button class="btn sm p" data-mkp="${i}">${ico('plus',14)} Criar programas desta avaliação</button></div>`:''}</div>`}
+    const D=[...new Set([...domsOf(pn),...Object.keys(x.sc||{})])],n=Object.keys(x.sc||{}).length;
     return `<details class="scb" data-sd="${i}"${n?' open':''}><summary>${ico('graficos',15)} Pontuação por domínio <span class="pill" data-scn="${i}">${n||''}</span> <span class="mut sm-t">(vira gráfico na pasta do paciente)</span></summary>
       <div class="scg">${D.map(d=>`<label><span>${esc(d)}</span><input class="in" inputmode="decimal" data-sc="${i}" data-d="${esc(d)}" value="${esc((x.sc||{})[d]??'')}"></label>`).join('')}</div>
       <div class="row wrap"><button class="btn sm g" data-dadd="${i}">+ Domínio</button><button class="btn sm p" data-mkp="${i}">${ico('plus',14)} Criar programas desta avaliação</button></div></details>`};
@@ -1759,6 +1890,7 @@ const CTPL={
 const niceMax=v=>{if(v<=0)return 10;const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p};
 const fmtN=v=>Number.isInteger(v)?String(v):(Math.round(v*10)/10).toString().replace('.',',');
 function chartSVG(c,W=800,H=450){
+  if(c.raw)return c.raw(W,H);
   const S=c.series||[],lab=c.labels||[],pal=c.pal||PAL;const e=esc;
   let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="system-ui,Segoe UI,Roboto,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
   o+=`<text x="${W/2}" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#1E2333">${e(c.title||'')}</text>`;
@@ -2356,6 +2488,7 @@ VIEWS.config=(m)=>{
      <p class="sm-t">Avisos no tablet: <b>${perm==='granted'?'ativados ✓':perm==='denied'?'bloqueados':'desativados'}</b></p>
      <div class="row wrap"><button class="btn p sm" id="nA" ${perm==='granted'?'disabled':''}>Ativar avisos</button><button class="btn sm" id="nT">Testar aviso</button></div>
      <div class="info" style="margin-top:12px">Para receber por e-mail, salve os compromissos no Google Agenda e ative “Notificação por e-mail” lá. <button class="btn sm" id="gH" style="margin-top:8px">Ver como configurar</button></div></div>
+   <div class="card"><h2>Protocolos da clínica</h2><p class="sm-t">Cadastre protocolos próprios, com domínios e itens, para aplicar nas avaliações e gerar gráficos.</p>${customProts().length?`<div class="row wrap" style="gap:6px;margin-bottom:8px">${customProts().map((p,i)=>`<button class="chip" data-cp="${i}">${esc(p.name)}</button>`).join('')}</div>`:''}<button class="btn sm" id="cpN">${ico('plus',14)} Cadastrar protocolo</button></div>
    <div class="card"><h2>Lixeira</h2><p class="sm-t">Itens excluídos ficam ${TRASH_DAYS} dias na lixeira antes de sumirem de vez.</p><button class="btn sm" id="trB">Abrir lixeira${nT?` (${nT})`:''}</button></div>
    <div class="card"><h2>Privacidade</h2><ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com bloqueio de tela.</li><li>Guarde o código de recuperação do PIN em papel, em local seguro.</li><li>Registros psicológicos devem ser guardados por no mínimo 5 anos (Resolução CFP 01/2009): mantenha os backups.</li></ul>
      <button class="btn d sm" id="wipe" style="margin-top:14px">Apagar todos os dados</button></div>
@@ -2366,6 +2499,7 @@ VIEWS.config=(m)=>{
   $('#idLogoX')&&($('#idLogoX').onclick=()=>{c.logo='';c.docCor='';saveCfg();render()});$('#idSigX')&&($('#idSigX').onclick=()=>{delete c.sig;saveCfg();render()});
   $('#idSigOn')&&($('#idSigOn').onchange=e=>{c.sigOn=e.target.checked;saveCfg()});
   $('#idTest').onclick=sampleDoc;
+  $('#cpN').onclick=()=>protEditModal(null,()=>render());$$('[data-cp]',m).forEach(b=>b.onclick=()=>protEditModal(customProts()[+b.dataset.cp],()=>render()));
   $('#nA').onclick=askNotif;$('#nT').onclick=()=>notify('Teste de lembrete','Se você está vendo isto, os avisos funcionam!');
   $('#gH').onclick=()=>{cfg().gcalDone=false;sendToGcalHelp()};
   $('#bS').onclick=()=>exportBackup(false,true);$('#bA').onclick=()=>exportBackup(false);$('#bF').onclick=()=>exportBackup(true,true);
