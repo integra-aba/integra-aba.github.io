@@ -626,7 +626,7 @@ async function getFile(id){if(!S.idb)return S.memFiles.get(id);const b=await idb
 async function delFile(id){if(!S.idb){S.memFiles.delete(id);return}await idbReq('files','readwrite',s=>s.delete(id))}
 const all=t=>[...S.items.values()].filter(i=>i.type===t&&!i.deleted);
 const get=id=>{const i=S.items.get(id);return i&&!i.deleted?i:undefined};
-function cfg(){let c=get('settings');if(!c){c={id:'settings',type:'settings',nome:'Kauane Dias',clinica:'',fired:{},lastBackup:0,gcalDone:false};S.items.set(c.id,c)}return c}
+function cfg(){let c=get('settings');if(!c){c={id:'settings',type:'settings',nome:'',clinica:'',fired:{},lastBackup:0,gcalDone:false};S.items.set(c.id,c)}return c}
 function saveCfg(){put(cfg())}
 
 /* =================== constantes =================== */
@@ -673,6 +673,7 @@ if(V2)document.documentElement.classList.add('v2','v2-'+V2);
 const PX=true;
 if(PX)document.documentElement.classList.add('px');
 function setupCard(c){const it=[
+   ['pacientes','Personalizar o app','Seu nome, clínica, logo, assinatura e tema.',!!c.nome,'bnI','Personalizar'],
    ['bell','Ativar avisos da agenda','Lembretes no tablet antes de cada compromisso.',!('Notification' in window)||Notification.permission!=='default','bnN','Ativar'],
    ['lock','Proteger com PIN','Os dados dos pacientes ficam bloqueados por senha.',lockOn(),'bnP','Criar PIN'],
    ['download','Fazer cópia de segurança','Guarde uma cópia no Drive de vez em quando.',Date.now()-(c.lastBackup||0)<7*864e5,'bnB','Fazer agora']];
@@ -936,7 +937,7 @@ function homeCompleto(m){
   $$('[data-q]',m).forEach(b=>b.onclick=()=>{const q=b.dataset.q;
     if(q==='tarefas')taskModal(null,()=>render(),{due:t});else if(q==='caderno'){const n=newNote();go('caderno',n.id)}else if(q==='relatorios')newReportModal();else if(q==='slides'){go('slides');setTimeout(newDeckModal,50)}else eventModal(null,{date:t,kind:q},()=>render())});
   $('#bnN')&&($('#bnN').onclick=askNotif);
-  $('#bnB')&&($('#bnB').onclick=()=>exportBackup(false,true));$('#bnP')&&($('#bnP').onclick=pinSetupModal);
+  $('#bnB')&&($('#bnB').onclick=()=>exportBackup(false,true));$('#bnI')&&($('#bnI').onclick=()=>go('config'));$('#bnP')&&($('#bnP').onclick=pinSetupModal);
   clearInterval(homeTimer);homeTimer=setInterval(()=>{if(route().v==='inicio'&&!$('#modal').classList.contains('on')&&!document.hidden)render();else if(route().v!=='inicio')clearInterval(homeTimer)},60000);
 }
 /* ---- formatos alternativos do Início ---- */
@@ -965,7 +966,7 @@ function homeHead(c,extra){const h=new Date().getHours(),t=todayS();const sau=h<
   if(V2)banners=setupCard(c);
   return `<div class="hhd"><div class="sp"><div class="stripe" style="width:120px;margin-bottom:12px"></div><h1>${sau}${c.nome?', '+esc(c.nome.split(' ')[0]):''}!</h1>
     <p class="sub" style="margin:2px 0 0">${esc(fmtLong(t).replace(/^./,x=>x.toUpperCase()))}${extra?' · '+esc(extra):''}</p></div></div>${banners}`}
-function bindHead(m){$('#bnN',m)&&($('#bnN',m).onclick=askNotif);$('#bnB',m)&&($('#bnB',m).onclick=()=>exportBackup(false,true));$('#bnP',m)&&($('#bnP',m).onclick=pinSetupModal)}
+function bindHead(m){$('#bnI',m)&&($('#bnI',m).onclick=()=>go('config'));$('#bnN',m)&&($('#bnN',m).onclick=askNotif);$('#bnB',m)&&($('#bnB',m).onclick=()=>exportBackup(false,true));$('#bnP',m)&&($('#bnP',m).onclick=pinSetupModal)}
 function homeFoco(m){
   const c=cfg(),t=todayS(),now=new Date(),hoje=itemsOn(t),nx=nextOcc();
   const tk=all('task').filter(x=>!x.done&&x.due&&x.due<=t).sort(taskSort);
@@ -4714,7 +4715,7 @@ async function syncNow(){
     for(let i=0;i<ids.length;i+=40){const part=ids.slice(i,i+40),rows=[];
       for(const id of part){const it=S.items.get(id);
         if(!it)rows.push({user_id:uid_,id,updated:Date.now(),gone:true,data:null});
-        else{let x=it;if(id==='settings'){x=Object.assign({},it);LOCAL_CFG.forEach(k=>delete x[k])}rows.push({user_id:uid_,id,updated:it.updated||Date.now(),gone:false,data:await encItem(x)})}}
+        else{let x=it;if(id==='settings'){x=Object.assign({},it);LOCAL_CFG.forEach(k=>delete x[k])}rows.push({user_id:uid_,id,updated:it.updated||0,gone:false,data:await encItem(x)})}}
       await sbFetch('/rest/v1/items?on_conflict=user_id,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
       part.forEach(id=>dirty.delete(id));saveDirty()}
     // 4) arquivos (PDFs, vídeos, imagens de estudo)
@@ -4785,7 +4786,7 @@ function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.h
 (async function boot(){
   await idbOpen();
   if(!S.idb)toast('Atenção: este navegador não deixou guardar dados. Abra pelo Chrome.',8000);
-  await loadAll();cfg();authFromHash();applyTheme();migrateDomNames();purgeTrash();trackActivity();checkSession();defaultLogo();
+  await loadAll();cfg();authFromHash();applyTheme();migrateDomNames();purgeTrash();trackActivity();checkSession();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   render();checkReminders();setInterval(checkReminders,20000);startSync();
