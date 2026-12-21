@@ -40,6 +40,16 @@ Gerar os gráficos sozinhos, sem precisar montar do zero.
   - para quem serve a frequência (supervisão, convênio, família);
   - se ela atende ou coordena a agenda da equipe.
 
+## Acesso em vários aparelhos (Supabase): depois dos blocos
+Decidido: só a Kauane no teste, em tablet, celular, computador da clínica e computador de casa. Depois, abrir para outros usuários, cada um com conta e dados próprios.
+- Banco: Supabase, região São Paulo. Estrutura pronta em `supabase/schema.sql`.
+- Login por e-mail e senha, mais o PIN para o desbloqueio rápido.
+- Dados criptografados no aparelho antes de subir. Cada conta só vê os próprios dados (Row Level Security).
+- Funciona sem internet e sincroniza quando a conexão volta. Os dados atuais do tablet sobem no primeiro login.
+- Vídeos como link, por causa do limite de 1 GB de arquivos no plano gratuito.
+- Antes de abrir para outros usuários: termos de uso e política de privacidade (LGPD) e plano pago, para o projeto não pausar.
+- Falta: o Matheus criar o projeto, rodar o `schema.sql` e passar a Project URL e a chave anon.
+
 ## Outras ideias oferecidas
 - Seleção rápida também em "Estratégias e procedimentos" (Evolução): reforçamento, DTT, NET, modelagem…
 - Campo de paciente também no tipo "Supervisão" da agenda.
