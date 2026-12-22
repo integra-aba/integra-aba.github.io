@@ -46,9 +46,11 @@ button{cursor:pointer}
 /* decoração de fundo dos temas */
 html[class*=deco-] #side{position:relative;z-index:5}
 /* temas com ilustração: a arte fica num banner próprio, acima da logo e do nome (nada por cima do desenho) */
-html[class*=deco-] #side .brand{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:0 12px 12px!important;background:var(--card)!important;overflow:hidden;position:relative}
+@media (min-width:901px){#side{overflow-y:auto;overflow-x:hidden}#side>*{flex-shrink:0}}
+html[class*=deco-] #side .brand{flex:none;display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:0 12px 12px!important;background:var(--card)!important;overflow:hidden;position:relative}
 html[class*=deco-] #side .brand::before{content:"";grid-column:1/-1;display:block;margin:0 -12px 2px;aspect-ratio:12/7;background:var(--hdr);background-size:cover!important;background-position:center bottom!important;background-repeat:no-repeat!important}
 html[class*=deco-] #side .brand>div,html[class*=deco-] #side .brand .lg{box-shadow:none!important}
+@media (max-height:760px){html[class*=deco-] #side .brand::before{aspect-ratio:2/1}}
 html[class*=deco-] #side .brand>div{background:none!important;padding:0!important}
 .deco-sombrio body{background:radial-gradient(ellipse at 50% 120%,rgba(120,10,25,.45),transparent 60%),var(--bg)}
 .deco-sombrio #main{position:relative}
@@ -1089,10 +1091,9 @@ const PATK=['atendimento','pais','supervisao'];
 function eventModal(ev,pre={},after){
   const isNew=!ev;const e=Object.assign({},ev||{kind:pre.kind||'reuniao',date:pre.date||todayS(),start:'09:00',end:'10:00',remind:'30',rep:'none',patient:pre.patient||''},pre.draft||{});
   const pn=e.patient&&get(e.patient)?get(e.patient).nome:'';
-  const rec=!isNew&&e.rep&&e.rep!=='none';const ATP=atPicker(e.ats);const sentAts=(e.ats||[]).map(get).filter(a=>a&&!a.deleted&&a.wa);
+  const rec=!isNew&&e.rep&&e.rep!=='none';const ATP=atPicker(e.ats);
   modal(isNew?'Novo compromisso':'Editar compromisso',`
-    ${!isNew&&sentAts.length?`<div class="card" style="padding:12px;margin:0 0 6px;background:var(--soft);box-shadow:none"><b>${ico('wa',16)} Lembrar as ATs no WhatsApp</b><div class="sm-t mut">Abre o WhatsApp com a mensagem pronta. É só tocar em enviar.</div>
-      <div class="row wrap" style="gap:6px;margin-top:8px">${sentAts.map(a=>`<a class="btn sm" style="background:#25D366;border-color:#25D366;color:#fff;text-decoration:none" target="_blank" rel="noopener" data-wa="${a.id}" href="${waRemind(e,a,pre.occ)}">${esc(a.nome)}</a>`).join('')}</div></div>`:''}
+
     <label class="f">Tipo</label><select class="in" name="kind">${opts(Object.entries(TYPES).map(([k,v])=>[k,v.n]),e.kind)}</select>
     <div id="evPW" ${PATK.includes(e.kind)?'':'hidden'}><label class="f">Paciente</label><div class="acw"><input class="in" id="evPat" placeholder="Digite o nome do paciente" value="${esc(pn)}"></div><div class="plink" id="evPl"></div></div>
     <label class="f">Título</label><input class="in" name="title" value="${esc(e.title||'')}" placeholder="Ex.: Reunião de equipe, Atendimento – Lucas">
@@ -1114,7 +1115,8 @@ function eventModal(ev,pre={},after){
     {label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}},
     {label:'Cancelar'},
     {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;it.ats=ATP.value();put(it);after&&after();
-      const W=it.ats.map(get).filter(a=>a&&a.wa);if(isNew&&W.length)setTimeout(()=>modal('Avisar as ATs agora?',`<p>Mande o lembrete pelo WhatsApp. Cada botão abre a conversa com a mensagem pronta.</p><div class="row wrap" style="gap:6px">${W.map(a=>`<a class="btn sm" style="background:#25D366;border-color:#25D366;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="${waRemind(it,a)}">${esc(a.nome)}</a>`).join('')}</div><p class="sm-t mut">Também dá para avisar depois, abrindo o compromisso na agenda.</p>`,[{label:'Agora não'}]),0);else toast('Compromisso salvo.')}}
+      const W=it.ats.map(get).filter(Boolean);remSoon();
+      toast(W.length?(syncing()?`Compromisso salvo. ${W.filter(a=>a.email).length} AT(s) recebem lembrete por e-mail no dia, às ${remHour()}h.`+(W.some(a=>!a.email)?' Falta e-mail de: '+W.filter(a=>!a.email).map(a=>a.nome).join(', ')+'.':''):'Compromisso salvo. Para mandar lembretes por e-mail às ATs, entre na conta na nuvem (Ajustes).'):'Compromisso salvo.',W.length?7000:3000)}}
   ],box=>{
     box._ev=ev;box._pre=pre;box._after=after;ATP.mount(box);
     const pw=$('#evPW',box),pin=$('#evPat',box),ttl=$('[name=title]',box),kd=$('[name=kind]',box),pl=$('#evPl',box);
@@ -4830,7 +4832,8 @@ async function syncNow(){
       else await sbFetch(path,{method:'POST',headers:{'Content-Type':'application/octet-stream','x-upsert':'true'},body:await encBlob(b)});
       fdirty.delete(id);saveDirty()}
     SY.last=Date.now();lsS('iaba_sylast',String(SY.last));
-    if(changed){updBadges();if(!document.querySelector('.modal-bg,.mbg')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement?.isContentEditable))render();if(got&&SY.first)toast(got+' itens trazidos da nuvem.')}
+    if(Date.now()-Number(localStorage.getItem('iaba_remrun')||0)>6*3600000)remSoon();
+    if(changed){remSoon();updBadges();if(!document.querySelector('.modal-bg,.mbg')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement?.isContentEditable))render();if(got&&SY.first)toast(got+' itens trazidos da nuvem.')}
   }catch(e){SY.err=navigator.onLine?'Não consegui sincronizar agora. Tento de novo em instantes.':'Sem internet. Sincroniza quando voltar.';console.warn('sync',e)}
   finally{SY.busy=false;SY.first=false;syncUI();if(SY.again){SY.again=false;syncSoon(500)}}
 }
@@ -4885,17 +4888,19 @@ const atsReg=()=>all('at').filter(a=>!a.deleted).sort((a,b)=>a.nome.localeCompar
 const waNum=s=>{let d=String(s||'').replace(/\D/g,'');if(!d)return '';if(d.length<=11)d='55'+d;return d};
 const fmtTel=s=>{const d=String(s||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:s||''};
 function atsModal(){const draw=()=>{const L=atsReg();
-  modal('Equipe de ATs',`<p class="sm-t mut" style="margin-top:0">Cadastre as ATs com o WhatsApp para mandar lembretes de supervisões e reuniões.</p>
-    <div id="atL">${L.length?L.map(a=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--ln)"><span class="sp"><b>${esc(a.nome)}</b><div class="sm-t mut">${a.wa?esc(fmtTel(a.wa)):'sem WhatsApp'}</div></span>
+  modal('Equipe de ATs',`<p class="sm-t mut" style="margin-top:0">Cadastre as ATs com o e-mail. Quem for marcada num compromisso recebe um lembrete automático por e-mail no dia, às ${remHour()}h.</p>
+    <div id="atL">${L.length?L.map(a=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--ln)"><span class="sp"><b>${esc(a.nome)}</b><div class="sm-t mut">${a.email?esc(a.email):'<span style="color:var(--red)">sem e-mail</span>'}${a.wa?' · '+esc(fmtTel(a.wa)):''}</div></span>
       <button class="btn sm" data-ate="${a.id}">Editar</button><button class="btn sm d" data-atx="${a.id}" aria-label="Remover">${ico('trash',15)}</button></div>`).join(''):'<p class="mut">Nenhuma AT cadastrada ainda.</p>'}</div>
     <div class="card" style="margin-top:12px;padding:12px;background:var(--soft);box-shadow:none"><b id="atFt">Nova AT</b><input type="hidden" id="atId">
-      <div class="two"><div><label class="f">Nome</label><input class="in" id="atN" placeholder="Nome da AT"></div><div><label class="f">WhatsApp</label><input class="in" id="atW" type="tel" inputmode="tel" placeholder="(34) 99999-9999"></div></div>
+      <div class="two"><div><label class="f">Nome</label><input class="in" id="atN" placeholder="Nome da AT"></div><div><label class="f">E-mail</label><input class="in" id="atE" type="email" inputmode="email" placeholder="nome@email.com"></div></div>
+      <label class="f">WhatsApp (opcional)</label><input class="in" id="atW" type="tel" inputmode="tel" placeholder="(34) 99999-9999">
       <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn p sm" id="atS">${ico('plus',15)} Salvar AT</button></div></div>`,[{label:'Fechar'}],box=>{
-    $('#atS',box).onclick=()=>{const n=$('#atN',box).value.trim(),w=$('#atW',box).value.trim(),id=$('#atId',box).value;if(!n){toast('Digite o nome da AT.');return}
+    $('#atS',box).onclick=()=>{const n=$('#atN',box).value.trim(),w=$('#atW',box).value.trim(),em=$('#atE',box).value.trim().toLowerCase(),id=$('#atId',box).value;if(!n){toast('Digite o nome da AT.');return}
+      if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Confira o e-mail da AT.');return}
       if(w&&waNum(w).length<12){toast('Confira o WhatsApp, com DDD.');return}
       if(!id&&atsReg().some(a=>norm(a.nome)===norm(n))){toast('Já existe uma AT com esse nome.');return}
-      const it=id?get(id):{id:uid(),type:'at'};it.nome=n;it.wa=waNum(w);put(it);toast('AT salva.');draw()};
-    $$('[data-ate]',box).forEach(b=>b.onclick=()=>{const a=get(b.dataset.ate);$('#atId',box).value=a.id;$('#atN',box).value=a.nome;$('#atW',box).value=fmtTel(a.wa);$('#atFt',box).textContent='Editar AT';$('#atN',box).focus()});
+      const it=id?get(id):{id:uid(),type:'at'};it.nome=n;it.email=em;it.wa=waNum(w);put(it);toast('AT salva.');remSoon();draw()};
+    $$('[data-ate]',box).forEach(b=>b.onclick=()=>{const a=get(b.dataset.ate);$('#atId',box).value=a.id;$('#atN',box).value=a.nome;$('#atE',box).value=a.email||'';$('#atW',box).value=fmtTel(a.wa);$('#atFt',box).textContent='Editar AT';$('#atN',box).focus()});
     $$('[data-atx]',box).forEach(b=>b.onclick=()=>{const a=get(b.dataset.atx);confirmM('Remover '+a.nome+' da equipe? Os registros antigos continuam com o nome dela.',()=>{del(a.id);setTimeout(draw,0)},'Remover');});
     const w=$('#atW',box);w.oninput=()=>{const d=w.value.replace(/\D/g,'').slice(0,11);w.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d}})};
   draw()}
@@ -4903,11 +4908,34 @@ function evWhen(e,ds){const d=parseD(ds||e.date);return `${['domingo','segunda-f
 function waRemind(e,a,ds){const nm=(cfg().nome||'').split(' ')[0];const pp=e.patient&&get(e.patient);const tp=(TYPES[e.kind]||{}).n||'Compromisso';
   const txt=`Olá, ${a.nome.split(' ')[0]}! Lembrete: ${pp?tp+' – '+pp.nome:(e.title||tp)}, ${evWhen(e,ds)}${e.place?', em '+e.place:''}.${nm?'\n'+nm:''}`;
   return `https://wa.me/${a.wa}?text=${encodeURIComponent(txt)}`}
-function atPicker(sel){const st=new Set(sel||[]);return{html:`<label class="f">ATs que participam</label><div id="evAts" class="row wrap" style="gap:6px"></div>`,
+function atPicker(sel){const st=new Set(sel||[]);return{html:`<label class="f">ATs que participam <span class="mut" style="font-weight:400">· recebem lembrete por e-mail no dia</span></label><div id="evAts" class="row wrap" style="gap:6px"></div>`,
   mount(box){const F=$('#evAts',box);const draw=()=>{const L=atsReg();F.innerHTML=L.map(a=>`<button type="button" class="chip${st.has(a.id)?' on':''}" data-ap="${a.id}">${esc(a.nome)}</button>`).join('')+`<button type="button" class="chip" id="evAtM">${ico('plus',13)} ${L.length?'Gerenciar ATs':'Cadastrar ATs'}</button>`;
     $$('[data-ap]',F).forEach(b=>b.onclick=()=>{st.has(b.dataset.ap)?st.delete(b.dataset.ap):st.add(b.dataset.ap);draw()});
     $('#evAtM',F).onclick=()=>{const d=draftEv(box);d.ats=[...st];const ev0=box._ev,pre0=box._pre,af=box._after;atsModal();const ob=new MutationObserver(()=>{if(!$('#modal.on')){ob.disconnect();eventModal(ev0,Object.assign({},pre0,{draft:Object.assign(d,{patient:box.dataset.pid})}),af)}});ob.observe($('#modal'),{attributes:true})}};draw()},
   value:()=>[...st].filter(id=>get(id))}}
+
+/* =================== LEMBRETES POR E-MAIL PARA AS ATs ===================
+   O app agenda na nuvem (tabela reminders) um e-mail por AT e por dia de compromisso, para as próximas semanas.
+   Um robô no Gmail do suporte (Google Apps Script) envia os que vencem. Só o lembrete vai sem criptografia. */
+const remHour=()=>cfg().remHour||7;let REMT=null;
+function remSoon(){if(!syncing()||REMT)return;REMT=setTimeout(()=>{REMT=null;scheduleReminders()},4000)}
+async function scheduleReminders(){if(!syncing()||!navigator.onLine)return;
+  try{const now=new Date(),H=remHour(),days=35,want=new Map(),me=cfg(),from=me.nome||'Integra ABA';
+    const evs=all('event').filter(e=>!e.deleted&&(e.ats||[]).length);
+    for(let i=0;i<=days;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+      for(const e of evs){if(!occursOn(e,ds))continue;const start=e.allday?new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59):new Date(d.getFullYear(),d.getMonth(),d.getDate(),...(e.start||'00:00').split(':').map(Number));
+        if(start<now)continue;let at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),H,0);if(at<now)at=new Date(now.getTime()+60000);
+        const pp=e.patient&&get(e.patient),tp=(TYPES[e.kind]||{}).n||'Compromisso',what=pp?tp+' – '+pp.nome:(e.title||tp);
+        for(const a of e.ats.map(get).filter(a=>a&&!a.deleted&&a.email)){
+          const subject=`Lembrete: ${what} – ${e.allday?'hoje':'hoje às '+e.start}`;
+          const body=`Olá, ${a.nome.split(' ')[0]}!\n\nLembrete do compromisso de hoje:\n\n${what}\n${evWhen(e,ds).replace(/^./,c=>c.toUpperCase())}${e.end&&!e.allday?' até '+e.end:''}${e.place?'\nLocal: '+e.place:''}\n\nAté lá,\n${from}${me.prof?'\n'+me.prof:''}`;
+          const key=[e.id,ds,a.id].join('|');want.set(key,{ev_key:key,to_email:a.email,send_at:at.toISOString(),subject,body,from_name:from,reply_to:(SBS.user.email||'')})}}}
+    const r=await sbFetch('/rest/v1/reminders?select=id,ev_key,to_email,send_at,subject,body&sent_at=is.null');if(!r.ok)return;const have=await r.json();
+    const del_=[],keep=new Set();for(const x of have){const w=want.get(x.ev_key);if(w&&w.to_email===x.to_email&&w.subject===x.subject&&w.body===x.body&&Math.abs(new Date(w.send_at)-new Date(x.send_at))<120000)keep.add(x.ev_key);else del_.push(x.id)}
+    if(del_.length)await sbFetch('/rest/v1/reminders?id=in.('+del_.join(',')+')',{method:'DELETE'});
+    const add=[...want.values()].filter(w=>!keep.has(w.ev_key)).map(w=>Object.assign({user_id:SBS.user.id},w));
+    for(let i=0;i<add.length;i+=100)await sbFetch('/rest/v1/reminders?on_conflict=user_id,ev_key',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(add.slice(i,i+100))});
+    lsS('iaba_remrun',String(Date.now()))}catch(e){console.warn('lembretes',e)}}
 /* =================== DIAGNÓSTICO DO PACIENTE =================== */
 const DX_TIPOS=[['hip','Hipótese diagnóstica'],['fech','Diagnóstico fechado'],['na','Não se aplica']];
 const DX_LISTA=['Transtorno do Espectro Autista (TEA)','Transtorno do Déficit de Atenção e Hiperatividade (TDAH)','Transtorno Opositivo Desafiador (TOD)','Deficiência Intelectual (DI)','Atraso Global do Desenvolvimento (AGD)','Atraso de Fala e Linguagem','Transtorno do Desenvolvimento da Linguagem (TDL)','Apraxia de Fala na Infância','Transtorno dos Sons da Fala (TSF)','Transtorno do Desenvolvimento da Coordenação (TDC)','Transtorno de Aprendizagem','Dislexia','Discalculia','Síndrome de Down','Paralisia Cerebral','Epilepsia','Microcefalia','Transtorno de Ansiedade','Transtorno Depressivo','Transtorno Obsessivo-Compulsivo (TOC)','Hipersensibilidade Sensorial','Hipossensibilidade Sensorial','Alterações do Processamento Sensorial','Seletividade Alimentar','Deficiência Auditiva','Deficiência Visual'].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -4940,7 +4968,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=71;let UPD=null;
+const APP_VER=72;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
