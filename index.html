@@ -54,6 +54,7 @@ html[class*=deco-] #side .brand{flex:none;display:grid!important;grid-template-c
 html[class*=deco-] #side .brand::before{content:"";grid-column:1/-1;display:block;margin:0 -12px 2px;aspect-ratio:12/7;background:var(--hdr);background-size:cover!important;background-position:center bottom!important;background-repeat:no-repeat!important}
 html[class*=deco-] #side .brand>div,html[class*=deco-] #side .brand .lg{box-shadow:none!important}
 @media (max-height:760px){html[class*=deco-] #side .brand::before{aspect-ratio:2/1}}
+@media (max-width:900px){html[class*=deco-] #side .brand{display:none!important}}
 html[class*=deco-] #side .brand>div{background:none!important;padding:0!important}
 .deco-sombrio body{background:radial-gradient(ellipse at 50% 120%,rgba(120,10,25,.45),transparent 60%),var(--bg)}
 .deco-sombrio #main{position:relative}
@@ -172,6 +173,16 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 [data-iid],[data-m],[data-mat],[data-n],[data-note],[data-p],[data-r],[data-rel],[data-sv],[data-d],[data-pg],.card[data-c]{-webkit-touch-callout:none}
 .lp-hold{transform:scale(.98);transition:transform .2s}
 
+
+/* ajustes da varredura */
+.dark .reped{--ac:#0B4DA8;--ac2:#E6EEFA;--tx:#1E2333;--mut:#6B7280;--ln:#E5E7EB;--soft:#F3F4F6;--in:#fff;--card:#fff;color:#1E2333}
+.dark .dxchip{color:#0B1220}.dark .dxchip button{color:#0B1220;background:rgba(0,0,0,.12)}
+.dark a:not(.btn):not(.supb){color:var(--ac)}
+.deco-noel #main>.top b,.deco-noel #main>.top .mut{color:#fff}
+.dark .sl3{color:#C4A3F5}
+.dark .reped a{color:#0B4DA8}
+/* painel admin */
+.atile{display:block!important;padding:14px 16px!important}
 /* lista de pacientes */
 .card.plst{padding:0!important;overflow:hidden}
 .plh,.plr{display:grid;grid-template-columns:minmax(220px,2.2fr) minmax(150px,1.6fr) minmax(90px,.9fr) 120px 22px;gap:14px;align-items:center;padding:10px 16px}
@@ -310,16 +321,16 @@ textarea.in{min-height:90px;resize:vertical}
 .done .t{text-decoration:line-through;color:var(--mut)}
 .clk{cursor:pointer}
 /* agenda */
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .hd{font-size:13px;color:var(--mut);text-align:center;font-weight:600;padding:4px 0}
 .day{background:var(--card);border-radius:10px;min-height:86px;padding:5px;border:2px solid transparent;cursor:pointer;overflow:hidden}
-.day.out{background:var(--soft);color:#B5BAC4}
+.day.out{background:var(--soft);color:#8F96A3}.dark .day.out{color:var(--mut)}
 .day.tod .n{background:var(--pri);color:#fff}
 .day.sel{border-color:var(--pri)}
 .day .n{font-size:13px;font-weight:600;width:24px;height:24px;border-radius:99px;display:grid;place-items:center}
 .ev{font-size:11.5px;border-radius:5px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 .agwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}
-.evrow{display:flex;gap:12px;padding:11px 10px;border-radius:10px;cursor:pointer;border-left:5px solid}
+.evrow{display:flex;flex-wrap:wrap;gap:12px;padding:11px 10px;border-radius:10px;cursor:pointer;border-left:5px solid}.evrow>.sp{flex:1 1 160px}
 .evrow:hover{background:var(--soft)}
 /* two-pane */
 .pane{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
@@ -744,7 +755,7 @@ const PX=true;
 if(PX)document.documentElement.classList.add('px');
 function setupCard(c){const it=[
    ['pacientes','Personalizar o app','Seu nome, clínica, logo, assinatura e tema.',!!c.nome,'bnI','Personalizar'],
-   ['bell','Ativar avisos da agenda','Lembretes no tablet antes de cada compromisso.',!('Notification' in window)||Notification.permission!=='default','bnN','Ativar'],
+   ['bell','Ativar avisos da agenda','Lembretes neste aparelho antes de cada compromisso.',!('Notification' in window)||Notification.permission!=='default','bnN','Ativar'],
    ['lock','Proteger com PIN','Os dados dos pacientes ficam bloqueados por senha.',lockOn(),'bnP','Criar PIN'],
    ['download','Fazer cópia de segurança','Guarde uma cópia no Drive de vez em quando.',Date.now()-(c.lastBackup||0)<7*864e5,'bnB','Fazer agora']];
   const done=it.filter(x=>x[3]).length;if(done===it.length)return '';
@@ -757,7 +768,7 @@ function renderNav(){
   const cur=route().v;
   $('#side').innerHTML=`<div class="brand"><img src="logo.svg" alt="" class="lg"><div>Integra ABA<small>${esc(cfg().nome?('de '+cfg().nome):'organizador pessoal')}</small></div></div>`+
    `<button class="nav nsr" id="gsB" aria-label="Buscar"><span class="ic">${svgI('search')}</span><span class="lb2">Buscar</span><kbd class="lb2">/</kbd></button>`+
-   NAVG.map(([g,L])=>(g?`<div class="ngh">${g}</div>`:'')+L.map(([k,n])=>navBtn(k,n,cur)).join('')).join('')+'<div class="sp"></div>'+navBtn('config','Ajustes',cur)+
+   NAVG.map(([g,L])=>(g?`<div class="ngh">${g}</div>`:'')+L.map(([k,n])=>navBtn(k,n,cur)).join('')).join('')+'<div class="sp"></div>'+(isAdm()?navBtn('admin','Administrador',cur):'')+navBtn('config','Ajustes',cur)+
    `<button class="nav nmore${['tarefas','supervisao','estudar','caderno','slides','config','graficos'].includes(cur)?' on':''}" id="nMore" aria-label="Mais"><span class="ic">${svgI('more')}</span><span class="lb2">Mais</span></button>`;
   $$('#side .nav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('#gsB').onclick=searchModal;$('#nMore').onclick=moreSheet;
   updBadges();
@@ -903,7 +914,7 @@ Object.assign(ICO,{
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   done:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'
 });
-ICO.estudo=ICO.estudar;ICO.cloud='<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>';
+ICO.estudo=ICO.estudar;ICO.admin='<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>';ICO.cloud='<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>';
 ICO.more='<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
 ICO.check='<path d="M20 6 9 17l-5-5"/>';
 ICO.image='<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>';
@@ -1100,7 +1111,7 @@ VIEWS.agenda=(m)=>{
       <div class="row wrap" style="margin-top:12px"><button class="btn g sm" id="dNew"><svg class="i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Compromisso neste dia</button><button class="btn sm" id="dTask"><svg class="i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Tarefa neste dia</button></div>
       <hr style="border:0;border-top:1px solid var(--ln);margin:16px 0">
       <button class="btn sm" id="agIcs"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Exportar agenda (.ics)</button>
-      <p class="mut sm-t" style="margin:8px 0 0">Para lembretes por e-mail, abra um compromisso e toque em “Salvar no Google Agenda”.</p></div>
+      <p class="mut sm-t" style="margin:8px 0 0">Para receber avisos no seu próprio celular ou e-mail, abra um compromisso e toque em “Salvar no Google Agenda”. As ATs marcadas no compromisso recebem lembrete por e-mail automaticamente.</p></div>
   </div>`;
   const dayPanel=()=>{const its=itemsOn(AG.sel);$('#dayT').textContent=fmtLong(AG.sel).replace(/^./,c=>c.toUpperCase());
     const L=$('#dayL');L.innerHTML=its.length?'':'<div class="empty">Dia livre.</div>';its.forEach(o=>L.appendChild(occRow(o,()=>render())))};
@@ -1480,7 +1491,7 @@ const pats=()=>all('patient').sort((a,b)=>norm(a.nome).localeCompare(norm(b.nome
 const AVC=['#0B4DA8','#F23D3D','#E0A100','#2F8FEA','#2E9E48','#7E3FBF'];
 const avatar=(p,sz=40)=>{const n=(p&&p.nome)||'?';const ini=n.trim().split(/\s+/).filter(Boolean);const t=((ini[0]||'?')[0]+(ini.length>1?ini[ini.length-1][0]:'')).toUpperCase();
   if(p&&p.foto)return `<img class="av" src="${p.foto}" alt="" style="width:${sz}px;height:${sz}px;object-fit:cover">`;
-  let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.36)}px;background:${AVC[h%AVC.length]}">${esc(t)}</span>`};
+  let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;const bg=AVC[h%AVC.length],dk=(()=>{const m=/^#?([0-9a-f]{6})$/i.exec(bg);if(!m)return false;const n=parseInt(m[1],16);return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))>150})();return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.36)}px;background:${bg}${dk?';color:#1E2333':''}">${esc(t)}</span>`};
 /* foto do paciente: recorte quadrado, 320px, JPEG leve */
 async function photoFrom(file){const img=await loadImg(file);const m=Math.min(img.width,img.height),S=320,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);
   x.drawImage(img,(img.width-m)/2,(img.height-m)/2.6,m,m,0,0,S,S);return cv.toDataURL('image/jpeg',.82)}
@@ -4871,7 +4882,7 @@ async function syncNow(){
       if(!b||!S.items.get(id)){await sbFetch(path,{method:'DELETE'}).catch(()=>{})}
       /* arquivos não sobem mais para a nuvem: ficam no aparelho */
       fdirty.delete(id);saveDirty()}
-    SY.last=Date.now();lsS('iaba_sylast',String(SY.last));
+    SY.last=Date.now();lsS('iaba_sylast',String(SY.last));heartbeat();
     if(Date.now()-Number(localStorage.getItem('iaba_remrun')||0)>6*3600000)remSoon();
     if(changed){remSoon();updBadges();if(!document.querySelector('.modal-bg,.mbg')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement?.isContentEditable))render();if(got&&SY.first)toast(got+' itens trazidos da nuvem.')}
   }catch(e){SY.err=navigator.onLine?'Não consegui sincronizar agora. Tento de novo em instantes.':'Sem internet. Sincroniza quando voltar.';console.warn('sync',e)}
@@ -4923,6 +4934,51 @@ async function logoutCloud(wipe){if(SBS&&!dirty.size)fetch(SB_URL+'/auth/v1/logo
 
 
 
+
+/* =================== ERROS, USO E PAINEL DO ADMINISTRADOR =================== */
+/* erros técnicos vão para a nuvem (só a mensagem e onde aconteceu; nunca dados de pacientes) */
+const ERRQ={sent:0,seen:new Set()};
+function reportError(msg,stack){try{if(!sbOn()||!navigator.onLine||ERRQ.sent>=15)return;msg=String(msg||'erro').slice(0,480);
+  if(/ResizeObserver|Script error\.?$|NetworkError|Failed to fetch|Load failed|AbortError/i.test(msg))return;const k=msg+'|'+route().v;if(ERRQ.seen.has(k))return;ERRQ.seen.add(k);ERRQ.sent++;
+  const tk=SBS&&SBS.expires_at*1000>Date.now()?SBS.access_token:SB_KEY;
+  fetch(SB_URL+'/rest/v1/app_errors',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({msg,stack:String(stack||'').replace(/https?:\/\/[^\s)]+\//g,'').slice(0,1900),route:route().v,app_ver:APP_VER,device:devInfo()})}).catch(()=>{})}catch(e){}}
+window.addEventListener('error',e=>reportError(e.message,e.error&&e.error.stack));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;reportError(r&&r.message||String(r),r&&r.stack)});
+/* perfil de uso (no máximo 1 vez por hora) */
+async function heartbeat(){if(!syncing())return;if(Date.now()-Number(localStorage.getItem('iaba_hb')||0)<3600000)return;
+  try{const c=cfg(),I=[...S.items.values()].filter(i=>!i.deleted);await sbFetch('/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify({user_id:SBS.user.id,email:SBS.user.email,nome:c.nome||'',last_seen:new Date().toISOString(),app_ver:APP_VER,device:devInfo(),patients:I.filter(i=>i.type==='patient').length,items:I.length})});
+    lsS('iaba_hb',String(Date.now()))}catch(e){}
+  try{const r=await sbFetch('/rest/v1/rpc/is_admin',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const a=r.ok&&await r.json()===true;if(a!==(localStorage.getItem('iaba_admin')==='1')){lsS('iaba_admin',a?'1':null);renderNav()}}catch(e){}}
+const isAdm=()=>syncing()&&localStorage.getItem('iaba_admin')==='1';
+const ago=t=>{if(!t)return '—';const s=(Date.now()-new Date(t))/1000;return s<90?'agora':s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' dias'};
+let ADM={tab:'users'};
+VIEWS.admin=async m=>{if(!isAdm()){m.innerHTML='<div class="card empty">Área restrita ao administrador.</div>';return}
+  m.innerHTML='<div class="top"><h1>Painel do administrador</h1></div><div class="card empty">Carregando…</div>';
+  let O,E;try{O=await (await sbFetch('/rest/v1/rpc/admin_overview',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
+    E=await (await sbFetch('/rest/v1/app_errors?select=*&order=at.desc&limit=400')).json()}catch(e){m.innerHTML='<div class="card empty">Não consegui carregar o painel. Verifique a internet.</div>';return}
+  if(!O||O.code||!Array.isArray(E)){m.innerHTML='<div class="card empty">O painel ainda não foi instalado no Supabase (falta rodar o supabase-admin.sql).</div>';return}
+  const G={};E.forEach(e=>{const g=G[e.msg]||(G[e.msg]={msg:e.msg,n:0,last:e.at,users:new Set(),vers:new Set(),routes:new Set(),ids:[],stack:e.stack});g.n++;g.ids.push(e.id);if(e.user_id)g.users.add(e.user_id);g.vers.add(e.app_ver);g.routes.add(e.route)});
+  const GE=Object.values(G).sort((a,b)=>b.last.localeCompare(a.last));const U=O.list||[];
+  const tile=(n,l,s,warn)=>`<div class="card atile"${warn?' style="border-left:4px solid var(--red)"':''}><div style="font-size:28px;font-weight:800">${n}</div><div class="sm-t"><b>${l}</b></div>${s?`<div class="sm-t mut">${s}</div>`:''}</div>`;
+  const bar=(v,max)=>`<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,v/max*100)}%;${v/max>.8?'background:var(--red)':''}"></i></div>`;
+  m.innerHTML=`<div class="top"><h1>Painel do administrador</h1><button class="btn" id="admR">${ico('search',15)} Atualizar</button></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">
+     ${tile(O.users,'Usuários',`${O.new7} novos em 7 dias`)}${tile(O.active1,'Ativos hoje',`${O.active7} na semana`)}
+     ${tile(O.errors24,'Erros nas últimas 24h',`${O.errors7} em 7 dias`,O.errors24>0)}${tile(O.rem_sent7,'Lembretes enviados (7 dias)',`${O.rem_pending} agendados`)}
+     <div class="card atile"><div class="sm-t"><b>Banco de dados</b></div><div style="font-size:20px;font-weight:800">${O.db_mb} MB <span class="sm-t mut">de 500</span></div>${bar(O.db_mb,500)}</div>
+     <div class="card atile"><div class="sm-t"><b>Arquivos na nuvem</b></div><div style="font-size:20px;font-weight:800">${O.files_mb} MB <span class="sm-t mut">de 1024</span></div>${bar(O.files_mb,1024)}</div></div>
+   <div class="row" style="gap:8px;margin-bottom:10px"><button class="chip${ADM.tab==='users'?' on':''}" data-at="users">Usuários (${U.length})</button><button class="chip${ADM.tab==='err'?' on':''}" data-at="err">Erros (${GE.length})</button></div>
+   ${ADM.tab==='users'?`<div class="card plst"><div class="plh" style="grid-template-columns:minmax(200px,2fr) 110px 110px 90px 1.4fr"><span>Usuário</span><span>Cadastro</span><span>Último uso</span><span>Pacientes</span><span>Aparelho / versão</span></div>
+     ${U.map(u=>`<div class="plr" style="grid-template-columns:minmax(200px,2fr) 110px 110px 90px 1.4fr;cursor:default"><div style="min-width:0"><b>${esc(u.nome||'(sem nome)')}</b><div class="s">${esc(u.email||'')}</div></div>
+       <span class="s">${esc(fmtD(String(u.created_at).slice(0,10)))}</span><span class="s">${ago(u.last_seen||u.last_sign_in_at)}</span><span class="s">${u.patients??'—'} · ${u.rows} itens</span><span class="s">${esc(u.device||'—')}${u.app_ver?' · v'+u.app_ver:''}</span></div>`).join('')||'<div class="card empty">Nenhum usuário ainda.</div>'}</div>`
+   :GE.length?GE.map((g,i)=>`<div class="card" style="margin-bottom:10px;border-left:4px solid ${Date.now()-new Date(g.last)<864e5?'var(--red)':'var(--ln)'}"><div class="row" style="align-items:flex-start;gap:10px"><div class="sp" style="min-width:0">
+       <b style="word-break:break-word">${esc(g.msg)}</b><div class="sm-t mut" style="margin-top:4px">${g.n}× · último há ${ago(g.last)} · ${g.users.size} usuário(s) · telas: ${esc([...g.routes].join(', '))} · versões: ${esc([...g.vers].join(', '))}</div>
+       ${g.stack?`<details style="margin-top:6px"><summary class="sm-t">Detalhes técnicos</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:180px;overflow:auto">${esc(g.stack)}</pre></details>`:''}</div>
+       <button class="btn sm" data-ok="${i}">Resolvido</button></div></div>`).join(''):'<div class="card empty">Nenhum erro registrado. 🎉</div>'}`;
+  $('#admR').onclick=()=>render();$$('[data-at]',m).forEach(b=>b.onclick=()=>{ADM.tab=b.dataset.at;render()});
+  $$('[data-ok]',m).forEach(b=>b.onclick=async()=>{const g=GE[+b.dataset.ok];b.disabled=true;for(let i=0;i<g.ids.length;i+=100)await sbFetch('/rest/v1/app_errors?id=in.('+g.ids.slice(i,i+100).join(',')+')',{method:'DELETE'}).catch(()=>{});toast('Marcado como resolvido.');render()})};
 /* =================== EQUIPE DE ATs + LEMBRETE NO WHATSAPP =================== */
 const atsReg=()=>all('at').filter(a=>!a.deleted).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
 const waNum=s=>{let d=String(s||'').replace(/\D/g,'');if(!d)return '';if(d.length<=11)d='55'+d;return d};
@@ -5077,7 +5133,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=78;let UPD=null;
+const APP_VER=79;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
