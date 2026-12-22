@@ -4,7 +4,7 @@
 Uso: python3 tests/make_staging.py [arquivo_fonte]   (padrão: index.html)
 
 A versão de teste:
-- abre em https://matheusclark.github.io/integra-aba/teste/
+- abre em https://integra-aba.github.io/teste/
 - não conecta no Supabase (nenhuma conta, nada vai para a nuvem)
 - guarda tudo separado do app de verdade (outro banco no navegador e outras chaves)
 - já vem com pacientes, agenda e relatórios de exemplo

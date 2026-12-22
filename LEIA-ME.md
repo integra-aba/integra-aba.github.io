@@ -7,7 +7,7 @@ Os dados (agenda, notas, PDFs, relatórios) ficam **só no navegador do tablet**
 1. Crie um repositório no GitHub (ex.: `integra-aba`). Pode ser público: só o código fica lá, os dados não.
 2. Envie **todo o conteúdo desta pasta** para a raiz do repositório (Add file → Upload files).
 3. Settings → Pages → Source: *Deploy from a branch* → Branch `main` / `(root)` → Save.
-4. Em 1–2 minutos o endereço fica no ar: `https://SEU-USUARIO.github.io/integra-aba/`
+4. Em 1–2 minutos o endereço fica no ar: `https://integra-aba.github.io/` (repositório integra-aba/integra-aba.github.io)
 
 > Precisa ser HTTPS (GitHub Pages já é). Abrir o `index.html` direto do armazenamento do tablet não funciona bem no Android: o navegador bloqueia o salvamento dos dados e os avisos.
 

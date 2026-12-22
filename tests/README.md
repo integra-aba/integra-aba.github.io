@@ -11,7 +11,7 @@ Avisos de contraste nos botões do tema Purple são falso positivo (o fundo é u
 
 ## Versão de teste (correções da varredura noturna)
 
-Endereço: https://matheusclark.github.io/integra-aba/teste/
+Endereço: https://integra-aba.github.io/teste/
 
 - Gerada por `python3 tests/make_staging.py [fonte]`.
 - Não usa o Supabase, guarda os dados separados do app de verdade e já vem com dados de exemplo.
