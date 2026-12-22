@@ -45,6 +45,9 @@ button{cursor:pointer}
 
 /* decoração de fundo dos temas */
 html[class*=deco-] #side{position:relative;z-index:5}
+/* títulos dentro de cartões e janelas: sempre na cor do texto do cartão (nunca a cor do fundo da página) */
+html[class*=deco-] .card h1,html[class*=deco-] #modal h1,html[class*=deco-] .card .sub,html[class*=deco-] #modal .sub{color:var(--tx)!important;-webkit-text-fill-color:currentColor;background:none!important;text-shadow:none!important;animation:none!important}
+html[class*=deco-] .card .sub,html[class*=deco-] #modal .sub{color:var(--mut)!important}
 /* temas com ilustração: a arte fica num banner próprio, acima da logo e do nome (nada por cima do desenho) */
 @media (min-width:901px){#side{overflow-y:auto;overflow-x:hidden}#side>*{flex-shrink:0}}
 html[class*=deco-] #side .brand{flex:none;display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:0 12px 12px!important;background:var(--card)!important;overflow:hidden;position:relative}
@@ -150,9 +153,9 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 
 
 /* diagnóstico do paciente */
-.dxseg{display:flex;gap:8px;flex-wrap:wrap}.dxseg button{flex:1;min-width:150px;border:2px solid var(--ln);background:var(--in);color:var(--tx);border-radius:12px;padding:12px 10px;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.dxseg button i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ln);flex:none;display:grid;place-items:center}
-.dxseg button.on{border-color:var(--ac);background:var(--ac2);color:var(--ac)}.dxseg button.on i{border-color:var(--ac);background:var(--ac);box-shadow:inset 0 0 0 3px var(--card)}
+.dxseg{display:flex;gap:8px;flex-wrap:wrap}.dxseg button{flex:1;min-width:0;white-space:nowrap;border:1.5px solid var(--ln);background:var(--in);color:var(--tx);border-radius:10px;padding:8px 8px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.dxseg button i{width:15px;height:15px;border-radius:50%;border:2px solid var(--ln);flex:none;display:grid;place-items:center}
+.dxseg button.on{border-color:var(--ac);background:var(--ac2);color:var(--ac)}.dxseg button.on i{border-color:var(--ac);background:var(--ac);box-shadow:inset 0 0 0 2.5px var(--card)}
 .dxbox{margin-top:10px;border:1px solid var(--ln);border-radius:14px;padding:10px;background:var(--soft)}
 .dxchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dxchips:empty{display:none}
 .dxchip{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:#fff;border-radius:999px;padding:6px 6px 6px 12px;font-size:13px;font-weight:600}
@@ -4968,7 +4971,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=72;let UPD=null;
+const APP_VER=73;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
