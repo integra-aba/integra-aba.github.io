@@ -1089,8 +1089,10 @@ const PATK=['atendimento','pais','supervisao'];
 function eventModal(ev,pre={},after){
   const isNew=!ev;const e=Object.assign({},ev||{kind:pre.kind||'reuniao',date:pre.date||todayS(),start:'09:00',end:'10:00',remind:'30',rep:'none',patient:pre.patient||''},pre.draft||{});
   const pn=e.patient&&get(e.patient)?get(e.patient).nome:'';
-  const rec=!isNew&&e.rep&&e.rep!=='none';
+  const rec=!isNew&&e.rep&&e.rep!=='none';const ATP=atPicker(e.ats);const sentAts=(e.ats||[]).map(get).filter(a=>a&&!a.deleted&&a.wa);
   modal(isNew?'Novo compromisso':'Editar compromisso',`
+    ${!isNew&&sentAts.length?`<div class="card" style="padding:12px;margin:0 0 6px;background:var(--soft);box-shadow:none"><b>${ico('wa',16)} Lembrar as ATs no WhatsApp</b><div class="sm-t mut">Abre o WhatsApp com a mensagem pronta. É só tocar em enviar.</div>
+      <div class="row wrap" style="gap:6px;margin-top:8px">${sentAts.map(a=>`<a class="btn sm" style="background:#25D366;border-color:#25D366;color:#fff;text-decoration:none" target="_blank" rel="noopener" data-wa="${a.id}" href="${waRemind(e,a,pre.occ)}">${esc(a.nome)}</a>`).join('')}</div></div>`:''}
     <label class="f">Tipo</label><select class="in" name="kind">${opts(Object.entries(TYPES).map(([k,v])=>[k,v.n]),e.kind)}</select>
     <div id="evPW" ${PATK.includes(e.kind)?'':'hidden'}><label class="f">Paciente</label><div class="acw"><input class="in" id="evPat" placeholder="Digite o nome do paciente" value="${esc(pn)}"></div><div class="plink" id="evPl"></div></div>
     <label class="f">Título</label><input class="in" name="title" value="${esc(e.title||'')}" placeholder="Ex.: Reunião de equipe, Atendimento – Lucas">
@@ -1102,7 +1104,8 @@ function eventModal(ev,pre={},after){
       <div><label class="f">Repetir até (opcional)</label><input class="in" type="date" name="until" value="${esc(e.until||'')}"></div></div>
     <div class="two"><div><label class="f">Lembrete</label><select class="in" name="remind">${opts(REMS,e.remind)}</select></div>
       <div><label class="f">Local / sala</label><input class="in" name="place" value="${esc(e.place||'')}" placeholder="Sala 2, online…"></div></div>
-    <label class="f">Participantes</label><input class="in" name="people" value="${esc(e.people||'')}" placeholder="Equipe, AT, supervisora…">
+    ${ATP.html}
+    <label class="f">Outros participantes</label><input class="in" name="people" value="${esc(e.people||'')}" placeholder="Equipe, supervisora, pais…">
     <label class="f">Observações</label><textarea class="in" name="notes" placeholder="Pauta, materiais…">${esc(e.notes||'')}</textarea>`,
   [
     ...(isNew?[]:[{label:'Excluir',cls:'d l',fn:()=>{
@@ -1110,8 +1113,10 @@ function eventModal(ev,pre={},after){
       confirmM('Excluir este compromisso?',()=>{del(ev.id);after&&after()});return false}}]),
     {label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}},
     {label:'Cancelar'},
-    {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();toast('Compromisso salvo.')}}
+    {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;it.ats=ATP.value();put(it);after&&after();
+      const W=it.ats.map(get).filter(a=>a&&a.wa);if(isNew&&W.length)setTimeout(()=>modal('Avisar as ATs agora?',`<p>Mande o lembrete pelo WhatsApp. Cada botão abre a conversa com a mensagem pronta.</p><div class="row wrap" style="gap:6px">${W.map(a=>`<a class="btn sm" style="background:#25D366;border-color:#25D366;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="${waRemind(it,a)}">${esc(a.nome)}</a>`).join('')}</div><p class="sm-t mut">Também dá para avisar depois, abrindo o compromisso na agenda.</p>`,[{label:'Agora não'}]),0);else toast('Compromisso salvo.')}}
   ],box=>{
+    box._ev=ev;box._pre=pre;box._after=after;ATP.mount(box);
     const pw=$('#evPW',box),pin=$('#evPat',box),ttl=$('[name=title]',box),kd=$('[name=kind]',box),pl=$('#evPl',box);
     box.dataset.pid=e.patient||'';
     const autoFor=(k,pid)=>{const pp=get(pid);return pp?(TYPES[k]||TYPES.outro).n+' – '+pp.nome:''};
@@ -3552,7 +3557,7 @@ const MODS={direta:'Supervisão direta',indireta:'Supervisão indireta'};
 const SUPF=[['prog','Programas evoluídos','Programas trabalhados, habilidades desenvolvidas, aquisições e possíveis ajustes necessários…'],
   ['ori','Orientações à AT','Orientações técnicas e estratégias passadas à acompanhante terapêutica…'],
   ['obs','Observações','Pontos importantes observados, dificuldades, demandas, desempenho da AT e evolução do paciente…']];
-const atNames=()=>[...new Set([...all('superv').map(s=>s.at),...all('patient').map(p=>p.at)].filter(Boolean).map(x=>x.trim()))].sort();
+const atNames=()=>[...new Set([...atsReg().map(a=>a.nome),...all('superv').map(s=>s.at),...all('patient').map(p=>p.at)].filter(Boolean).map(x=>x.trim()))].sort();
 const supEmpty=s=>!s.patient&&!SUPF.some(([k])=>stripHtml(s[k]));
 function supCard(s,inFolder){const p=get(s.patient);
   return `<details class="card supc"><summary><div class="row" style="gap:12px"><div class="sdt"><b>${parseD(s.date).getDate()}</b><span>${MESES[parseD(s.date).getMonth()].slice(0,3)}</span></div>
@@ -3570,7 +3575,7 @@ VIEWS.supervisao=(m,id)=>{
   let lastM='',html='';L.forEach(s=>{const d=parseD(s.date),k=d.getFullYear()+'-'+d.getMonth();if(k!==lastM){html+=`<div class="mh">${MESES[d.getMonth()][0].toUpperCase()+MESES[d.getMonth()].slice(1)} ${d.getFullYear()}</div>`;lastM=k}html+=supCard(s,false)});
   const pp=pats().filter(p=>all('superv').some(s=>s.patient===p.id));
   const PD=supPending();
-  m.innerHTML=`<div class="top"><h1>Supervisão</h1><button class="btn p" id="svNew">${ico('plus',16)} Nova supervisão</button></div>
+  m.innerHTML=`<div class="top"><h1>Supervisão</h1><button class="btn" id="svAts">${ico('pacientes',16)} Equipe de ATs</button><button class="btn p" id="svNew">${ico('plus',16)} Nova supervisão</button></div>
    ${PD.length?`<div class="card" style="margin-bottom:14px;border-left:5px solid #7E3FBF"><h2 style="margin-bottom:6px">Marcadas na agenda, sem registro</h2>${PD.map((o,i)=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--ln)"><span class="sp"><b>${esc(o.it.title)}</b> <span class="sm-t mut">· ${esc(fmtD(o.ds))}${o.it.start?' '+esc(o.it.start):''}</span></span><button class="btn sm p" data-pdi="${i}">Registrar</button></div>`).join('')}</div>`:''}
    <div class="card" style="margin-bottom:14px"><div class="row wrap">
      <select class="in" id="svP" style="width:auto;min-width:200px"><option value="">Todos os pacientes</option>${pp.map(p=>`<option value="${p.id}"${p.id===SVF.p?' selected':''}>${esc(p.nome)}</option>`).join('')}</select>
@@ -3578,7 +3583,7 @@ VIEWS.supervisao=(m,id)=>{
      ${[['','Todas'],['direta','Diretas'],['indireta','Indiretas']].map(([k,n])=>`<button class="chip${SVF.mod===k?' on':''}" data-md="${k}">${n}</button>`).join('')}
      <span class="sm-t mut" style="margin-left:auto">${L.length} registro${L.length!==1?'s':''}</span></div></div>
    ${L.length?html:`<div class="card empty"><div style="color:#7E3FBF">${ico('supervisao',36)}</div>Registre aqui cada supervisão: paciente, modalidade, programas evoluídos, orientações à AT e observações.<br>Tudo fica também na pasta do paciente.</div>`}`;
-  $('#svNew').onclick=()=>newSup(SVF.p||'');$$('[data-pdi]',m).forEach(b=>b.onclick=()=>{const o=PD[+b.dataset.pdi];supFromEvent(o.it,o.ds)});
+  $('#svNew').onclick=()=>newSup(SVF.p||'');$('#svAts').onclick=()=>{atsModal();const ob=new MutationObserver(()=>{if(!$('#modal.on')){ob.disconnect();render()}});ob.observe($('#modal'),{attributes:true})};$$('[data-pdi]',m).forEach(b=>b.onclick=()=>{const o=PD[+b.dataset.pdi];supFromEvent(o.it,o.ds)});
   $('#svP').onchange=e=>{SVF.p=e.target.value;render()};$('#svA').onchange=e=>{SVF.at=e.target.value;render()};
   $$('[data-md]',m).forEach(b=>b.onclick=()=>{SVF.mod=b.dataset.md;render()});
   $$('[data-sv]',m).forEach(e=>e.onclick=ev=>{ev.preventDefault();go('supervisao',e.dataset.sv)});
@@ -4866,6 +4871,35 @@ async function logoutCloud(wipe){if(SBS&&!dirty.size)fetch(SB_URL+'/auth/v1/logo
 
 
 
+
+/* =================== EQUIPE DE ATs + LEMBRETE NO WHATSAPP =================== */
+const atsReg=()=>all('at').filter(a=>!a.deleted).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+const waNum=s=>{let d=String(s||'').replace(/\D/g,'');if(!d)return '';if(d.length<=11)d='55'+d;return d};
+const fmtTel=s=>{const d=String(s||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:s||''};
+function atsModal(){const draw=()=>{const L=atsReg();
+  modal('Equipe de ATs',`<p class="sm-t mut" style="margin-top:0">Cadastre as ATs com o WhatsApp para mandar lembretes de supervisões e reuniões.</p>
+    <div id="atL">${L.length?L.map(a=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--ln)"><span class="sp"><b>${esc(a.nome)}</b><div class="sm-t mut">${a.wa?esc(fmtTel(a.wa)):'sem WhatsApp'}</div></span>
+      <button class="btn sm" data-ate="${a.id}">Editar</button><button class="btn sm d" data-atx="${a.id}" aria-label="Remover">${ico('trash',15)}</button></div>`).join(''):'<p class="mut">Nenhuma AT cadastrada ainda.</p>'}</div>
+    <div class="card" style="margin-top:12px;padding:12px;background:var(--soft);box-shadow:none"><b id="atFt">Nova AT</b><input type="hidden" id="atId">
+      <div class="two"><div><label class="f">Nome</label><input class="in" id="atN" placeholder="Nome da AT"></div><div><label class="f">WhatsApp</label><input class="in" id="atW" type="tel" inputmode="tel" placeholder="(34) 99999-9999"></div></div>
+      <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn p sm" id="atS">${ico('plus',15)} Salvar AT</button></div></div>`,[{label:'Fechar'}],box=>{
+    $('#atS',box).onclick=()=>{const n=$('#atN',box).value.trim(),w=$('#atW',box).value.trim(),id=$('#atId',box).value;if(!n){toast('Digite o nome da AT.');return}
+      if(w&&waNum(w).length<12){toast('Confira o WhatsApp, com DDD.');return}
+      if(!id&&atsReg().some(a=>norm(a.nome)===norm(n))){toast('Já existe uma AT com esse nome.');return}
+      const it=id?get(id):{id:uid(),type:'at'};it.nome=n;it.wa=waNum(w);put(it);toast('AT salva.');draw()};
+    $$('[data-ate]',box).forEach(b=>b.onclick=()=>{const a=get(b.dataset.ate);$('#atId',box).value=a.id;$('#atN',box).value=a.nome;$('#atW',box).value=fmtTel(a.wa);$('#atFt',box).textContent='Editar AT';$('#atN',box).focus()});
+    $$('[data-atx]',box).forEach(b=>b.onclick=()=>{const a=get(b.dataset.atx);confirmM('Remover '+a.nome+' da equipe? Os registros antigos continuam com o nome dela.',()=>{del(a.id);setTimeout(draw,0)},'Remover');});
+    const w=$('#atW',box);w.oninput=()=>{const d=w.value.replace(/\D/g,'').slice(0,11);w.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d}})};
+  draw()}
+function evWhen(e,ds){const d=parseD(ds||e.date);return `${['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][d.getDay()]}, ${fmtD(ds||e.date)}${e.allday?'':' às '+(e.start||'')}`}
+function waRemind(e,a,ds){const nm=(cfg().nome||'').split(' ')[0];const pp=e.patient&&get(e.patient);const tp=(TYPES[e.kind]||{}).n||'Compromisso';
+  const txt=`Olá, ${a.nome.split(' ')[0]}! Lembrete: ${pp?tp+' – '+pp.nome:(e.title||tp)}, ${evWhen(e,ds)}${e.place?', em '+e.place:''}.${nm?'\n'+nm:''}`;
+  return `https://wa.me/${a.wa}?text=${encodeURIComponent(txt)}`}
+function atPicker(sel){const st=new Set(sel||[]);return{html:`<label class="f">ATs que participam</label><div id="evAts" class="row wrap" style="gap:6px"></div>`,
+  mount(box){const F=$('#evAts',box);const draw=()=>{const L=atsReg();F.innerHTML=L.map(a=>`<button type="button" class="chip${st.has(a.id)?' on':''}" data-ap="${a.id}">${esc(a.nome)}</button>`).join('')+`<button type="button" class="chip" id="evAtM">${ico('plus',13)} ${L.length?'Gerenciar ATs':'Cadastrar ATs'}</button>`;
+    $$('[data-ap]',F).forEach(b=>b.onclick=()=>{st.has(b.dataset.ap)?st.delete(b.dataset.ap):st.add(b.dataset.ap);draw()});
+    $('#evAtM',F).onclick=()=>{const d=draftEv(box);d.ats=[...st];const ev0=box._ev,pre0=box._pre,af=box._after;atsModal();const ob=new MutationObserver(()=>{if(!$('#modal.on')){ob.disconnect();eventModal(ev0,Object.assign({},pre0,{draft:Object.assign(d,{patient:box.dataset.pid})}),af)}});ob.observe($('#modal'),{attributes:true})}};draw()},
+  value:()=>[...st].filter(id=>get(id))}}
 /* =================== DIAGNÓSTICO DO PACIENTE =================== */
 const DX_TIPOS=[['hip','Hipótese diagnóstica'],['fech','Diagnóstico fechado'],['na','Não se aplica']];
 const DX_LISTA=['Transtorno do Espectro Autista (TEA)','Transtorno do Déficit de Atenção e Hiperatividade (TDAH)','Transtorno Opositivo Desafiador (TOD)','Deficiência Intelectual (DI)','Atraso Global do Desenvolvimento (AGD)','Atraso de Fala e Linguagem','Transtorno do Desenvolvimento da Linguagem (TDL)','Apraxia de Fala na Infância','Transtorno dos Sons da Fala (TSF)','Transtorno do Desenvolvimento da Coordenação (TDC)','Transtorno de Aprendizagem','Dislexia','Discalculia','Síndrome de Down','Paralisia Cerebral','Epilepsia','Microcefalia','Transtorno de Ansiedade','Transtorno Depressivo','Transtorno Obsessivo-Compulsivo (TOC)','Hipersensibilidade Sensorial','Hipossensibilidade Sensorial','Alterações do Processamento Sensorial','Seletividade Alimentar','Deficiência Auditiva','Deficiência Visual'].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -4898,7 +4932,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=69;let UPD=null;
+const APP_VER=70;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -4910,11 +4944,21 @@ async function applyUpdate(){if(!UPD)return;if(busyUser()){setTimeout(applyUpdat
 const SUP={wa:'5534992179619',mail:'integra.aba.app@gmail.com'}; // WhatsApp só com números (55 + DDD + número) e e-mail do suporte
 ICO.help='<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>';
 ICO.wa='<path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>';
-function supportModal(){const nm=(cfg().nome||'').split(' ')[0];const msg=`Olá! Sou ${nm||'usuária'} do Integra ABA e preciso de ajuda com: `;
-  modal('Falar com o suporte',(SUP.wa||SUP.mail)?`<p class="sm-t mut" style="margin-top:0">Dúvidas, problemas ou sugestões? Fale direto com a gente.</p>
-    ${SUP.wa?`<a class="supb" target="_blank" rel="noopener" href="https://wa.me/${SUP.wa}?text=${encodeURIComponent(msg)}"><span class="ic2" style="background:#25D366">${ico('wa',22)}</span><span>WhatsApp<small>Resposta mais rápida</small></span></a>`:''}
-    ${SUP.mail?`<a class="supb" href="mailto:${SUP.mail}?subject=${encodeURIComponent('Suporte Integra ABA')}&body=${encodeURIComponent(msg)}"><span class="ic2" style="background:var(--ac)">${ico('caderno',20)}</span><span>E-mail<small>${esc(SUP.mail)}</small></span></a>`:''}`
-    :'<p>O contato do suporte ainda não foi configurado.</p>',[{label:'Fechar'}])}
+const SUP_PROBS=['Não consigo entrar na minha conta','Esqueci a senha ou o PIN','Meus dados não aparecem em outro aparelho','O app travou ou deu erro ao salvar','Problema com relatório ou exportação (PDF/Word)','Problema na agenda ou nos lembretes','Problema com pacientes ou avaliações','Dúvida sobre como usar uma função','Sugestão de melhoria','Outro assunto'];
+function devInfo(){const u=navigator.userAgent;const os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Outro';
+  const br=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'Navegador';return `${os} · ${br} · tela ${innerWidth}×${innerHeight}`}
+function supMsg(prob,desc,wa){const c=cfg(),b=wa?'*':'';return `${b}Suporte Integra ABA${b}\n\n${b}Problema:${b} ${prob}\n${b}O que aconteceu:${b} ${desc||'(descreva aqui)'}\n\n${b}Nome:${b} ${c.nome||'-'}\n${b}Conta:${b} ${(SBS&&SBS.user&&SBS.user.email)||'sem conta na nuvem'}\n${b}Aparelho:${b} ${devInfo()}\n${b}Versão do app:${b} ${APP_VER}`}
+function supportModal(){if(!SUP.wa&&!SUP.mail){modal('Falar com o suporte','<p>O contato do suporte ainda não foi configurado.</p>',[{label:'Fechar'}]);return}
+  let prob=SUP_PROBS[0];
+  modal('Falar com o suporte',`<p class="sm-t mut" style="margin-top:0">Escolha o que está acontecendo. A mensagem já vai pronta, com as informações que ajudam a resolver mais rápido.</p>
+    <label class="f" style="margin-top:0">Qual o problema?</label><div class="dxlist" style="max-height:none;margin-top:0">${SUP_PROBS.map((x,i)=>`<label><input type="radio" name="sp" value="${i}"${i===0?' checked':''}> ${esc(x)}</label>`).join('')}</div>
+    <label class="f">Conte com suas palavras (opcional)</label><textarea class="in" id="spD" placeholder="Ex.: ao tocar em Salvar no relatório, aparece uma mensagem de erro"></textarea>
+    ${SUP.wa?`<a class="supb" id="spW" target="_blank" rel="noopener" href="#"><span class="ic2" style="background:#25D366">${ico('wa',22)}</span><span>Enviar pelo WhatsApp<small>Resposta mais rápida</small></span></a>`:''}
+    ${SUP.mail?`<a class="supb" id="spM" href="#"><span class="ic2" style="background:var(--ac)">${ico('caderno',20)}</span><span>Enviar por e-mail<small>${esc(SUP.mail)}</small></span></a>`:''}`,[{label:'Fechar'}],box=>{
+    const upd=()=>{prob=SUP_PROBS[+($('[name=sp]:checked',box)||{value:0}).value];const d=$('#spD',box).value.trim();
+      $('#spW',box)&&($('#spW',box).href=`https://wa.me/${SUP.wa}?text=${encodeURIComponent(supMsg(prob,d,true))}`);
+      $('#spM',box)&&($('#spM',box).href=`mailto:${SUP.mail}?subject=${encodeURIComponent('Suporte Integra ABA – '+prob)}&body=${encodeURIComponent(supMsg(prob,d,false))}`)};
+    $$('[name=sp]',box).forEach(r=>r.onchange=upd);$('#spD',box).oninput=upd;upd()})}
 const TOUR=[{k:'perfil'},
   {v:'inicio',t:'Início',d:'Seu resumo do dia: próximos compromissos, tarefas pendentes e atalhos para criar uma reunião, um atendimento, uma tarefa, uma anotação, um relatório ou uma apresentação.'},
   {v:'agenda',t:'Agenda',d:'Marque atendimentos, reuniões e supervisões, com repetição semanal e lembretes no aparelho antes de cada compromisso.'},
@@ -4949,10 +4993,9 @@ function drawTour(){$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));con
   }else if(s.k==='fim'){
     el.innerHTML=`<div class="tk">Tudo pronto</div><h3>Precisa de ajuda?</h3>${dots}
       <p>Sempre que tiver uma dúvida, um problema ou uma ideia, fale com o suporte. O botão também fica em <b>Ajustes → Ajuda e suporte</b>.</p>
-      ${SUP.wa?`<a class="supb" target="_blank" rel="noopener" href="https://wa.me/${SUP.wa}"><span class="ic2" style="background:#25D366">${ico('wa',22)}</span><span>WhatsApp do suporte</span></a>`:''}
-      ${SUP.mail?`<a class="supb" href="mailto:${SUP.mail}?subject=${encodeURIComponent('Suporte Integra ABA')}"><span class="ic2" style="background:var(--ac)">${ico('caderno',20)}</span><span>E-mail do suporte<small>${esc(SUP.mail)}</small></span></a>`:''}
+      <a class="supb" href="#" id="tSup"><span class="ic2" style="background:#25D366">${ico('wa',22)}</span><span>Falar com o suporte<small>WhatsApp ou e-mail, com a mensagem pronta</small></span></a>
       <div class="tact" style="margin-top:14px"><button class="btn" id="tBk">Voltar</button><span class="sp"></span><button class="btn p" id="tNx">Começar a usar</button></div>`;
-    $('#tBk',el).onclick=()=>{TS--;drawTour()};$('#tNx',el).onclick=tourEnd;
+    $('#tBk',el).onclick=()=>{TS--;drawTour()};$('#tNx',el).onclick=tourEnd;$('#tSup',el).onclick=ev=>{ev.preventDefault();tourEnd();setTimeout(supportModal,300)};
   }else{
     if(route().v!==s.v)go(s.v);setTimeout(()=>{const b=$(`#side .nav[data-go="${s.v}"]`);const vis=b&&b.offsetParent&&getComputedStyle(b).display!=='none';(vis?b:$('#nMore'))?.classList.add('tour-hl')},120);
     el.innerHTML=`<div class="tk">${TS} de ${n-2}</div><h3>${ico(s.v,20)} ${esc(s.t)}</h3>${dots}<p>${esc(s.d)}</p>
