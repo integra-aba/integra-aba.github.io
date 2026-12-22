@@ -5099,6 +5099,13 @@ function sbErr(j){const m=String(j.msg||j.error_description||j.message||j.error|
   if(/signups? not allowed|disabled/i.test(m))return 'A criação de contas está desligada neste app.';
   if(/rate|too many/i.test(m))return 'Muitas tentativas. Espere alguns minutos.';return m}
 function setSession(j){SBS={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user?.id||SBS?.user?.id,email:j.user?.email||SBS?.user?.email}};lsS('iaba_sb',SBS)}
+/* conta que já existe: com a confirmação de e-mail ligada, o servidor responde sem erro e sem identidades */
+async function sbSignup(c){const j=await sbAuth('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),c);const u=j.user||j;
+  if(!j.access_token&&Array.isArray(u.identities)&&!u.identities.length)throw new Error(sbErr({msg:'already registered'}));return j}
+/* botão "Enviar o link de novo": o servidor aceita um envio por minuto */
+function bindResend(b,email){b.onclick=async()=>{b.disabled=true;const t0=b.textContent;b.textContent='Enviando…';
+  try{await sbAuth('resend?redirect_to='+encodeURIComponent(location.origin+location.pathname),{type:'signup',email});b.textContent='Link enviado. Veja também o spam.';setTimeout(()=>{b.disabled=false;b.textContent=t0},60000)}
+  catch(x){toast(x.message,6000);b.disabled=false;b.textContent=t0}}}
 async function sbToken(){if(!SBS)throw new Error('sem sessão');
   if(SBS.expires_at*1000-Date.now()<90000){try{setSession(await sbAuth('token?grant_type=refresh_token',{refresh_token:SBS.refresh_token}))}
     catch(e){if(navigator.onLine){SBS=null;lsS('iaba_sb',null);render();showWelcome('in');toast('Sua sessão expirou. Entre de novo.',6000)}throw e}}
@@ -5202,7 +5209,7 @@ function bindCloud(m){
   const cred=()=>{const e=$('#sbE',m).value.trim(),p=$('#sbP',m).value;if(!/\S+@\S+\.\S+/.test(e)){toast('Digite um e-mail válido.');return null}if(!p){toast('Digite a senha.');return null}return{email:e,password:p}};
   $('#sbIn',m)&&($('#sbIn',m).onclick=async ev=>{const c=cred();if(!c)return;ev.target.disabled=true;try{afterLogin(await sbAuth('token?grant_type=password',c),false)}catch(e){toast(e.message,6000)}ev.target.disabled=false});
   $('#sbUp',m)&&($('#sbUp',m).onclick=async ev=>{const c=cred();if(!c)return;if(c.password.length<8||!/\d/.test(c.password)||!/[a-z]/i.test(c.password)){toast('Use uma senha com pelo menos 8 caracteres, com letras e números.',6000);return}
-    ev.target.disabled=true;try{const j=await sbAuth('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),c);
+    ev.target.disabled=true;try{const j=await sbSignup(c);
       if(j.access_token)afterLogin(j,true);else modal('Confirme seu e-mail',`<p>Mandamos um link para <b>${esc(c.email)}</b>. Abra o e-mail <b>neste aparelho</b>, toque no link e o app volta já conectado.</p><p class="sm-t mut">Não chegou? Veja a caixa de spam.</p>`,[{label:'Entendi',cls:'p'}])}catch(e){toast(e.message,6000)}ev.target.disabled=false});
   $('#sbRec',m)&&($('#sbRec',m).onclick=async()=>{const e=$('#sbE',m).value.trim();if(!/\S+@\S+\.\S+/.test(e)){toast('Digite seu e-mail no campo acima.');return}
     try{await sbAuth('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:e});modal('Verifique seu e-mail',`<p>Se existir uma conta para <b>${esc(e)}</b>, chegou um link para criar uma senha nova. Abra o link neste aparelho.</p>`,[{label:'Entendi',cls:'p'}])}catch(x){toast(x.message,6000)}});
@@ -5538,6 +5545,7 @@ function atPicker(sel){const st=new Set(sel||[]);return{html:`<label class="f">A
 
 /* =================== LEMBRETES POR E-MAIL PARA AS ATs ===================
    O app agenda na nuvem (tabela reminders) um e-mail por AT e por dia de compromisso, para as próximas semanas.
+   O app manda só os dados do compromisso; o servidor monta o texto e aplica os limites (supabase-lembretes-seguranca.sql).
    Um robô no Gmail do suporte (Google Apps Script) envia os que vencem. Só o lembrete vai sem criptografia. */
 const remHour=()=>cfg().remHour||7;let REMT=null;
 function remSoon(){if(!syncing()||REMT)return;REMT=setTimeout(()=>{REMT=null;scheduleReminders()},4000)}
@@ -5547,13 +5555,12 @@ async function scheduleReminders(){if(!syncing()||!navigator.onLine)return;
     for(let i=0;i<=days;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
       for(const e of evs){if(!occursOn(e,ds))continue;const start=e.allday?new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59):new Date(d.getFullYear(),d.getMonth(),d.getDate(),...(e.start||'00:00').split(':').map(Number));
         if(start<now)continue;let at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),H,0);if(at<now)at=new Date(now.getTime()+60000);
-        const pp=e.patient&&get(e.patient),tp=(TYPES[e.kind]||{}).n||'Compromisso',what=pp?tp+' – '+pp.nome:(e.title||tp);
+        const pp=e.patient&&get(e.patient);
         for(const a of e.ats.map(get).filter(a=>a&&!a.deleted&&a.email)){
-          const subject=`Lembrete: ${what} – ${e.allday?'hoje':'hoje às '+e.start}`;
-          const body=`Olá, ${a.nome.split(' ')[0]}!\n\nLembrete do compromisso de hoje:\n\n${what}\n${evWhen(e,ds).replace(/^./,c=>c.toUpperCase())}${e.end&&!e.allday?' até '+e.end:''}${e.place?'\nLocal: '+e.place:''}\n\nAté lá,\n${from}${me.prof?'\n'+me.prof:''}`;
-          const key=[e.id,ds,a.id].join('|');want.set(key,{ev_key:key,to_email:a.email,send_at:at.toISOString(),subject,body,from_name:from,reply_to:(SBS.user.email||'')})}}}
-    const r=await sbFetch('/rest/v1/reminders?select=id,ev_key,to_email,send_at,subject,body&sent_at=is.null');if(!r.ok)return;const have=await r.json();
-    const due=t=>new Date(t).getTime()<=Date.now()+120000;const del_=[],keep=new Set();for(const x of have){const w=want.get(x.ev_key);if(w&&w.to_email===x.to_email&&w.subject===x.subject&&w.body===x.body&&(Math.abs(new Date(w.send_at)-new Date(x.send_at))<120000||(due(w.send_at)&&due(x.send_at))))keep.add(x.ev_key);else del_.push(x.id)}
+          const key=[e.id,ds,a.id].join('|');want.set(key,{ev_key:key,to_email:a.email.trim(),send_at:at.toISOString(),
+            parts:{ds,k:e.kind||'',p:pp?pp.nome||'':'',t:pp?'':e.title||'',s:e.allday?'':(e.start||'').slice(0,5),e:e.allday?'':(e.end||'').slice(0,5),l:e.place||'',a:(a.nome||'').split(' ')[0],n:from,r:me.prof||''}})}}}
+    const r=await sbFetch('/rest/v1/reminders?select=id,ev_key,to_email,send_at,parts&sent_at=is.null');if(!r.ok)return;const have=await r.json();
+    const due=t=>new Date(t).getTime()<=Date.now()+120000;const del_=[],keep=new Set();for(const x of have){const w=want.get(x.ev_key);if(w&&w.to_email===x.to_email&&Object.keys(w.parts).every(k=>x.parts&&x.parts[k]===w.parts[k])&&(Math.abs(new Date(w.send_at)-new Date(x.send_at))<120000||(due(w.send_at)&&due(x.send_at))))keep.add(x.ev_key);else del_.push(x.id)}
     if(del_.length)await sbFetch('/rest/v1/reminders?id=in.('+del_.join(',')+')',{method:'DELETE'});
     const add=[...want.values()].filter(w=>!keep.has(w.ev_key)).map(w=>Object.assign({user_id:SBS.user.id},w));
     for(let i=0;i<add.length;i+=100)await sbFetch('/rest/v1/reminders?on_conflict=user_id,ev_key',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(add.slice(i,i+100))});
@@ -5659,7 +5666,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=90;let UPD=null;
+const APP_VER=91;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -5769,12 +5776,12 @@ function showWelcome(mode='in'){let el=$('#welcome');if(!el){el=document.createE
     if(mode==='new'&&(p.length<8||!/\d/.test(p)||!/[a-z]/i.test(p)))return err('A senha precisa ter pelo menos 8 caracteres, com letras e números.');
     if(mode==='new'&&p!==$('#wP2',el).value)return err('As duas senhas não são iguais. Confira e digite de novo.');if(!p)return err('Digite a senha.');
     const b=$('#wGo',el);b.disabled=true;b.textContent='Aguarde…';err('');
-    try{if(mode==='new'){const j=await sbAuth('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:e,password:p});
+    try{if(mode==='new'){const j=await sbSignup({email:e,password:p});
         const c=cfg();c.nome=n;c.email=c.email||e;saveCfg();
-        if(!j.access_token){el.querySelector('.lkb').innerHTML=`<img src="logo.svg" alt="" class="lkl" style="width:72px;height:72px"><div class="lkt">Confirme seu e-mail</div><p class="wsub">Mandamos um link para <b>${esc(e)}</b>. Abra o e-mail <b>neste aparelho</b> e toque no link: o app volta já conectado. Veja também o spam.</p>`;return}
+        if(!j.access_token){el.querySelector('.lkb').innerHTML=`<img src="logo.svg" alt="" class="lkl" style="width:72px;height:72px"><div class="lkt">Confirme seu e-mail</div><p class="wsub">Mandamos um link para <b>${esc(e)}</b>. Abra o e-mail <b>neste aparelho</b> e toque no link: o app volta já conectado. Veja também o spam.</p><button class="btn" id="wRs" style="width:100%;justify-content:center">Enviar o link de novo</button><button class="wlocal" id="wBk">Voltar para Entrar</button>`;bindResend($('#wRs',el),e);$('#wBk',el).onclick=()=>showWelcome('in');return}
         saveCred(e,p,n);lsS('iaba_welcomed','1');lsS('iaba_tour','pending');el.remove();afterLogin(j,true);setTimeout(tourMaybe,1500)}
       else{const j=await sbAuth('token?grant_type=password',{email:e,password:p});saveCred(e,p);lsS('iaba_welcomed','1');el.remove();afterLogin(j,false)}}
-    catch(x){err(x.message);b.disabled=false;b.textContent=mode==='new'?'Criar conta e começar':'Entrar'}};
+    catch(x){err(x.message);if(/^Confirme o e-mail/.test(x.message)){const q=document.createElement('button');q.type='button';q.className='btn sm';q.style.marginTop='8px';q.textContent='Enviar o link de novo';$('#wErr',el).append(document.createElement('br'),q);bindResend(q,e)}b.disabled=false;b.textContent=mode==='new'?'Criar conta e começar':'Entrar'}};
   $('#wF',el).onsubmit=ev=>{ev.preventDefault();go()};
 }
 /* conta nova sem PIN: pede para criar (é ele que criptografa os dados) */
@@ -5824,6 +5831,6 @@ render()})()
 
 localStorage.setItem('iaba_seeded','1');render()}}catch(e){console.warn('seed',e)}},800);
 </script>
-<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v90) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
+<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v91) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
 </body>
 </html>
