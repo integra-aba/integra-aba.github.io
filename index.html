@@ -501,7 +501,8 @@ table.rt,table.spt{width:100%;margin-top:10px}table.spt .in{min-height:38px;padd
 #modal .box{background:var(--card);border-radius:18px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 #modal .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
 #modal .acts .l{margin-right:auto}
-#toasts{position:fixed;bottom:18px;right:18px;z-index:80;display:flex;flex-direction:column;gap:8px;max-width:min(380px,90vw)}
+#toasts .toast:not(.rem){pointer-events:none}
+#toasts{position:fixed;bottom:18px;right:18px;z-index:80;pointer-events:none;display:flex;flex-direction:column;gap:8px;max-width:min(380px,90vw)}
 .toast{background:var(--tx);color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px}
 .toast.rem{background:var(--card);color:var(--tx);border-left:6px solid var(--pri)}
 .toast b{display:block}
@@ -621,10 +622,10 @@ svg.i{flex:none;vertical-align:-3px}
 .tile .ts.w{color:#C62828;font-weight:600}
 .tile:active{transform:scale(.98)}
 @media (max-width:900px){.hsw{margin-bottom:8px;justify-content:flex-start}.fab{bottom:96px;right:16px}.tiles{grid-template-columns:repeat(2,1fr)}.cmg{grid-template-columns:repeat(2,1fr)}}
-#lock,#welcome{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--ac);overflow:auto}
-#lock .lkbg,#welcome .lkbg{position:absolute;inset:0;background:url(puzzle.svg) 0 0/220px;opacity:.22}
-#lock::after,#welcome::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(11,77,168,.35),rgba(11,40,96,.85))}
-.lkb{position:relative;z-index:1;text-align:center;width:100%;max-width:380px;background:var(--card);border-radius:28px;padding:30px 28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#lock,#welcome{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:20px;background:var(--ac);overflow:auto}
+#lock .lkbg,#welcome .lkbg{position:fixed;inset:0;background:url(puzzle.svg) 0 0/220px;opacity:.22}
+#lock::after,#welcome::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(11,77,168,.35),rgba(11,40,96,.85))}
+.lkb{position:relative;z-index:1;margin:auto;text-align:center;width:100%;max-width:380px;background:var(--card);border-radius:28px;padding:30px 28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .lkl{width:92px;height:92px;border-radius:24px;box-shadow:0 8px 24px rgba(11,77,168,.25)}
 .lkt{font-size:24px;font-weight:800;color:var(--ac);margin-top:12px;letter-spacing:-.01em}
 .lkh{font-size:19px;font-weight:700;color:var(--tx)}
@@ -664,6 +665,7 @@ svg.i{flex:none;vertical-align:-3px}
   .pane.edit .lstc{display:none}
   .mobile-only{display:inline-flex}
   #toasts{bottom:86px;right:10px;left:10px;max-width:none}
+  #modal.on~#toasts{bottom:auto;top:12px}
   .slwrap{grid-template-columns:1fr}
   .thumbs{flex-direction:row;max-height:none;overflow-x:auto}
   .thumb{width:140px;flex:none}
@@ -818,7 +820,16 @@ function renderNav(){
 function updBadges(){const b=$('#bdT');if(!b)return;const t=todayS();const n=all('task').filter(x=>!x.done&&x.due&&x.due<=t).length;b.hidden=!n;b.textContent=n}
 function route(){const h=(location.hash||'#inicio').slice(1).split('/');return{v:h[0]||'inicio',id:h[1]||null}}
 function go(v,id){location.hash=v+(id?'/'+id:'')}
-window.addEventListener('hashchange',render);
+/* botão Voltar do Android: com uma janela aberta, fecha a janela e continua na mesma tela.
+   Cada tela guarda sua posição no histórico; só o Voltar/Avançar encontra uma posição já gravada. */
+const HS={n:history.state&&history.state.n||0,h:location.hash,skip:0};
+history.replaceState({n:HS.n},'');
+window.addEventListener('popstate',e=>{const n=e.state&&e.state.n;
+  if(n==null){HS.n++;history.replaceState({n:HS.n},'')}
+  else if(n<HS.n&&$('#modal.on')&&!HS.skip){closeModal();if(location.hash!==HS.h){HS.skip=2;history.go(HS.n-n);return}HS.n=n}
+  else if(!HS.skip)HS.n=n;
+  if(!HS.skip)HS.h=location.hash});
+window.addEventListener('hashchange',()=>{if(HS.skip){HS.skip--;return}render()});
 function render(){
   const r=route();renderNav();if(typeof applyBg==='function')applyBg();const m=$('#main');m.scrollTop=0;
   (VIEWS[r.v]||VIEWS.inicio)(m,r.id);
@@ -830,7 +841,7 @@ function modal(title,html,acts=[],onOpen){
   box.classList.remove('wide','sheet');box.innerHTML=`<h2>${esc(title)}</h2><div class="mb">${html}</div><div class="acts"></div>`;
   const a=$('.acts',box);
   acts.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.cls||'');b.innerHTML=x.label;b.onclick=async()=>{const r=await x.fn?.(box);if(r!==false)closeModal()};a.appendChild(b)});
-  $('#modal').classList.add('on');onOpen&&onOpen(box);
+  $('#modal').classList.add('on');if(!HS.n){HS.n=1;history.pushState({n:1},'')}onOpen&&onOpen(box);
   const f=$('input.in,textarea.in',box);if(f&&!('ontouchstart' in window))setTimeout(()=>f.focus(),50);
 }
 function closeModal(){$('#modal').classList.remove('on')}
@@ -5021,7 +5032,7 @@ VIEWS.config=(m)=>{
    <div class="card"><h2>Biblioteca de programas</h2><p class="sm-t">${libAll().length} programas (Mando 1M, Tato 2M…) com objetivo, procedimento, exemplos e meta. Usados ao criar programas a partir da avaliação.</p><div class="row wrap"><button class="btn sm" id="lbO">Ver e editar</button><button class="btn sm" id="lbP">Colar programas (nível 2, 3…)</button></div></div>
    <div class="card"><h2>Protocolos da clínica</h2><p class="sm-t">Cadastre protocolos próprios, com domínios e itens, para aplicar nas avaliações e gerar gráficos.</p>${customProts().length?`<div class="row wrap" style="gap:6px;margin-bottom:8px">${customProts().map((p,i)=>`<button class="chip" data-cp="${i}">${esc(p.name)}</button>`).join('')}</div>`:''}<button class="btn sm" id="cpN">${ico('plus',14)} Cadastrar protocolo</button></div>
    <div class="card"><h2>Lixeira</h2><p class="sm-t">Itens excluídos ficam ${TRASH_DAYS} dias na lixeira antes de sumirem de vez.</p><button class="btn sm" id="trB">Abrir lixeira${nT?` (${nT})`:''}</button></div>
-   <div class="card"><h2>Privacidade</h2><ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com bloqueio de tela.</li><li>Guarde o código de recuperação do PIN em papel, em local seguro.</li><li>Registros psicológicos devem ser guardados por no mínimo 5 anos (Resolução CFP 01/2009): mantenha os backups.</li></ul>
+   <div class="card"><h2>Privacidade</h2><p class="sm-t" style="margin:0 0 8px"><a href="privacidade.html" target="_blank" rel="noopener">Ler a política de privacidade</a></p><ul class="sm-t" style="padding-left:18px;margin:0"><li>Mantenha o tablet com bloqueio de tela.</li><li>Guarde o código de recuperação do PIN em papel, em local seguro.</li><li>Registros psicológicos devem ser guardados por no mínimo 5 anos (Resolução CFP 01/2009): mantenha os backups.</li></ul>
      <button class="btn d sm" id="wipe" style="margin-top:14px">Apagar todos os dados</button></div>
   </div>`;
   $$('[data-c]',m).forEach(e=>e.oninput=debounce(()=>{c[e.dataset.c]=e.value.trim();saveCfg();if(e.dataset.c==='nome')renderNav()},400));
@@ -5463,7 +5474,7 @@ async function gcTap(){try{if(!gcTok())await gcConnect();else gcSync()}catch(e){
 function gcModal(){gcLib().catch(()=>{});const C=gcC();
   if(!C)return modal('Google Agenda',`<p style="margin-top:0">Ao conectar, o app cria no seu Google uma agenda chamada <b>${esc(gcName())}</b> e mantém as duas iguais.</p>
     <div class="info"><b>O que vai para o Google:</b> tipo, dia, horário, local e só as <b>iniciais do paciente</b>. Observações, participantes e presenças não vão.</div>
-    <p class="sm-t mut">Na janela do Google, marque todas as permissões. O aviso “O Google não verificou este app” é esperado nesta fase de testes.</p>`,
+    <p class="sm-t mut">Na janela do Google, marque todas as permissões. Veja a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</p>`,
     [{label:'Agora não'},{label:'Conectar com o Google',cls:'p',fn:async()=>{try{await gcConnect();setTimeout(gcModal,0);if(route().v==='config')render()}catch(e){toast(e.code?'Não consegui falar com o Google agora.':e.message,7000);return false}}}]);
   const s=gcStatus(),cals=GC.cals||[{id:C.cal,n:C.name,app:!C.own}],lab=c=>c.app&&c.n===gcName()?c.n+' (criada pelo app)':c.p?'Agenda principal ('+c.n+')':c.n;
   const rad=(n,v,on,h)=>`<label class="row" style="padding:10px 14px;gap:12px;align-items:center;cursor:pointer"><input type="radio" name="${n}" value="${v}" ${on?'checked':''} style="width:18px;height:18px;flex:none"><span>${h}</span></label>`;
@@ -5478,7 +5489,7 @@ function gcModal(){gcLib().catch(()=>{});const C=gcC();
       $('[data-gcn]',box).onclick=async()=>{const had=!!GC.cals;await gcTap();if(!had&&gcTok()&&$('#gcSel')){try{if(!GC.cals)await gcCals();if($('#gcSel'))gcModal()}catch(e){}}};
       $('#gcX',box).onclick=()=>confirmM('Desconectar o Google Agenda? Os compromissos continuam nos dois lugares, mas param de se atualizar. Isso vale para todos os seus aparelhos.',()=>{gcOff();toast('Google Agenda desconectado.');render()},'Desconectar');
       $('#gcSel',box).onchange=e=>{const id=e.target.value,c=(GC.cals||[]).find(x=>x.id===id);
-        setTimeout(()=>modal('Trocar de agenda',`<p style="margin-top:0">Usar <b>${esc(c?c.n:gcName())}</b> daqui para a frente?</p><p class="sm-t">Os compromissos já enviados continuam também na agenda anterior.${c&&!c.app&&C.mode!=='up'?' Tudo o que existe nessa agenda, inclusive compromissos pessoais, vai aparecer no app.':''}</p>`,
+        setTimeout(()=>modal('Trocar de agenda',`<p style="margin-top:0">Usar <b>${esc(c?c.n:gcName())}</b> daqui para a frente?</p><p class="sm-t">Os compromissos já enviados continuam também na agenda anterior.${c&&!c.app&&C.mode!=='up'?' Tudo o que existe nessa agenda, inclusive compromissos pessoais, vai aparecer no app.':''}${c&&!c.app?' Para esta opção, o Google pode avisar que ainda não verificou o app.':''}</p>`,
           [{label:'Cancelar',fn:()=>{setTimeout(gcModal,0)}},{label:'Usar esta agenda',cls:'p',fn:async()=>{try{await gcPick(id);setTimeout(gcModal,0)}catch(x){setTimeout(()=>fail(x),0)}}}]),0)};
       $$('[name=gcm]',box).forEach(r=>r.onchange=()=>{gcSet({mode:r.value});gcSoon(500)});
       $$('[name=gcp]',box).forEach(r=>r.onchange=()=>{gcSet({priv:r.value});gcSoon(500)});gcUI()})}
@@ -5738,6 +5749,7 @@ function showWelcome(mode='in'){let el=$('#welcome');if(!el){el=document.createE
     <button class="btn p" id="wGo" type="submit" style="width:100%;justify-content:center;margin-top:4px">${mode==='new'?'Criar conta e começar':'Entrar'}</button>
     <p class="sm-t mut" style="text-align:center;margin:8px 0 0">Seu navegador pode oferecer para salvar o e-mail e a senha. Você continua conectada neste aparelho até tocar em “Sair”.</p></form>
     ${mode==='in'?'<button class="wlocal" id="wRec">Esqueci a senha</button>':''}
+    <p class="sm-t" style="text-align:center;margin:12px 0 0"><a href="sobre.html">Sobre o app</a> · <a href="privacidade.html">Privacidade</a></p>
     ${navigator.onLine?'':'<p class="sm-t" style="text-align:center;color:var(--red);margin:10px 0 0">Sem internet. Conecte-se para entrar.</p>'}</div>`;
   $$('[data-w]',el).forEach(b=>b.onclick=()=>showWelcome(b.dataset.w));
   const err=t=>{$('#wErr',el).textContent=t};
