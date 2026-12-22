@@ -142,6 +142,18 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .wtabs button.on{background:var(--card);color:var(--ac);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .wlocal{display:block;margin:14px auto 0;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 
+
+/* diagnóstico do paciente */
+.dxseg{display:flex;gap:8px;flex-wrap:wrap}.dxseg button{flex:1;min-width:150px;border:2px solid var(--ln);background:var(--in);color:var(--tx);border-radius:12px;padding:12px 10px;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.dxseg button i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ln);flex:none;display:grid;place-items:center}
+.dxseg button.on{border-color:var(--ac);background:var(--ac2);color:var(--ac)}.dxseg button.on i{border-color:var(--ac);background:var(--ac);box-shadow:inset 0 0 0 3px var(--card)}
+.dxbox{margin-top:10px;border:1px solid var(--ln);border-radius:14px;padding:10px;background:var(--soft)}
+.dxchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dxchips:empty{display:none}
+.dxchip{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:#fff;border-radius:999px;padding:6px 6px 6px 12px;font-size:13px;font-weight:600}
+.dxchip button{border:0;background:rgba(255,255,255,.25);color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1}
+.dxlist{max-height:220px;overflow:auto;margin-top:8px;background:var(--card);border:1px solid var(--ln);border-radius:12px}
+.dxlist label{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer;font-size:14px}.dxlist label:last-child{border-bottom:0}
+.dxlist input{width:18px;height:18px;accent-color:var(--ac)}.dxlist .none{padding:12px;color:var(--mut);font-size:13px}
 /* tutorial de primeiro acesso */
 #tour{position:fixed;z-index:150;right:22px;bottom:22px;width:min(420px,calc(100vw - 28px));background:var(--card);color:var(--tx);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.35);border:1px solid var(--ln);padding:20px 20px 16px;animation:tourIn .25s ease}
 #tour.big{right:50%;bottom:50%;transform:translate(50%,50%);width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto}
@@ -1464,7 +1476,7 @@ function patientAC(input,{onPick,onCreate}){
 function patientModal(p,after,pre={}){
   const isNew=!p;const e=p||Object.assign({nome:'',conv:'Particular',ativo:true},pre);
   const cl=convList();const known=!e.conv||cl.includes(e.conv);
-  let foto=e.foto||'';
+  let foto=e.foto||'';const DXF=dxField(e);
   modal(isNew?'Novo paciente':'Editar paciente',`
     <div class="row" style="gap:14px;margin-bottom:6px"><div id="pmAv">${avatar(Object.assign({},e,{foto}),72)}</div><div class="row wrap" style="gap:6px"><button class="btn sm" id="pmC" type="button">${ico('camera',15)} Tirar foto</button><button class="btn sm" id="pmF" type="button">${ico('image',15)} Galeria</button><button class="btn sm d" id="pmFx" type="button" style="${foto?'':'display:none'}">Remover</button></div></div>
     <label class="f" style="margin-top:0">Nome completo *</label><input class="in" name="nome" value="${esc(e.nome||'')}">
@@ -1475,9 +1487,8 @@ function patientModal(p,after,pre={}){
       <div><label class="f">Nº da carteirinha</label><input class="in" name="cart" value="${esc(e.cart||'')}"></div></div>
     <div class="two"><div><label class="f">Responsável legal</label><input class="in" name="respl" value="${esc(e.respl||'')}"></div>
       <div><label class="f">Telefone do responsável</label><input class="in" type="tel" name="tel" value="${esc(e.tel||'')}"></div></div>
-    <label class="f">Hipótese diagnóstica ou diagnóstico confirmado</label><input class="in" name="diag" value="${esc(e.diag||'')}">
-    <div class="two"><div><label class="f">Médico responsável / Especialidade</label><input class="in" name="med" value="${esc(e.med||'')}"></div>
-      <div><label class="f">Encaminhamento</label><input class="in" name="enc" value="${esc(e.enc||'')}"></div></div>
+    ${DXF.html}
+    <label class="f">Médico responsável / Especialidade</label><input class="in" name="med" value="${esc(e.med||'')}">
     <label class="f">AT de referência</label><input class="in" name="at" list="atList" value="${esc(e.at||'')}">
     <label class="f">Observações</label><textarea class="in" name="obs" style="min-height:70px">${esc(e.obs||'')}</textarea>
     ${isNew?'':`<label class="row" style="margin-top:12px"><input type="checkbox" name="ativo" ${e.ativo!==false?'checked':''} style="width:20px;height:20px"> Paciente ativo</label>`}
@@ -1488,9 +1499,9 @@ function patientModal(p,after,pre={}){
      let conv=val(box,'conv');if(conv==='__outro'){conv=val(box,'convo');if(!conv){toast('Informe o nome do convênio.');return false}
        const c=cfg();c.convs=c.convs||[];if(!CONVS.includes(conv)&&!c.convs.includes(conv)){c.convs.push(conv);saveCfg()}}
      if(isNew&&findPatientByName(nome)){toast('Já existe um paciente com esse nome.');return false}
-     const it=Object.assign(e.id?e:{id:uid(),type:'patient'},{nome,nasc:val(box,'nasc'),conv,cart:val(box,'cart'),respl:val(box,'respl'),tel:val(box,'tel'),diag:val(box,'diag'),med:val(box,'med'),enc:val(box,'enc'),at:val(box,'at'),obs:val(box,'obs'),ativo:isNew?true:val(box,'ativo'),foto});
+     const it=Object.assign(e.id?e:{id:uid(),type:'patient'},{nome,nasc:val(box,'nasc'),conv,cart:val(box,'cart'),respl:val(box,'respl'),tel:val(box,'tel'),...DXF.value(),med:val(box,'med'),at:val(box,'at'),obs:val(box,'obs'),ativo:isNew?true:val(box,'ativo'),foto});
      put(it);toast(isNew?'Paciente cadastrado.':'Cadastro atualizado.');after&&after(it)}}],
-  box=>{$('[name=nasc]',box).oninput=ev=>{$('#pmAge',box).value=ageText(ev.target.value)};
+  box=>{DXF.mount(box);$('[name=nasc]',box).oninput=ev=>{$('#pmAge',box).value=ageText(ev.target.value)};
     const drawF=()=>{$('#pmAv',box).innerHTML=avatar({nome:val(box,'nome')||e.nome,foto},72);$('#pmFx',box).style.display=foto?'':'none'};
     $('#pmF',box).onclick=()=>photoPick(u=>{foto=u;drawF()});$('#pmC',box).onclick=()=>cameraShot(u=>{foto=u;drawF()});$('#pmFx',box).onclick=()=>{foto='';drawF()};$('[name=nome]',box).addEventListener('input',()=>{if(!foto)drawF()});
     $('[name=conv]',box).onchange=ev=>{const o=$('[name=convo]',box);o.style.display=ev.target.value==='__outro'?'':'none';if(ev.target.value==='__outro')o.focus()}});
@@ -1526,7 +1537,8 @@ function patientFolder(m,p){
    <div class="card pfh"><button class="pfav" id="pfAv" title="Trocar foto">${avatar(p,72)}<span class="pfc">${ico('camera',14)}</span></button><div style="flex:1;min-width:0"><h1 style="font-size:24px">${esc(p.nome)} ${p.ativo===false?'<span class="pill">Inativo</span>':''}</h1>
      <div class="pis">${info('Idade:',esc(ageText(p.nasc))+(p.nasc?' ('+fmtD(p.nasc)+')':''))}${info('Convênio:',`<b>${esc(p.conv||'—')}</b>${p.cart?' · nº '+esc(p.cart):''}`,'card')}
      ${info('Responsável:',esc(p.respl||''))}${p.tel?`<div class="pi">${ico('phone',15)}<a href="tel:${esc(p.tel.replace(/[^\d+]/g,''))}">${esc(p.tel)}</a></div>`:''}
-     ${info('Diagnóstico:',esc(p.diag||''))}${info('Médico:',esc(p.med||''))}${info('Encaminhamento:',esc(p.enc||''))}${info('AT de referência:',esc(p.at||''))}</div>
+     ${info('Diagnóstico:',esc(dxText(p)))}${info('Médico:',esc(p.med||''))}${info('AT de referência:',esc(p.at||''))}</div>
+     ${(p.hist||[]).length?`<div class="sm-t" style="margin-top:10px"><b>Histórico</b>${p.hist.slice().reverse().map(x=>`<div class="mut" style="margin-top:4px">${esc(fmtWhen(x.em))} · ${esc(x.t)}</div>`).join('')}</div>`:''}
      ${p.obs?`<div class="sm-t" style="margin-top:8px;white-space:pre-wrap">${esc(p.obs)}</div>`:''}</div></div>
    <div class="row" style="margin:16px 0 10px;gap:8px;flex-wrap:wrap"><button class="chip${PF.tab==='ag'?' on':''}" data-tab="ag">${ico('agenda',15)} Agenda (${AGp.length})</button><button class="chip${PF.tab==='rel'?' on':''}" data-tab="rel">${ico('relatorios',15)} Relatórios (${R.length})</button><button class="chip${PF.tab==='sup'?' on':''}" data-tab="sup">${ico('supervisao',15)} Supervisões (${Sp.length})</button><button class="chip${PF.tab==='gr'?' on':''}" data-tab="gr">${ico('graficos',15)} Gráficos</button>
      <span class="sp"></span>${PF.tab==='sup'&&Sp.length?`<button class="btn sm" id="pfHist"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Imprimir histórico</button>`:''}</div>
@@ -3610,7 +3622,7 @@ function supEditor(m,s){
 }
 function printSupHistory(p){
   const L=supsOf(p.id).filter(x=>!supEmpty(x)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  const meta=[['Paciente',p.nome],['Idade',ageText(p.nasc)],['Convênio',p.conv||''],['Diagnóstico',p.diag||''],['Supervisões',String(L.length)]].filter(([,v])=>v);
+  const meta=[['Paciente',p.nome],['Idade',ageText(p.nasc)],['Convênio',p.conv||''],['Supervisões',String(L.length)]].filter(([,v])=>v);
   const secs=L.map(x=>({title:`${fmtD(x.date)} · ${MODS[x.mod]||''}${x.at?' · AT: '+x.at:''}`,html:SUPF.map(([k,l])=>stripHtml(x[k])?`<p><b>${esc(l)}</b></p>${x[k]}`:'').join('')}));
   printDoc('Histórico de supervisões',meta,secs);
 }
@@ -4849,10 +4861,40 @@ async function logoutCloud(wipe){if(SBS&&!dirty.size)fetch(SB_URL+'/auth/v1/logo
   toast('Você saiu da conta.');render()}
 
 
+
+/* =================== DIAGNÓSTICO DO PACIENTE =================== */
+const DX_TIPOS=[['hip','Hipótese diagnóstica'],['fech','Diagnóstico fechado'],['na','Não se aplica']];
+const DX_LISTA=['Transtorno do Espectro Autista (TEA)','Transtorno do Déficit de Atenção e Hiperatividade (TDAH)','Transtorno Opositivo Desafiador (TOD)','Deficiência Intelectual (DI)','Atraso Global do Desenvolvimento (AGD)','Atraso de Fala e Linguagem','Transtorno do Desenvolvimento da Linguagem (TDL)','Apraxia de Fala na Infância','Transtorno dos Sons da Fala (TSF)','Transtorno do Desenvolvimento da Coordenação (TDC)','Transtorno de Aprendizagem','Dislexia','Discalculia','Síndrome de Down','Paralisia Cerebral','Epilepsia','Microcefalia','Transtorno de Ansiedade','Transtorno Depressivo','Transtorno Obsessivo-Compulsivo (TOC)','Hipersensibilidade Sensorial','Hipossensibilidade Sensorial','Alterações do Processamento Sensorial','Seletividade Alimentar','Deficiência Auditiva','Deficiência Visual'].sort((a,b)=>a.localeCompare(b,'pt'));
+const DX_OUTROS='Outros';
+const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* texto pronto para ficha/relatório, ex.: "Diagnóstico fechado: TEA; TDAH" */
+function dxText(p){if(!p)return '';if(!p.dxTipo)return p.diag||'';if(p.dxTipo==='na')return 'Não se aplica';
+  const L=(p.dxList||[]).map(x=>x===DX_OUTROS?(p.dxOutro||'Outros'):x);return (DX_TIPOS.find(t=>t[0]===p.dxTipo)||[])[1]+(L.length?': '+L.join('; '):'')}
+function dxField(e){const st={tipo:e.dxTipo||'',list:[...(e.dxList||[])],outro:e.dxOutro||'',q:'',open:false};
+  if(!e.dxTipo&&e.diag&&!e.id){st.tipo='hip';st.list=[DX_OUTROS];st.outro=e.diag}
+  return {st,html:`<label class="f">Diagnóstico</label><div id="dxF"></div>`,mount(box){const F=$('#dxF',box);
+    const draw=()=>{const show=st.tipo==='hip'||st.tipo==='fech';const q=nrm(st.q);const opts=[...DX_LISTA,DX_OUTROS].filter(x=>!q||nrm(x).includes(q));
+      F.innerHTML=`<div class="dxseg">${DX_TIPOS.map(([k,n])=>`<button type="button" data-dt="${k}" class="${st.tipo===k?'on':''}"><i></i>${n}</button>`).join('')}</div>
+      ${show?`<div class="dxbox"><div class="dxchips">${st.list.map(x=>`<span class="dxchip">${esc(x===DX_OUTROS?('Outros: '+(st.outro||'…')):x)}<button type="button" data-rm="${esc(x)}" aria-label="Remover">×</button></span>`).join('')}</div>
+        <input class="in" id="dxQ" placeholder="Digite para buscar (ex.: TEA, fala, deficiência)" value="${esc(st.q)}" autocomplete="off">
+        ${st.open||st.q?`<div class="dxlist">${opts.length?opts.map(x=>`<label><input type="checkbox" data-dx="${esc(x)}"${st.list.includes(x)?' checked':''}> ${esc(x)}</label>`).join(''):'<div class="none">Nada encontrado. Marque “Outros” para digitar.</div>'}</div>`:`<button type="button" class="btn sm" id="dxOpen" style="margin-top:8px">${ico('plus',14)} Selecionar diagnósticos</button>`}
+        ${st.list.includes(DX_OUTROS)?`<label class="f">Qual outro diagnóstico?</label><input class="in" id="dxO" value="${esc(st.outro)}" placeholder="Digite o diagnóstico">`:''}</div>`:''}`;
+      $$('[data-dt]',F).forEach(b=>b.onclick=()=>{st.tipo=st.tipo===b.dataset.dt?'':b.dataset.dt;if(st.tipo==='na'){st.list=[];st.outro=''}draw()});
+      $$('[data-rm]',F).forEach(b=>b.onclick=()=>{st.list=st.list.filter(x=>x!==b.dataset.rm);draw()});
+      $$('[data-dx]',F).forEach(c=>c.onchange=()=>{const x=c.dataset.dx;st.list=c.checked?[...st.list,x]:st.list.filter(y=>y!==x);
+        st.list.sort((a,b)=>a===DX_OUTROS?1:b===DX_OUTROS?-1:a.localeCompare(b,'pt'));const q=st.q;draw();if(x===DX_OUTROS&&c.checked)$('#dxO',F)?.focus();else if(q){const i=$('#dxQ',F);i.focus();i.setSelectionRange(q.length,q.length)}});
+      const qi=$('#dxQ',F);if(qi)qi.oninput=()=>{st.q=qi.value;const pos=qi.selectionStart;draw();const n=$('#dxQ',F);n.focus();n.setSelectionRange(pos,pos)};
+      $('#dxOpen',F)&&($('#dxOpen',F).onclick=()=>{st.open=true;draw()});
+      const oi=$('#dxO',F);if(oi)oi.oninput=()=>{st.outro=oi.value;const ch=$$('.dxchip',F).find(c=>c.textContent.startsWith('Outros'));if(ch)ch.firstChild.textContent='Outros: '+(st.outro||'…')}};
+    draw()},
+  value(){const v={dxTipo:st.tipo,dxList:st.tipo==='na'?[]:st.list,dxOutro:st.list.includes(DX_OUTROS)?st.outro.trim():''};v.diag=dxText(v);return v}}}
+/* cadastros antigos: texto livre vira histórico e o campo novo começa como hipótese */
+function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag)return;p.dxTipo='hip';p.dxList=[];
+  p.hist=[...(p.hist||[]),{em:Date.now(),t:'Diagnóstico registrado antes da mudança do campo: '+p.diag}];p.diagAnt=p.diag;p.diag=dxText(p);put(p)})}
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=67;let UPD=null;
+const APP_VER=68;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -4965,7 +5007,7 @@ function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.h
 (async function boot(){
   await idbOpen();
   if(!S.idb)toast('Atenção: este navegador não deixou guardar dados. Abra pelo Chrome.',8000);
-  await loadAll();cfg();await restoreDek();authFromHash();applyTheme();migrateDomNames();purgeTrash();trackActivity();checkSession();
+  await loadAll();cfg();await restoreDek();authFromHash();applyTheme();migrateDx();migrateDomNames();purgeTrash();trackActivity();checkSession();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   setTimeout(checkUpdate,4000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});window.addEventListener('online',checkUpdate);
