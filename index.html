@@ -163,6 +163,14 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .dxlist{max-height:220px;overflow:auto;margin-top:8px;background:var(--card);border:1px solid var(--ln);border-radius:12px}
 .dxlist label{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer;font-size:14px}.dxlist label:last-child{border-bottom:0}
 .dxlist input{width:18px;height:18px;accent-color:var(--ac)}.dxlist .none{padding:12px;color:var(--mut);font-size:13px}
+
+/* menu rápido (botão direito / tocar e segurar) */
+#ctxm{position:fixed;z-index:300;min-width:210px;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:6px;animation:tourIn .15s ease}
+#ctxm .ch{padding:8px 12px 6px;font-size:12px;color:var(--mut);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctxm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:left}
+#ctxm button:hover{background:var(--soft)}#ctxm button.d{color:var(--red)}
+[data-iid],[data-m],[data-mat],[data-n],[data-note],[data-p],[data-r],[data-rel],[data-sv],[data-d],[data-pg],.card[data-c]{-webkit-touch-callout:none}
+.lp-hold{transform:scale(.98);transition:transform .2s}
 /* tutorial de primeiro acesso */
 #tour{position:fixed;z-index:150;right:22px;bottom:22px;width:min(420px,calc(100vw - 28px));background:var(--card);color:var(--tx);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.35);border:1px solid var(--ln);padding:20px 20px 16px;animation:tourIn .25s ease}
 #tour.big{right:50%;bottom:50%;transform:translate(50%,50%);width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto}
@@ -1051,7 +1059,7 @@ VIEWS.inicio=(m)=>{
   clearInterval(homeTimer);homeTimer=setInterval(()=>{if(route().v==='inicio'&&!$('#modal').classList.contains('on')&&!document.hidden)render();else if(route().v!=='inicio')clearInterval(homeTimer)},60000);
 };
 function occRow(o,after){
-  const it=o.it,d=document.createElement('div');d.className='evrow';d.style.borderLeftColor=colorOf(o);
+  const it=o.it,d=document.createElement('div');d.className='evrow';d.dataset.iid=it.id;if(o.ds)d.dataset.ods=o.ds;d.style.borderLeftColor=colorOf(o);
   const done=o.k==='task'&&it.done;
   d.innerHTML=`<div class="tm">${o.time?esc(o.time):(o.k==='ev'&&it.allday?'Dia todo':'—')}</div><span class="eic" style="color:${colorOf(o)}">${ico(icoKey(o))}</span><div class="sp" style="min-width:0"><div class="t" style="${done?'text-decoration:line-through;color:#9CA3AF':''}">${esc(it.title)}</div>
    <div class="mut sm-t mrow">${o.k==='task'?'Tarefa · '+esc(AREAS[it.area]||''):esc((TYPES[it.kind]||TYPES.outro).n)}${it.end&&o.k==='ev'&&!it.allday&&it.end>(it.start||'')?' · até '+esc(it.end):''}${it.place?` · ${ico('pin',13)} ${esc(it.place)}`:''}${it.remind!==''&&it.remind!=null?` · ${ico('bell',13)}`:''}${it.rep&&it.rep!=='none'?` · ${ico('repeat',13)}`:''}</div></div>`;
@@ -1160,7 +1168,7 @@ function readEv(box,e){
 let TF={f:'pend',a:''};
 const taskSort=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(['alta','media','baixa'].indexOf(a.prio)-['alta','media','baixa'].indexOf(b.prio));
 function taskRow(x,after){
-  const t=todayS(),d=document.createElement('div');d.className='li'+(x.done?' done':'');
+  const t=todayS(),d=document.createElement('div');d.className='li'+(x.done?' done':'');d.dataset.iid=x.id;
   const late=!x.done&&x.due&&x.due<t;
   d.innerHTML=`<button class="ck${x.done?' on':''}" aria-label="concluir">${x.done?'✓':''}</button>
    <div class="sp clk" style="min-width:0"><div class="t">${esc(x.title)}</div><div class="sm-t mut">${x.area?`<span class="pill">${esc(AREAS[x.area])}</span> `:''}${x.due?`<span style="${late?'color:#B42318;font-weight:600':''}">${x.due===t?'Hoje':late?'Atrasada · '+fmtD(x.due):fmtD(x.due)}${x.time?' '+esc(x.time):''}</span>`:''}${x.remind!==''&&x.remind!=null&&x.due?' <svg class="i" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>':''}</div></div>
@@ -4970,6 +4978,39 @@ function evConflicts(it){const out=[],[s1,e1]=evRange(it),mine=new Set(it.ats||[
       const sh=(o.ats||[]).filter(a=>mine.has(a)).map(a=>(get(a)||{}).nome).filter(Boolean);if(sh.length)why.push((sh.length>1?'mesmas ATs: ':'mesma AT: ')+sh.join(', '));
       out.push({o,ds,why})}}
   return out}
+
+/* =================== MENU RÁPIDO: botão direito (PC) ou tocar e segurar (tablet/celular) =================== */
+const CTX_SEL='[data-iid],[data-m],[data-mat],[data-n],[data-note],[data-p],[data-r],[data-rel],[data-sv],[data-d],[data-pg],[data-c]';
+const CTX_TYPES={event:'compromisso',task:'tarefa',report:'relatório',superv:'supervisão',patient:'paciente',material:'material de estudo',note:'anotação',deck:'apresentação',chart:'gráfico',prog:'programa'};
+function ctxTarget(el){const t=el&&el.closest&&el.closest(CTX_SEL);if(!t||t.closest('input,textarea,select,[contenteditable="true"]'))return null;
+  const id=t.dataset.iid||t.dataset.m||t.dataset.mat||t.dataset.n||t.dataset.note||t.dataset.p||t.dataset.r||t.dataset.rel||t.dataset.sv||t.dataset.d||t.dataset.pg||t.dataset.c;
+  const it=id&&get(id);if(!it||it.deleted||!CTX_TYPES[it.type])return null;return{t,it,ds:t.dataset.ods}}
+function ctxClose(){$('#ctxm')?.remove()}
+function ctxOpen(x,px,py){ctxClose();const{it,t,ds}=x,nome=itemLabel?itemLabel(it):(it.title||it.nome||'');const rep=it.type==='event'&&it.rep&&it.rep!=='none'&&ds;
+  const el=document.createElement('div');el.id='ctxm';
+  el.innerHTML=`<div class="ch">${esc(CTX_TYPES[it.type].replace(/^./,c=>c.toUpperCase()))}: ${esc(it.title||it.nome||it.name||nome||'')}</div>
+    <button data-ca="open">${ico('folder',17)} Abrir</button>
+    ${it.type==='task'?`<button data-ca="done">${ico('check',17)} ${it.done?'Marcar como pendente':'Marcar como feita'}</button>`:''}
+    ${rep?`<button data-ca="del1" class="d">${ico('trash',17)} Excluir só este dia</button><button data-ca="delall" class="d">${ico('trash',17)} Excluir todos os dias</button>`:`<button data-ca="del" class="d">${ico('trash',17)} Excluir</button>`}`;
+  document.body.appendChild(el);const W=el.offsetWidth,H=el.offsetHeight;el.style.left=Math.max(8,Math.min(px,innerWidth-W-8))+'px';el.style.top=Math.max(8,Math.min(py,innerHeight-H-8))+'px';
+  const nm=it.title||it.nome||it.name||'este item';
+  el.onclick=ev=>{const a=ev.target.closest('[data-ca]');if(!a)return;ctxClose();const k=a.dataset.ca;
+    if(k==='open'){t.click();return}
+    if(k==='done'){it.done=!it.done;put(it);render();return}
+    if(k==='del1'){it.skip=[...(it.skip||[]),ds];put(it);toast('Excluído só o dia '+fmtD(ds)+'.');render();return}
+    const msg=it.type==='patient'?`Excluir o cadastro de ${nm}? Os relatórios e supervisões continuam salvos, só ficam sem paciente.`:`Excluir ${CTX_TYPES[it.type]} “${nm}”${k==='delall'?' (todos os dias)':''}? Ele vai para a lixeira em Ajustes e pode ser restaurado.`;
+    confirmM(msg,()=>{del(it.id);toast('Excluído. Dá para restaurar pela lixeira em Ajustes.');if(route().id===it.id)go(route().v);else render()})}}
+document.addEventListener('contextmenu',ev=>{const x=ctxTarget(ev.target);if(!x)return;ev.preventDefault();ctxOpen(x,ev.clientX,ev.clientY)});
+document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#ctxm'))ctxClose()},true);
+document.addEventListener('scroll',ctxClose,true);document.addEventListener('keydown',ev=>{if(ev.key==='Escape')ctxClose()});
+/* tocar e segurar (iPhone/iPad não disparam o botão direito) */
+(()=>{let tm=null,sx=0,sy=0,fired=false,tgt=null;
+  document.addEventListener('pointerdown',ev=>{if(ev.pointerType==='mouse')return;const x=ctxTarget(ev.target);if(!x)return;sx=ev.clientX;sy=ev.clientY;fired=false;tgt=x.t;tgt.classList.add('lp-hold');
+    tm=setTimeout(()=>{fired=true;tgt&&tgt.classList.remove('lp-hold');if(!$('#ctxm')){navigator.vibrate&&navigator.vibrate(15);ctxOpen(x,sx,sy)}},550)},{passive:true});
+  const stop=()=>{clearTimeout(tm);tm=null;tgt&&tgt.classList.remove('lp-hold')};
+  document.addEventListener('pointermove',ev=>{if(tm&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>10)stop()},{passive:true});
+  document.addEventListener('pointerup',stop,{passive:true});document.addEventListener('pointercancel',stop,{passive:true});
+  document.addEventListener('click',ev=>{if(fired){fired=false;ev.preventDefault();ev.stopPropagation()}},true)})();
 /* telefone do responsável: ligar ou abrir o WhatsApp com saudação pronta */
 function saud(){const h=new Date().getHours();return h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite'}
 function contactModal(p){const c=cfg(),num=waNum(p.tel),quem=(p.respl||'').split(' ')[0];
@@ -5010,7 +5051,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=76;let UPD=null;
+const APP_VER=77;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
