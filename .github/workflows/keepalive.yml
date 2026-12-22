@@ -1,9 +1,9 @@
 # Mantém o projeto do Supabase ativo (o plano grátis pausa após 7 dias sem uso).
-# Roda todo dia e grava um registro no banco pela função public.keepalive().
+# Roda 2 vezes por semana e grava um registro no banco pela função public.keepalive().
 name: Manter Supabase ativo
 on:
   schedule:
-    - cron: "17 11 * * *"   # todo dia às 08:17 (Brasília)
+    - cron: "17 11 * * 1,4"   # segundas e quintas às 08:17 (Brasília); nunca passa de 4 dias sem uso
   workflow_dispatch: {}
 jobs:
   ping:
