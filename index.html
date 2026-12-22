@@ -5150,7 +5150,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=83;let UPD=null;
+const APP_VER=84;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -5235,10 +5235,10 @@ new MutationObserver(()=>{if(document.querySelector('input[type=password]:not([d
 /* pede ao navegador (Chrome/Edge/Android) para guardar o login no gerenciador de senhas dele */
 function saveCred(id,password,name){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id,password,name:name||id})).catch(()=>{})}catch(e){}}
 function needWelcome(){return sbOn()&&!SBS&&localStorage.getItem('iaba_test')!=='1'} // iaba_test: só para os testes automáticos
-function showWelcome(mode='new'){let el=$('#welcome');if(!el){el=document.createElement('div');el.id='welcome';document.body.appendChild(el)}
+function showWelcome(mode='in'){let el=$('#welcome');if(!el){el=document.createElement('div');el.id='welcome';document.body.appendChild(el)}
   el.innerHTML=`<div class="lkbg"></div><div class="lkb"><img src="logo.svg" alt="" class="lkl" style="width:72px;height:72px"><div class="lkt">Integra ABA</div>
     <p class="wsub">Agenda, pacientes, avaliações e relatórios em um só lugar, no tablet, no celular e no computador.</p>
-    <div class="wtabs"><button data-w="new" class="${mode==='new'?'on':''}">Criar minha conta</button><button data-w="in" class="${mode==='in'?'on':''}">Já tenho conta</button></div>
+    <div class="wtabs"><button data-w="in" class="${mode==='in'?'on':''}">Entrar</button><button data-w="new" class="${mode==='new'?'on':''}">Criar conta</button></div>
     <form id="wF" method="post" action="#" autocomplete="on">
     ${mode==='new'?`<label class="f" style="margin-top:0">Seu nome</label><input class="in" id="wN" name="name" autocomplete="name" placeholder="Como quer ser chamada no app">`:''}
     <label class="f"${mode==='new'?'':' style="margin-top:0"'}>E-mail</label><input class="in" id="wE" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false">
