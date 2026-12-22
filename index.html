@@ -4477,7 +4477,8 @@ ICO.trash='<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><
 const LOCKH=[[1,'1 hora'],[4,'4 horas'],[8,'8 horas'],[12,'12 horas'],[24,'24 horas']];
 const lockHours=()=>Number(cfg().lockHours||8);
 const untilGet=()=>Number(localStorage.getItem('iaba_until')||0);
-const untilSet=v=>{try{localStorage.setItem('iaba_until',String(v));if(!v)localStorage.removeItem('iaba_sk')}catch(e){}};
+const untilSet=v=>{try{localStorage.setItem('iaba_until',String(v))}catch(e){}};
+const dropDek=()=>{RDEK=null;try{localStorage.removeItem('iaba_sk')}catch(e){}};
 const grant=()=>{untilSet(Date.now()+lockHours()*3600000);keepDek()};
 /* mantém a chave liberada enquanto o app está desbloqueado, mesmo se a página recarregar:
    guardada embrulhada por uma chave do próprio aparelho que não pode ser exportada */
@@ -4485,7 +4486,7 @@ async function devKey(){let k=await idbReq('files','readonly',s=>s.get('__devkey
   if(!k||!k.algorithm){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idbReq('files','readwrite',s=>s.put(k,'__devkey'))}return k}
 async function keepDek(){try{if(!RDEK)return;const k=await devKey(),iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,RDEK);
   localStorage.setItem('iaba_sk',JSON.stringify({iv:ab2b64(iv),ct:ab2b64(new Uint8Array(ct))}))}catch(e){}}
-async function restoreDek(){try{const o=JSON.parse(localStorage.getItem('iaba_sk')||'null');if(!o||RDEK||!lockOn()||Date.now()>=untilGet())return;
+async function restoreDek(){try{const o=JSON.parse(localStorage.getItem('iaba_sk')||'null');if(!o||RDEK||!lockOn())return;
   const k=await devKey();RDEK=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b642u(o.iv)},k,b642u(o.ct)))}catch(e){}}
 function ab2b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 const b642u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -4696,7 +4697,7 @@ VIEWS.config=(m)=>{
   $('#lkH')&&($('#lkH').onchange=e=>{cfg().lockHours=Number(e.target.value);saveCfg();grant();render()});
   $('#lkCh')&&($('#lkCh').onclick=()=>pinCheckModal('Trocar PIN',dek=>modal('Novo PIN',`<label class="f" style="margin-top:0">Novo PIN (6 números)</label><input class="in" name="p1" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em"><label class="f">Repita</label><input class="in" name="p2" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em">`,
     [{label:'Cancelar'},{label:'Salvar',cls:'p',fn:async box=>{const a=val(box,'p1');if(!/^\d{6}$/.test(a)||a!==val(box,'p2')){toast('Confira o novo PIN (6 números, iguais nos dois campos).');return false}await rewrapPin(dek,a);toast('PIN trocado.')}}])));
-  $('#lkOff')&&($('#lkOff').onclick=()=>pinCheckModal('Desativar PIN',()=>{RDEK=null;untilSet(0);cfg().lock={on:false};saveCfg();toast('PIN desativado.');render()}));
+  $('#lkOff')&&($('#lkOff').onclick=()=>pinCheckModal('Desativar PIN',()=>{dropDek();untilSet(0);cfg().lock={on:false};saveCfg();toast('PIN desativado.');render()}));
   $('#wipe').onclick=()=>confirmM('Apagar TODOS os dados deste app no tablet? Isso não tem volta. Faça um backup antes.',async()=>{await idbReq('items','readwrite',s=>s.clear());await idbReq('files','readwrite',s=>s.clear());S.items.clear();toast('Tudo apagado.');go('inicio');render()},'Apagar tudo');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{const s=$('#stq');if(s)s.textContent='Espaço usado: '+(e.usage/1048576).toFixed(1)+' MB de '+(e.quota/1073741824).toFixed(1)+' GB disponíveis'});
 };
@@ -4761,7 +4762,7 @@ async function syncNow(){
       const sameKey=!!(L&&L.rsalt===cloudLock.rsalt&&JSON.stringify(L.wR)===JSON.stringify(cloudLock.wR)); // mesma chave, PIN trocado em outro aparelho
       if(sameKey&&dirty.has('__lock')){/* PIN trocado aqui: o deste aparelho vale */}else{
       cfg().lock=Object.assign({},cloudLock,{on:true});await applyRemote(cfg());
-      if(!sameKey){RDEK=null;untilSet(0);[...S.items.keys()].forEach(id=>{if(id!=='settings')dirty.add(id)});saveDirty();
+      if(!sameKey){dropDek();untilSet(0);[...S.items.keys()].forEach(id=>{if(id!=='settings')dirty.add(id)});saveDirty();
         SY.busy=false;syncUI();LK.locked=false;lockNow();toast('Digite o PIN da sua conta para liberar os dados.',6000);return}}}
     if(!cfg().lock||!cfg().lock.on){SY.err='Crie um PIN para começar a sincronizar.';setTimeout(askPinForCloud,300);return}
     if(!RDEK){SY.err='Digite o PIN para sincronizar.';if(!LK.locked)setTimeout(()=>{if(!RDEK)lockNow()},100);return}
@@ -4843,12 +4844,23 @@ function bindCloud(m){
 }
 async function logoutCloud(wipe){if(SBS&&!dirty.size)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SBS.access_token}}).catch(()=>{});
   if(dirty.size&&!wipe){try{await syncNow()}catch(e){}}
-  SBS=null;['iaba_sb','iaba_dirty','iaba_fdirty','iaba_sycur','iaba_sylast'].forEach(k=>lsS(k,null));if(wipe)lsS('iaba_owner',null);dirty.clear();fdirty.clear();
+  SBS=null;['iaba_sb','iaba_dirty','iaba_fdirty','iaba_sycur','iaba_sylast','iaba_sk'].forEach(k=>lsS(k,null));if(wipe)lsS('iaba_owner',null);dirty.clear();fdirty.clear();
   if(wipe){await idbReq('items','readwrite',s=>s.clear()).catch(()=>{});await idbReq('files','readwrite',s=>s.clear()).catch(()=>{});lsS('iaba_until',null);location.reload();return}
   toast('Você saiu da conta.');render()}
 
 
-/* =================== TUTORIAL E SUPORTE =================== */
+/* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
+   Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
+   depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
+const APP_VER=67;let UPD=null;
+async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
+function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
+async function applyUpdate(){if(!UPD)return;if(busyUser()){setTimeout(applyUpdate,15000);return}
+  try{if(syncing()&&RDEK&&(dirty.size||fdirty.size))await syncNow()}catch(e){}
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+  lsS('iaba_updated',String(UPD));location.reload()}
+
 const SUP={wa:'5534992179619',mail:'integra.aba.app@gmail.com'}; // WhatsApp só com números (55 + DDD + número) e e-mail do suporte
 ICO.help='<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>';
 ICO.wa='<path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>';
@@ -4956,7 +4968,8 @@ function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.h
   await loadAll();cfg();await restoreDek();authFromHash();applyTheme();migrateDomNames();purgeTrash();trackActivity();checkSession();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-  render();checkReminders();setInterval(checkReminders,20000);startSync();if(needWelcome()&&!location.hash.includes('access_token'))showWelcome();else setTimeout(tourMaybe,800);
+  setTimeout(checkUpdate,4000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});window.addEventListener('online',checkUpdate);
+  render();checkReminders();setInterval(checkReminders,20000);startSync();if(localStorage.getItem('iaba_updated')){lsS('iaba_updated',null);setTimeout(()=>toast('App atualizado para a versão mais nova.'),1200)}if(needWelcome()&&!location.hash.includes('access_token'))showWelcome();else setTimeout(tourMaybe,800);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkReminders();if(route().v==='inicio')render()}});
 })();
 </script>
