@@ -171,6 +171,20 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 #ctxm button:hover{background:var(--soft)}#ctxm button.d{color:var(--red)}
 [data-iid],[data-m],[data-mat],[data-n],[data-note],[data-p],[data-r],[data-rel],[data-sv],[data-d],[data-pg],.card[data-c]{-webkit-touch-callout:none}
 .lp-hold{transform:scale(.98);transition:transform .2s}
+
+/* lista de pacientes */
+.card.plst{padding:0!important;overflow:hidden}
+.plh,.plr{display:grid;grid-template-columns:minmax(220px,2.2fr) minmax(150px,1.6fr) minmax(90px,.9fr) 120px 22px;gap:14px;align-items:center;padding:10px 16px}
+.plh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:var(--soft);border-bottom:1px solid var(--ln)}
+.plr{border-bottom:1px solid var(--ln);cursor:pointer;transition:background .12s}.plr:last-child{border-bottom:0}.plr:hover{background:var(--ac2)}
+.plr .pn{display:flex;align-items:center;gap:12px;min-width:0}.plr .pn b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plr .s{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plr .dx{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plr .dx i{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;margin-right:6px;background:var(--soft);color:var(--mut)}.plr .dx i.f{background:var(--ac2);color:var(--ac)}
+.plr .cnt{font-size:12.5px;color:var(--mut);display:flex;gap:10px}.plr .cnt span{display:inline-flex;align-items:center;gap:4px}
+.plr .chev{color:var(--mut)}.plr.off{opacity:.6}
+.pll{padding:3px 16px;font-size:11px;font-weight:800;color:var(--ac);background:var(--card);border-bottom:1px solid var(--ln);position:sticky;top:0}
+.plr .s2{display:none}
+@media (max-width:900px){.plh{display:none}.plh,.plr{grid-template-columns:1fr 22px;gap:8px}.plr .dx,.plr .at,.plr .cnt{display:none}.plr .s2{display:block}}
 /* tutorial de primeiro acesso */
 #tour{position:fixed;z-index:150;right:22px;bottom:22px;width:min(420px,calc(100vw - 28px));background:var(--card);color:var(--tx);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.35);border:1px solid var(--ln);padding:20px 20px 16px;animation:tourIn .25s ease}
 #tour.big{right:50%;bottom:50%;transform:translate(50%,50%);width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto}
@@ -1560,8 +1574,7 @@ VIEWS.pacientes=(m,id)=>{
    <div class="card" style="margin-bottom:14px"><div class="row wrap"><div class="sbox sp">${ico('search',18)}<input class="in" id="pQ" placeholder="Buscar paciente pelo nome" value="${esc(PL.q)}"></div>
      <select class="in" id="pC" style="width:auto"><option value="">Todos os convênios</option>${convs.map(c=>`<option${c===PL.conv?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
      <div class="row wrap" style="margin-top:10px">${[['ativos','Ativos'],['inativos','Inativos'],['todos','Todos']].map(([k,n])=>`<button class="chip${PL.st===k?' on':''}" data-st="${k}">${n}</button>`).join('')}<span class="sm-t mut" style="margin-left:auto">${L.length} paciente${L.length!==1?'s':''}</span></div></div>
-   ${L.length?`<div class="grid g3">${L.map(p=>{const nr=repsOf(p.id).length,ns=supsOf(p.id).length;return `<div class="card clk pc" data-p="${p.id}">${avatar(p,46)}<div style="min-width:0;flex:1"><div class="t ell" style="font-weight:700">${esc(p.nome)}</div>
-      <div class="sm-t mut ell">${esc(patInfo(p))||'—'}</div><div class="sm-t mut" style="margin-top:4px">${ico('folder',13)} ${nr} relatório${nr!==1?'s':''} · ${ns} supervis${ns!==1?'ões':'ão'}</div></div>${p.ativo===false?'<span class="pill">Inativo</span>':''}</div>`}).join('')}</div>`
+   ${L.length?patList(L)
    :`<div class="card empty"><div style="color:#0B4DA8">${ico('pacientes',36)}</div>${all('patient').length?'Nenhum paciente encontrado.':'Cadastre os pacientes para organizar relatórios e supervisões em pastas.'}</div>`}`;
   $('#pNew').onclick=()=>patientModal(null,p=>go('pacientes',p.id));
   $('#pQ').oninput=debounce(e=>{PL.q=e.target.value;render();const i=$('#pQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250);
@@ -5011,6 +5024,19 @@ document.addEventListener('scroll',ctxClose,true);document.addEventListener('key
   document.addEventListener('pointermove',ev=>{if(tm&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>10)stop()},{passive:true});
   document.addEventListener('pointerup',stop,{passive:true});document.addEventListener('pointercancel',stop,{passive:true});
   document.addEventListener('click',ev=>{if(fired){fired=false;ev.preventDefault();ev.stopPropagation()}},true)})();
+
+/* lista compacta de pacientes, em ordem alfabética com divisórias por letra */
+const dxShort=x=>{const m=String(x).match(/\(([^)]+)\)$/);return m?m[1]:x};
+function patList(L){L=[...L].sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));let last='',rows='';
+  for(const p of L){const l=nrm(p.nome).charAt(0).toUpperCase();if(L.length>15&&l!==last){rows+=`<div class="pll">${esc(l)}</div>`;last=l}
+    const nr=repsOf(p.id).length,ns=supsOf(p.id).length;const dl=(p.dxList||[]).map(x=>x===DX_OUTROS?(p.dxOutro||'Outros'):dxShort(x));
+    const tag=p.dxTipo==='fech'?'<i class="f">Fechado</i>':p.dxTipo==='hip'?'<i>Hipótese</i>':'';
+    const dx=p.dxTipo==='na'?'<span class="s">Não se aplica</span>':dl.length?tag+esc(dl.join(', ')):(p.dxTipo?tag:'<span class="s">—</span>');
+    const info=[p.nasc?ageText(p.nasc):'',p.conv||''].filter(Boolean).join(' · ');
+    rows+=`<div class="plr${p.ativo===false?' off':''}" data-p="${p.id}"><div class="pn">${avatar(p,38)}<div style="min-width:0"><b>${esc(p.nome)}${p.ativo===false?' <span class="pill" style="font-size:10px">Inativo</span>':''}</b><div class="s">${esc(info)||'—'}</div><div class="s s2">${dl.length?esc(dl.join(', ')):''}</div></div></div>
+      <div class="dx">${dx}</div><div class="s at">${esc(p.at||'—')}</div>
+      <div class="cnt"><span title="Relatórios">${ico('relatorios',13)} ${nr}</span><span title="Supervisões">${ico('supervisao',13)} ${ns}</span></div><span class="chev">›</span></div>`}
+  return `<div class="card plst"><div class="plh"><span>Paciente</span><span>Diagnóstico</span><span>AT</span><span>Pasta</span><span></span></div>${rows}</div>`}
 /* telefone do responsável: ligar ou abrir o WhatsApp com saudação pronta */
 function saud(){const h=new Date().getHours();return h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite'}
 function contactModal(p){const c=cfg(),num=waNum(p.tel),quem=(p.respl||'').split(' ')[0];
@@ -5051,7 +5077,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=77;let UPD=null;
+const APP_VER=78;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
