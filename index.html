@@ -4830,7 +4830,7 @@ function sbErr(j){const m=String(j.msg||j.error_description||j.message||j.error|
 function setSession(j){SBS={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user?.id||SBS?.user?.id,email:j.user?.email||SBS?.user?.email}};lsS('iaba_sb',SBS)}
 async function sbToken(){if(!SBS)throw new Error('sem sessão');
   if(SBS.expires_at*1000-Date.now()<90000){try{setSession(await sbAuth('token?grant_type=refresh_token',{refresh_token:SBS.refresh_token}))}
-    catch(e){if(navigator.onLine){SBS=null;lsS('iaba_sb',null);toast('Sua sessão na nuvem expirou. Entre de novo em Ajustes.',6000);render()}throw e}}
+    catch(e){if(navigator.onLine){SBS=null;lsS('iaba_sb',null);render();showWelcome('in');toast('Sua sessão expirou. Entre de novo.',6000)}throw e}}
   return SBS.access_token}
 async function sbFetch(path,opt={}){const tk=await sbToken();const r=await fetch(SB_URL+path,Object.assign({},opt,{headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+tk},opt.headers||{})}));
   if(!r.ok&&r.status!==404){const t=await r.text().catch(()=>'');throw new Error('HTTP '+r.status+' '+t.slice(0,160))}return r}
@@ -4941,7 +4941,7 @@ async function logoutCloud(wipe){if(SBS&&!dirty.size)fetch(SB_URL+'/auth/v1/logo
   if(dirty.size&&!wipe){try{await syncNow()}catch(e){}}
   SBS=null;['iaba_sb','iaba_dirty','iaba_fdirty','iaba_sycur','iaba_sylast','iaba_sk'].forEach(k=>lsS(k,null));if(wipe)lsS('iaba_owner',null);dirty.clear();fdirty.clear();
   if(wipe){await idbReq('items','readwrite',s=>s.clear()).catch(()=>{});await idbReq('files','readwrite',s=>s.clear()).catch(()=>{});lsS('iaba_until',null);location.reload();return}
-  toast('Você saiu da conta.');render()}
+  toast('Você saiu da conta.');render();showWelcome('in')}
 
 
 
@@ -5145,7 +5145,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=80;let UPD=null;
+const APP_VER=81;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -5218,7 +5218,8 @@ function drawTour(){$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));con
   $('#tSk',el)&&($('#tSk',el).onclick=tourEnd);
 }
 /* boas-vindas: primeiro contato num aparelho novo, sem conta */
-function needWelcome(){if(!sbOn()||SBS||localStorage.getItem('iaba_welcomed'))return false;return ![...S.items.values()].some(i=>i.type!=='settings')}
+/* sem conta conectada, o app não abre: só a tela de entrar ou criar conta */
+function needWelcome(){return sbOn()&&!SBS&&localStorage.getItem('iaba_test')!=='1'} // iaba_test: só para os testes automáticos
 function showWelcome(mode='new'){let el=$('#welcome');if(!el){el=document.createElement('div');el.id='welcome';document.body.appendChild(el)}
   el.innerHTML=`<div class="lkbg"></div><div class="lkb"><img src="logo.svg" alt="" class="lkl" style="width:72px;height:72px"><div class="lkt">Integra ABA</div>
     <p class="wsub">Agenda, pacientes, avaliações e relatórios em um só lugar, no tablet, no celular e no computador.</p>
@@ -5230,10 +5231,9 @@ function showWelcome(mode='new'){let el=$('#welcome');if(!el){el=document.create
     <p class="sm-t" id="wErr" style="color:var(--red);min-height:18px;margin:8px 0 0"></p>
     <button class="btn p" id="wGo" style="width:100%;justify-content:center;margin-top:4px">${mode==='new'?'Criar conta e começar':'Entrar'}</button>
     ${mode==='in'?'<button class="wlocal" id="wRec">Esqueci a senha</button>':''}
-    <button class="wlocal" id="wLocal">Usar só neste aparelho, sem conta</button></div>`;
+    ${navigator.onLine?'':'<p class="sm-t" style="text-align:center;color:var(--red);margin:10px 0 0">Sem internet. Conecte-se para entrar.</p>'}</div>`;
   $$('[data-w]',el).forEach(b=>b.onclick=()=>showWelcome(b.dataset.w));
   const err=t=>{$('#wErr',el).textContent=t};
-  $('#wLocal',el).onclick=()=>{lsS('iaba_welcomed','1');lsS('iaba_tour','pending');el.remove();render();tourMaybe()};
   $('#wRec',el)&&($('#wRec',el).onclick=async()=>{const e=$('#wE',el).value.trim();if(!/\S+@\S+\.\S+/.test(e))return err('Digite seu e-mail acima.');
     try{await sbAuth('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:e});err('');toast('Se existir conta para esse e-mail, chegou um link para criar uma senha nova.',7000)}catch(x){err(x.message)}});
   const go=async()=>{const e=$('#wE',el).value.trim(),p=$('#wP',el).value,n=mode==='new'?$('#wN',el).value.trim():'';
