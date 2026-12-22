@@ -201,6 +201,18 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .pwwrap{position:relative;display:block}.pwwrap>input{padding-right:46px!important}
 .pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--mut);border-radius:10px;cursor:pointer;display:grid;place-items:center}
 .pweye:hover{background:var(--soft);color:var(--tx)}
+.fqst{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}.fqs{flex:1;min-width:130px}.fqn{font-size:26px;font-weight:800;line-height:1.1}
+.fqw{padding:12px 14px;margin-bottom:14px;border-left:5px solid #F59E0B;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fqc{padding:6px 6px 12px}.fqtw{overflow-x:auto}.fqt{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}.fqt th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:600;padding:10px 8px}
+.fqt td{padding:10px 8px;border-top:1px solid var(--soft);vertical-align:middle}.fqt th:nth-child(n+3),.fqc1{text-align:center!important;font-weight:700}
+.fqpn{font-weight:700;cursor:pointer;color:var(--tx)}.fqds{display:flex;flex-wrap:wrap;gap:4px}
+.fqd{width:24px;height:24px;border-radius:6px;border:0;font-size:11px;font-weight:700;color:#fff;cursor:pointer;padding:0}.fqd:disabled{cursor:default}
+.fq-realizado{background:#16A34A}.fq-falta{background:#DC2626}.fq-cancelado{background:#6B7280}.fq-reposicao{background:#D97706}.fq-none{background:#D1D5DB;color:#374151}.fq-fut{background:transparent;border:1.5px dashed #9CA3AF;color:var(--mut)}
+@media (max-width:700px){.fqt{min-width:0}.fqt thead{display:none}.fqt tr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 4px;padding:12px 4px;border-top:1px solid var(--soft)}.fqt td{border:0;padding:0 4px}.fqt td:nth-child(1),.fqt td:nth-child(2),.fqt td:nth-child(8){grid-column:1/-1}.fqt td:nth-child(8){text-align:left!important}.fqt td.fqc1::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:2px}}
+.fqp{display:inline-block;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:700}
+.fqlg{gap:14px;padding:10px 8px 0}.fqlg span{display:inline-flex;gap:6px;align-items:center}.fqlg i{width:12px;height:12px;border-radius:4px;display:inline-block}.fqlg i.fqfut{border:1.5px dashed #9CA3AF}
+.fqr{width:100%;border-collapse:collapse;margin:10px 0}.fqr th,.fqr td{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;font-size:10.5pt}.fqr th{background:#f3f4f6}
+.fqx{display:inline-block;padding:1px 9px;border-radius:99px;font:700 9.5pt system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* escolha do e-mail */
 .mpov{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}.mpov .box{background:var(--card);color:var(--tx);border-radius:18px;max-width:460px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.mpov .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 /* tutorial de primeiro acesso */
@@ -239,7 +251,7 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .px #modal{display:flex;opacity:0;pointer-events:none;transition:opacity .16s}.px #modal.on{opacity:1;pointer-events:auto}.px #modal .box{transform:translateY(8px) scale(.985);transition:transform .18s}.px #modal.on .box{transform:none}
 .px #main>*{animation:pxin .22s ease-out}@keyframes pxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .msh{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.msi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:1px solid var(--ln);border-radius:14px;background:var(--card);font-size:14px;color:#334155}.msi .ic{color:var(--ac)}.msi svg{width:24px;height:24px}
-@media (max-width:900px){.px #side .nav[data-go=tarefas],.px #side .nav[data-go=supervisao],.px #side .nav[data-go=estudar],.px #side .nav[data-go=caderno],.px #side .nav[data-go=slides],.px #side .nav[data-go=config]{display:none}
+@media (max-width:900px){.px #side .nav[data-go=tarefas],.px #side .nav[data-go=supervisao],.px #side .nav[data-go=frequencia],.px #side .nav[data-go=estudar],.px #side .nav[data-go=caderno],.px #side .nav[data-go=slides],.px #side .nav[data-go=config]{display:none}
   .px #side .nmore{display:flex}.px #side{justify-content:space-around}.px #side .nav .lb2{display:block!important;font-size:11px}.px.v2 #side .nsr{border:0;background:none;margin:0}.px #side .nsr kbd{display:none!important}
   .px #modal .box.sheet{position:fixed;left:0;right:0;bottom:0;border-radius:18px 18px 0 0;width:100%}
   .px .reped{padding:28px 22px}}
@@ -750,9 +762,10 @@ const ICO={
   graficos:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
   config:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>'
 };
+ICO.frequencia='<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>';
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 const NAVG=[['',[['inicio','Início'],['agenda','Agenda'],['tarefas','Tarefas']]],
-  ['Clínica',[['pacientes','Pacientes'],['supervisao','Supervisão'],['relatorios','Relatórios']]],
+  ['Clínica',[['pacientes','Pacientes'],['frequencia','Frequência'],['supervisao','Supervisão'],['relatorios','Relatórios']]],
   ['Meu espaço',[['estudar','Estudar'],['caderno','Caderno'],['slides','Slides']]]];
 const NAV=[...NAVG.flatMap(([,L])=>L.map(([k,n])=>[k,'',n])),['config','','Ajustes']];
 const NAVPARENT={graficos:'relatorios'};
@@ -768,7 +781,7 @@ function setupCard(c){const it=[
   const done=it.filter(x=>x[3]).length;if(done===it.length)return '';
   return `<div class="card stc"><div class="row"><div class="sp"><b>Primeiros passos</b><div class="sm-t mut">${done} de ${it.length} concluídos</div></div><div class="stbar"><i style="width:${done/it.length*100}%"></i></div></div>
     ${it.map(([ic,t,d,ok,id,lb])=>`<div class="sti${ok?' ok':''}"><span class="stk">${ok?ico('check',14):ico(ic,16)}</span><div class="sp"><b>${t}</b><div class="sm-t mut">${d}</div></div>${ok?'<span class="sm-t" style="color:#16A34A;font-weight:600">Feito</span>':`<button class="btn sm" id="${id}">${lb}</button>`}</div>`).join('')}</div>`}
-function moreSheet(){const L=[['tarefas','Tarefas'],['supervisao','Supervisão'],['estudar','Estudar'],['caderno','Caderno'],['slides','Slides'],['config','Ajustes']];
+function moreSheet(){const L=[['tarefas','Tarefas'],['frequencia','Frequência'],['supervisao','Supervisão'],['estudar','Estudar'],['caderno','Caderno'],['slides','Slides'],['config','Ajustes']];
   modal('Mais',`<div class="msh">${L.map(([k,n])=>`<button class="msi" data-mg="${k}"><span class="ic">${svgI(k)}</span>${n}</button>`).join('')}</div>`,[{label:'Fechar'}],box=>{box.classList.add('sheet');$$('[data-mg]',box).forEach(b=>b.onclick=()=>{closeModal();go(b.dataset.mg)})})}
 const navBtn=(k,n,cur)=>`<button class="nav${cur===k||NAVPARENT[cur]===k?' on':''}" data-go="${k}" aria-label="${n}"><span class="ic">${svgI(k)}</span><span class="lb2">${n}</span>${k==='tarefas'?'<span class="bd" id="bdT" hidden></span>':''}</button>`;
 function renderNav(){
@@ -776,7 +789,7 @@ function renderNav(){
   $('#side').innerHTML=`<div class="brand"><img src="logo.svg" alt="" class="lg"><div>Integra ABA<small>${esc(cfg().nome?('de '+cfg().nome):'organizador pessoal')}</small></div></div>`+
    `<button class="nav nsr" id="gsB" aria-label="Buscar"><span class="ic">${svgI('search')}</span><span class="lb2">Buscar</span><kbd class="lb2">/</kbd></button>`+
    NAVG.map(([g,L])=>(g?`<div class="ngh">${g}</div>`:'')+L.map(([k,n])=>navBtn(k,n,cur)).join('')).join('')+'<div class="sp"></div>'+(isAdm()?navBtn('admin','Administrador',cur):'')+navBtn('config','Ajustes',cur)+
-   `<button class="nav nmore${['tarefas','supervisao','estudar','caderno','slides','config','graficos'].includes(cur)?' on':''}" id="nMore" aria-label="Mais"><span class="ic">${svgI('more')}</span><span class="lb2">Mais</span></button>`;
+   `<button class="nav nmore${['tarefas','frequencia','supervisao','estudar','caderno','slides','config','graficos'].includes(cur)?' on':''}" id="nMore" aria-label="Mais"><span class="ic">${svgI('more')}</span><span class="lb2">Mais</span></button>`;
   $$('#side .nav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('#gsB').onclick=searchModal;$('#nMore').onclick=moreSheet;
   updBadges();
 }
@@ -1099,6 +1112,57 @@ function occRow(o,after){
   const sp=statusPill(o,after||(()=>render()));if(sp)d.appendChild(sp);
   return d;
 }
+
+/* =================== FREQUÊNCIA (presença e faltas do mês) =================== */
+let FQ={y:new Date().getFullYear(),m:new Date().getMonth()};
+const FQC={realizado:'#16A34A',falta:'#DC2626',cancelado:'#6B7280',reposicao:'#D97706',none:'#D1D5DB'};
+function freqMonth(y,mo){const t=todayS(),n=new Date(y,mo+1,0).getDate(),evs=all('event').filter(e=>!e.deleted&&e.kind==='atendimento'&&e.patient),by=new Map();
+  for(let d=1;d<=n;d++){const ds=y+'-'+pad(mo+1)+'-'+pad(d);
+    for(const e of evs){if(!occursOn(e,ds))continue;const p=get(e.patient);if(!p||p.deleted)continue;
+      if(!by.has(p.id))by.set(p.id,{p,occ:[]});by.get(p.id).occ.push({e,ds,st:(e.st||{})[ds]||'',fut:ds>t})}}
+  const rows=[...by.values()].sort((a,b)=>(a.p.nome||'').localeCompare(b.p.nome||'','pt'));
+  for(const r of rows){const c={realizado:0,falta:0,cancelado:0,reposicao:0,none:0};r.occ.forEach(o=>{if(o.fut)return;c[o.st||'none']++});r.c=c;
+    const base=c.realizado+c.reposicao+c.falta;r.pct=base?Math.round(100*(c.realizado+c.reposicao)/base):null}
+  return rows}
+const pctPill=v=>v==null?'<span class="mut">—</span>':`<span class="fqp" style="background:${v>=85?'#DCFCE7':v>=70?'#FEF3C7':'#FEE2E2'};color:${v>=85?'#166534':v>=70?'#92400E':'#991B1B'}">${v}%</span>`;
+VIEWS.frequencia=(m)=>{const rows=freqMonth(FQ.y,FQ.m),T={realizado:0,falta:0,cancelado:0,reposicao:0,none:0};rows.forEach(r=>Object.keys(T).forEach(k=>T[k]+=r.c[k]));
+  const base=T.realizado+T.reposicao+T.falta,pct=base?Math.round(100*(T.realizado+T.reposicao)/base):null,mes=MESES[FQ.m][0].toUpperCase()+MESES[FQ.m].slice(1)+' '+FQ.y;
+  const stat=(n,l,c)=>`<div class="stat fqs"><div><div class="fqn" style="color:${c}">${n}</div><div class="sm-t mut">${l}</div></div></div>`;
+  const cell=o=>{const k=o.fut?'fut':(o.st||'none'),d=+o.ds.slice(8);return `<button class="fqd fq-${k}" data-fe="${o.e.id}" data-fd="${o.ds}" title="${esc(fmtD(o.ds))} · ${o.fut?'agendado':o.st?EST[o.st][0]:'sem marcação'}"${o.fut?' disabled':''}>${d}</button>`};
+  m.innerHTML=`<div class="top"><h1>Frequência</h1><div class="row" style="gap:6px;align-items:center"><button class="btn sm" id="fqP" aria-label="Mês anterior">‹</button><b style="min-width:140px;text-align:center">${mes}</b><button class="btn sm" id="fqN" aria-label="Próximo mês">›</button></div>${rows.length?`<button class="btn" id="fqAll">${ico('download',16)} Relatório de todos (PDF)</button>`:''}</div>
+   ${rows.length?`<div class="fqst">${stat(T.realizado,'sessões realizadas','#16A34A')}${stat(T.falta,'faltas','#DC2626')}${stat(T.cancelado,'cancelamentos','#6B7280')}${stat(T.reposicao,'reposições','#D97706')}${stat(pct==null?'—':pct+'%','de presença','var(--ac)')}</div>
+   ${T.none?`<div class="card fqw"><span style="flex:1;min-width:220px"><b>${T.none} atendimento${T.none>1?'s já passaram':' já passou'} sem marcação.</b> <span class="mut">Marque se o paciente veio para o relatório sair certo.</span></span><button class="btn p sm" id="fqMk">Marcar agora</button></div>`:''}
+   <div class="card fqc"><div class="fqtw"><table class="fqt"><thead><tr><th>Paciente</th><th>Atendimentos do mês</th><th>Realiz.</th><th>Faltas</th><th>Canc.</th><th>Repos.</th><th>Presença</th><th></th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td><a class="fqpn" data-pp="${r.p.id}">${esc(r.p.nome)}</a>${r.p.conv?`<div class="mut sm-t">${esc(r.p.conv)}</div>`:''}</td><td><div class="fqds">${r.occ.map(cell).join('')}</div></td>
+     <td class="fqc1" data-l="Realiz." style="color:#16A34A">${r.c.realizado}</td><td class="fqc1" data-l="Faltas" style="color:#DC2626">${r.c.falta}</td><td class="fqc1" data-l="Canc." style="color:#6B7280">${r.c.cancelado}</td><td class="fqc1" data-l="Repos." style="color:#D97706">${r.c.reposicao}</td><td class="fqc1" data-l="Presença">${pctPill(r.pct)}</td>
+     <td style="text-align:right"><button class="btn sm" data-fr="${r.p.id}">${ico('download',15)} Relatório</button></td></tr>`).join('')}</tbody></table></div>
+   <div class="row wrap sm-t mut fqlg">${[...Object.entries(EST).map(([k,[n]])=>[n,FQC[k]]),['Sem marcação',FQC.none]].map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i class="fqfut"></i>Agendado</span></div><p class="sm-t mut" style="margin:6px 8px 0">Toque num dia para marcar ou mudar a situação. A presença conta realizados e reposições sobre o total sem os cancelamentos.</p></div>`
+   :`<div class="card empty"><p><b>Nenhum atendimento com paciente em ${mes}.</b></p><p class="mut">A frequência é montada a partir dos compromissos do tipo <b>Atendimento</b> na Agenda, com o paciente selecionado. Depois de cada atendimento, marque se o paciente veio.</p><button class="btn p" id="fqAg">Ir para a Agenda</button></div>`}`;
+  const mv=d=>{FQ.m+=d;if(FQ.m<0){FQ.m=11;FQ.y--}if(FQ.m>11){FQ.m=0;FQ.y++}render()};$('#fqP').onclick=()=>mv(-1);$('#fqN').onclick=()=>mv(1);
+  $('#fqAg')&&($('#fqAg').onclick=()=>go('agenda'));
+  $$('[data-pp]',m).forEach(a=>a.onclick=()=>go('pacientes',a.dataset.pp));
+  $$('[data-fe]',m).forEach(b=>b.onclick=()=>freqMark([{e:get(b.dataset.fe),ds:b.dataset.fd}],render));
+  $('#fqMk')&&($('#fqMk').onclick=()=>freqMark(rows.flatMap(r=>r.occ.filter(o=>!o.fut&&!o.st)),render));
+  $$('[data-fr]',m).forEach(b=>b.onclick=()=>freqPrint(rows.filter(r=>r.p.id===b.dataset.fr)));
+  $('#fqAll')&&($('#fqAll').onclick=()=>freqPrint(rows));
+};
+/* marcar uma ou várias ocorrências seguidas */
+function freqMark(list,after){list=list.filter(o=>o&&o.e);if(!list.length)return;let i=0;
+  const draw=()=>{const o=list[i],it=o.e,st=(it.st||{})[o.ds],p=get(it.patient);
+    modal(list.length>1?`Marcar presença (${i+1} de ${list.length})`:'Como foi este atendimento?',`<p class="mut sm-t" style="margin-top:0"><b>${esc(p?p.nome:it.title)}</b> · ${esc(fmtD(o.ds))}${it.start?' · '+esc(it.start):''}</p><div class="stg">${Object.entries(EST).map(([k,[n,c]])=>`<button class="btn${st===k?' p':''}" data-st="${k}" style="border-left:6px solid ${c}">${n}</button>`).join('')}</div>`,
+      [...(st?[{label:'Limpar',fn:()=>{delete it.st[o.ds];put(it);after&&after()}}]:[]),...(list.length>1?[{label:'Pular',fn:()=>{if(++i<list.length){setTimeout(draw,0);return false}after&&after()}}]:[]),{label:'Fechar',fn:()=>{after&&after()}}],
+      box=>$$('[data-st]',box).forEach(x=>x.onclick=()=>{it.st=it.st||{};it.st[o.ds]=x.dataset.st;put(it);if(++i<list.length)draw();else{closeModal();after&&after()}}))};
+  draw()}
+/* relatório (PDF pela impressão) */
+function freqPrint(rows){const mes=MESES[FQ.m]+' de '+FQ.y,DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const pill=(k,fut)=>fut?'<span class="fqx" style="border:1px solid #9CA3AF;color:#374151">Agendado</span>':`<span class="fqx" style="background:${FQC[k||'none']};color:${k?'#fff':'#374151'}">${k?EST[k][0]:'Sem marcação'}</span>`;
+  const secs=rows.map((r,ix)=>{const p=r.p,info=[['Paciente',p.nome],['Convênio',[p.conv,p.cart?'carteirinha '+p.cart:''].filter(Boolean).join(' · ')],['Responsável',p.respl]].filter(x=>x[1]);
+    const tb=`<table class="fqr"><thead><tr><th>Data</th><th>Dia</th><th>Horário</th><th>Situação</th></tr></thead><tbody>${r.occ.map(o=>`<tr><td>${fmtS(o.ds)}</td><td>${DS[parseD(o.ds).getDay()]}</td><td>${esc(o.e.start||'')}${o.e.end?'–'+esc(o.e.end):''}</td><td>${pill(o.st,o.fut)}</td></tr>`).join('')}</tbody></table>`;
+    const resp=rows.length===1?`<div style="margin:44px auto 0;width:60%;text-align:center"><div style="border-top:1px solid #000;padding-top:4px">Responsável pelo paciente${p.respl?' – '+esc(p.respl):''}</div></div>`:'';
+    const tot=`<p><b>Totais:</b> ${r.c.realizado} realizado(s), ${r.c.falta} falta(s), ${r.c.cancelado} cancelado(s), ${r.c.reposicao} reposição(ões)${r.pct!=null?` · <b>presença de ${r.pct}%</b>`:''}.</p>`;
+    return {title:'',html:`${ix?'<div style="page-break-before:always"></div>':''}<table class="m">${info.map(([l,v])=>`<tr><td style="width:30%"><b>${esc(l)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>${tb}${tot}${resp}`}});
+  if(rows.length>1)secs.unshift({title:'',html:`<p>Resumo de ${rows.length} pacientes em ${mes}.</p>`});
+  printDoc('Relatório de frequência – '+mes,null,secs)}
 /* =================== AGENDA =================== */
 let AG={y:new Date().getFullYear(),m:new Date().getMonth(),sel:todayS()};
 VIEWS.agenda=(m)=>{
@@ -5173,7 +5237,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=85;let UPD=null;
+const APP_VER=86;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}

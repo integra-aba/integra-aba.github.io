@@ -3,7 +3,7 @@ D=os.path.dirname(os.path.abspath(__file__));OUT=os.environ.get('SWEEP_OUT','/tm
 from playwright.async_api import async_playwright
 U=os.environ.get('SWEEP_URL','http://localhost:8765/index.html')
 THEMES=['puzzle','aba','natal','noel','neon','sombrioazul','palco','pastel','sobrio','escuro']
-VIEWS=['inicio','agenda','tarefas','pacientes','supervisao','relatorios','estudar','caderno','slides','graficos','config']
+VIEWS=['inicio','agenda','tarefas','pacientes','frequencia','supervisao','relatorios','estudar','caderno','slides','graficos','config']
 VPS=[('desk',1280,800),('tab',960,600),('mob',412,860)]
 SEED=open(D+'/seed.js').read()
 CHECK=r'''()=>{const out=[];const W=document.documentElement.clientWidth;
