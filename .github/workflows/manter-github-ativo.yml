@@ -1,0 +1,23 @@
+# O GitHub desliga rotinas agendadas de repositórios sem alterações por 60 dias.
+# Uma vez por mês esta rotina atualiza um arquivinho de controle para o repositório
+# nunca ficar parado (não mexe no app).
+name: Manter GitHub ativo
+on:
+  schedule:
+    - cron: "43 12 1 * *"   # dia 1 de cada mês às 09:43 (Brasília)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Registrar atividade
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/ultima-atividade.txt
+          git config user.name "rotina-integra-aba"
+          git config user.email "integra.aba.app@gmail.com"
+          git add .github/ultima-atividade.txt
+          git commit -m "Rotina mensal: manter o repositório ativo" || exit 0
+          git push
