@@ -59,6 +59,7 @@ async def run(pw,b,name,size):
         c=await b.new_context(**d,locale='pt-BR',timezone_id='America/Sao_Paulo')
         await c.route('https://otpueddkyyxwgteuyxmx.supabase.co/**',cl.sb);await c.route('https://www.googleapis.com/**',cl.goog)
         await c.route('https://accounts.google.com/**',lambda r:r.fulfill(status=200,content_type='text/javascript',body=GIS))
+        await c.add_init_script("try{localStorage.setItem('iaba_tips','off')}catch(e){}")
         p=await c.new_page();p.set_default_timeout(6000);p.on('pageerror',lambda e:errs.append(str(e)[:200]));return c,p
     async def shot(p,n):await p.screenshot(path=f'{OUT}/{tag}_{n}.png')
     async def teclado(p,sel,alvos,n):

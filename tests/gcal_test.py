@@ -39,7 +39,7 @@ class G:
         mg(e,body);s.stamp(e);return 200,e
 GIS="""window.__auth=0;window.google={accounts:{oauth2:{initTokenClient:c=>({requestAccessToken(){window.__auth++;setTimeout(()=>c.callback({access_token:'t',expires_in:3600}),5)}}),hasGrantedAllScopes:()=>true,revoke(t,f){f()}}}}"""
 async def device(b,g,store=None):
-    c=await b.new_context(viewport={'width':1280,'height':900},timezone_id='America/Sao_Paulo');await c.add_init_script("localStorage.setItem('iaba_welcomed','1');localStorage.setItem('iaba_test','1');localStorage.setItem('iaba_tour','done')")
+    c=await b.new_context(viewport={'width':1280,'height':900},timezone_id='America/Sao_Paulo');await c.add_init_script("localStorage.setItem('iaba_tips','off');localStorage.setItem('iaba_welcomed','1');localStorage.setItem('iaba_test','1');localStorage.setItem('iaba_tour','done')")
     async def gis(r):await r.fulfill(status=200,content_type='text/javascript',body=GIS)
     async def api(r):
         if r.request.method=='OPTIONS':return await r.fulfill(status=204,headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'})

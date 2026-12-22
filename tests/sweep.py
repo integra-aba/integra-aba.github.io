@@ -24,7 +24,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(**({'executable_path':'/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}),args=['--no-sandbox'])
     for vp,w,hh in VPS:
-      c=await b.new_context(viewport={'width':w,'height':hh});await c.add_init_script("localStorage.setItem('iaba_welcomed','1');localStorage.setItem('iaba_test','1');localStorage.setItem('iaba_tour','done')")
+      c=await b.new_context(viewport={'width':w,'height':hh});await c.add_init_script("localStorage.setItem('iaba_welcomed','1');localStorage.setItem('iaba_tips','off');localStorage.setItem('iaba_test','1');localStorage.setItem('iaba_tour','done')")
       pg=await c.new_page();errs=[]
       pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
       pg.on('console',lambda m:errs.append('console: '+m.text[:200]) if m.type=='error' and 'net::' not in m.text and 'Failed to load' not in m.text else None)

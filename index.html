@@ -240,6 +240,10 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 /* tutorial de primeiro acesso */
 #tour{position:fixed;z-index:150;right:22px;bottom:22px;width:min(420px,calc(100vw - 28px));background:var(--card);color:var(--tx);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.35);border:1px solid var(--ln);padding:20px 20px 16px;animation:tourIn .25s ease}
 #tour.big{right:50%;bottom:50%;transform:translate(50%,50%);width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto}
+#tour.tip.tpup{bottom:auto;top:14px}
+#tour.tip.tplf{right:auto;left:14px}
+@media (max-height:500px) and (min-width:600px){#tour.tip{width:330px;padding:14px 16px}#tour.tip .tact .btn{padding:0 14px}#tour.tip p{margin:6px 0;font-size:14px}}
+.tipq{width:28px;height:28px;margin-left:8px;border-radius:50%;border:1.5px solid var(--ln);background:var(--card);color:var(--mut);padding:0;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-weight:700;font-size:15px;line-height:1;text-shadow:none;vertical-align:middle;cursor:pointer;flex:none;position:relative}.tipq::after{content:'';position:absolute;inset:-9px}
 #tourDim{position:fixed;inset:0;z-index:149;background:rgba(10,20,40,.45)}
 @keyframes tourIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
 #tour .tk{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ac)}
@@ -700,6 +704,8 @@ svg.i{flex:none;vertical-align:-3px}
   .pr .pfoot{margin-top:28pt;text-align:center;font:8.5pt system-ui,sans-serif;color:#555;border-top:1px solid #ccc;padding-top:5pt}
   .prs .sl{width:100%;border-radius:0;box-shadow:none;page-break-after:always;break-after:page}
 }
+/* telas estreitas: nada cortado nem sobreposto */
+@media (max-width:480px){.meta,.px .reped .meta{grid-template-columns:minmax(0,1fr)}.dxseg button{flex:1 1 100%}#modal .grid[style*="1fr 1fr"]{grid-template-columns:minmax(0,1fr)!important}#modal .grid[style*="1fr 1fr"] .btn{min-height:48px!important}#rT.ttl{font-size:20px}}
 </style>
 </head>
 <body>
@@ -832,7 +838,7 @@ window.addEventListener('popstate',e=>{const n=e.state&&e.state.n;
 window.addEventListener('hashchange',()=>{if(HS.skip){HS.skip--;return}render()});
 function render(){
   const r=route();renderNav();if(typeof applyBg==='function')applyBg();const m=$('#main');m.scrollTop=0;
-  (VIEWS[r.v]||VIEWS.inicio)(m,r.id);
+  (VIEWS[r.v]||VIEWS.inicio)(m,r.id);tipHook();
 }
 function toast(msg,ms=3200){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),ms)}
 function remToast(title,body){const t=document.createElement('div');t.className='toast rem';t.innerHTML=`<b style="display:flex;align-items:center;gap:6px"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> ${esc(title)}</b>${esc(body)}<div style="margin-top:8px"><button class="btn sm">OK</button></div>`;$('button',t).onclick=()=>t.remove();$('#toasts').appendChild(t);setTimeout(()=>t.remove(),60000)}
@@ -841,10 +847,10 @@ function modal(title,html,acts=[],onOpen){
   box.classList.remove('wide','sheet');box.innerHTML=`<h2>${esc(title)}</h2><div class="mb">${html}</div><div class="acts"></div>`;
   const a=$('.acts',box);
   acts.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.cls||'');b.innerHTML=x.label;b.onclick=async()=>{const r=await x.fn?.(box);if(r!==false)closeModal()};a.appendChild(b)});
-  $('#modal').classList.add('on');if(!HS.n){HS.n=1;history.pushState({n:1},'')}onOpen&&onOpen(box);
+  $('#modal').classList.add('on');if(!HS.n){HS.n=1;history.pushState({n:1},'')}onOpen&&onOpen(box);tipHook(true);
   const f=$('input.in,textarea.in',box);if(f&&!('ontouchstart' in window))setTimeout(()=>f.focus(),50);
 }
-function closeModal(){$('#modal').classList.remove('on')}
+function closeModal(){$('#modal').classList.remove('on');tipHook()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function confirmM(msg,fn,label='Excluir'){modal('Confirmar',`<p>${esc(msg)}</p>`,[{label:'Cancelar'},{label,cls:'d',fn}])}
 const val=(box,n)=>{const e=$(`[name="${n}"]`,box);if(!e)return'';return e.type==='checkbox'?e.checked:e.value.trim()};
@@ -1777,7 +1783,7 @@ function importPatients(after){const S={step:1,src:'',cols:[],data:[],rows:[]};
       const nome=String(o.nome||'').replace(/\s+/g,' ').trim(),dt=impDate(o.nasc),k=norm(nome);let st='ok',why='';
       if(!nome){st='err';why='Sem nome'}else if(findPatientByName(nome)){st='dup';why='Já cadastrado'}else if(seen.has(k)){st='dup';why='Repetido na planilha'}else if(dt.bad){st='warn';why='Data inválida'}
       seen.add(k);return {o,nome,nasc:dt.v,badDate:dt.bad||'',st,why,on:st==='ok'||st==='warn'}})};
-  const draw=()=>{const box=$('#modal .box');box.classList.add('wide');
+  const draw=()=>{const box=$('#modal .box');box.classList.add('wide');setTimeout(tipHook,0);
     if(S.step===1){box.innerHTML=`<h2>Importar pacientes da planilha</h2><div class="mb">${steps()}
       <label class="impdrop" id="imD">${ico('download',34)}<b>Arraste a planilha aqui ou toque para escolher</b><span class="sm-t mut">Excel (.xlsx), Google Planilhas baixado como .xlsx, ou .csv</span><input type="file" id="imF" accept=".xlsx,.xls,.csv,.ods,text/csv" hidden></label>
       <p class="sm-t" style="margin:14px 0 6px"><b>Ou cole direto do Excel:</b> selecione as linhas na planilha (com a linha dos títulos), copie e cole aqui.</p>
@@ -3689,7 +3695,7 @@ const splitAlvos=t=>String(t||'').split(/[;\n]/).map(s=>s.trim()).filter(Boolean
 /* status do atendimento (por dia, também nos repetidos) */
 function statusPill(o,after){const it=o.it;if(o.k!=='ev'||!PATK.includes(it.kind)||o.ds>todayS())return null;
   if(it.kind==='supervisao'){const s=all('superv').find(x=>x.ev===it.id&&x.date===o.ds&&!supEmpty(x)),b=document.createElement('button');b.className='stp'+(s?' on':'');if(s){b.style.background='#7E3FBF';b.textContent='Ver registro'}else b.textContent='Registrar supervisão';b.onclick=e=>{e.stopPropagation();supFromEvent(it,o.ds)};return b}
-  const st=(it.st||{})[o.ds],b=document.createElement('button');b.className='stp'+(st?' on':'');
+  const st=(it.st||{})[o.ds],b=document.createElement('button');b.className='stp pres'+(st?' on':'');
   if(st){b.style.background=EST[st][1];b.textContent=EST[st][0]}else b.textContent='Marcar presença';
   b.onclick=e=>{e.stopPropagation();modal('Como foi este atendimento?',`<p class="mut sm-t" style="margin-top:0">${esc(it.title)} · ${esc(fmtD(o.ds))}</p><div class="stg">${Object.entries(EST).map(([k,[n,c]])=>`<button class="btn${st===k?' p':''}" data-st="${k}" style="border-left:6px solid ${c}">${n}</button>`).join('')}</div>`,
     [...(st?[{label:'Limpar',fn:()=>{delete it.st[o.ds];put(it);after&&after()}}]:[]),{label:'Fechar'}],
@@ -4998,7 +5004,7 @@ VIEWS.config=(m)=>{
    ${cloudCard()}
    ${themeCard()}
    <div class="card" style="grid-column:1/-1"><h2>${ico('help',20)} Ajuda e suporte</h2><p class="sm-t">Reveja o tour pelas funções do app ou fale com o suporte por WhatsApp ou e-mail.</p>
-     <div class="row wrap"><button class="btn sm" id="tuAgain">Ver o tutorial de novo</button><button class="btn p sm" id="supB">${ico('wa',16)} Falar com o suporte</button></div></div>
+     <div class="row wrap"><button class="btn sm" id="tuAgain">Ver o tutorial de novo</button><button class="btn sm" id="tipAgain">Mostrar de novo as dicas de cada tela</button><button class="btn p sm" id="supB">${ico('wa',16)} Falar com o suporte</button></div></div>
    <div class="card" style="grid-column:1/-1"><h2>Identidade nos documentos</h2><p class="sm-t mut" style="margin-top:-6px">Aparece no cabeçalho, na assinatura e no rodapé de relatórios e supervisões.</p>
      <div class="meta"><div><label class="f">Seu nome</label><input class="in" data-c="nome" value="${esc(c.nome||'')}"></div>
        <div><label class="f">Título profissional</label><input class="in" data-c="prof" placeholder="Psicóloga" value="${esc(c.prof||'')}"></div>
@@ -5049,7 +5055,7 @@ VIEWS.config=(m)=>{
   $('#bS').onclick=()=>exportBackup(false,true);$('#bA').onclick=()=>exportBackup(false);$('#bF').onclick=()=>exportBackup(true,true);
   $('#bI').onchange=e=>e.target.files[0]&&importBackup(e.target.files[0]);
   $('#trB').onclick=trashModal;
-  $('#lkOn')&&($('#lkOn').onclick=pinSetupModal);bindCloud(m);$('#tuAgain',m)&&($('#tuAgain',m).onclick=startTour);$('#supB',m)&&($('#supB',m).onclick=supportModal);
+  $('#lkOn')&&($('#lkOn').onclick=pinSetupModal);bindCloud(m);$('#tuAgain',m)&&($('#tuAgain',m).onclick=startTour);$('#tipAgain',m)&&($('#tipAgain',m).onclick=()=>{cfg().tips={};saveCfg();toast('Pronto. Cada tela mostra o tutorial na próxima vez que você abrir.',5000)});$('#supB',m)&&($('#supB',m).onclick=supportModal);
   $('#lkNow')&&($('#lkNow').onclick=()=>{untilSet(0);lockNow()});
   $('#lkH')&&($('#lkH').onchange=e=>{cfg().lockHours=Number(e.target.value);saveCfg();grant();render()});
   $('#lkCh')&&($('#lkCh').onclick=()=>pinCheckModal('Trocar PIN',dek=>modal('Novo PIN',`<label class="f" style="margin-top:0">Novo PIN (6 números)</label><input class="in" name="p1" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em"><label class="f">Repita</label><input class="in" name="p2" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em">`,
@@ -5657,7 +5663,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=91;let UPD=null;
+const APP_VER=92;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -5698,7 +5704,7 @@ const TOUR=[{k:'perfil'},
   {k:'fim'}];
 let TS=-1;
 function tourEnd(){TS=-1;lsS('iaba_tour','done');$('#tour')?.remove();$('#tourDim')?.remove();$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));go('inicio');render()}
-function startTour(){TS=0;drawTour()}
+function startTour(){tipEnd();TS=0;drawTour()}
 function tourMaybe(){if(localStorage.getItem('iaba_tour')!=='pending'||TS>=0)return;if($('#welcome')||$('#lock')||$('#modal.on'))return setTimeout(tourMaybe,1200);startTour()}
 function drawTour(){$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));const s=TOUR[TS];let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';document.body.appendChild(el)}
   let dim=$('#tourDim');const big=!!s.k;if(big&&!dim){dim=document.createElement('div');dim.id='tourDim';document.body.appendChild(dim)}if(!big&&dim)dim.remove();el.classList.toggle('big',big);
@@ -5717,6 +5723,7 @@ function drawTour(){$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));con
     $('#tNx',el).onclick=()=>{const c=cfg();c.nome=$('#tN',el).value.trim();c.prof=$('#tT',el).value.trim();c.crp=$('#tC',el).value.trim();c.clinica=$('#tK',el).value.trim();saveCfg();TS++;drawTour();renderNav()};
   }else if(s.k==='fim'){
     el.innerHTML=`<div class="tk">Tudo pronto</div><h3>Precisa de ajuda?</h3>${dots}
+      <p>Na primeira vez que você abrir cada tela, o app mostra como usar cada botão. Para rever, toque no <b>?</b> ao lado do título.</p>
       <p>Sempre que tiver uma dúvida, um problema ou uma ideia, fale com o suporte. O botão também fica em <b>Ajustes → Ajuda e suporte</b>.</p>
       <a class="supb" href="#" id="tSup"><span class="ic2" style="background:#25D366">${ico('wa',22)}</span><span>Falar com o suporte<small>WhatsApp ou e-mail, com a mensagem pronta</small></span></a>
       <div class="tact" style="margin-top:14px"><button class="btn" id="tBk">Voltar</button><span class="sp"></span><button class="btn p" id="tNx">Começar a usar</button></div>`;
@@ -5729,6 +5736,169 @@ function drawTour(){$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));con
   }
   $('#tSk',el)&&($('#tSk',el).onclick=tourEnd);
 }
+
+/* =================== TUTORIAL DE CADA FUNÇÃO (primeira vez) ===================
+   Abre sozinho na primeira vez que a pessoa entra numa tela ou janela e fica guardado na conta (cfg().tips).
+   Passo: [seletor do que destacar, título, explicação]. Sem o elemento na tela, o passo aparece sem destaque.
+   O botão "?" da tela mostra de novo. Os testes automáticos desligam com localStorage iaba_tips=off. */
+const mTit=t=>$('#modal.on')&&($('#modal h2')?.textContent||'').startsWith(t);
+const inV=(v,sub)=>()=>!$('#modal.on')&&route().v===v&&!!(route().id&&get(route().id))===!!sub;
+const TIPS=[
+ {k:'compromisso',ic:'agenda',t:'Marcar um compromisso',on:()=>mTit('Novo compromisso'),s:[
+  ['#modal [name=kind]','Escolha o tipo','Cada tipo tem uma cor na agenda. Atendimento, supervisão e reunião com pais pedem o paciente.'],
+  ['#evPat','Ligue ao paciente','Digite as primeiras letras e toque no nome. O compromisso passa a aparecer também na pasta do paciente.'],
+  ['#modal [name=rep]','Repita sozinho','Para um atendimento fixo, escolha “Toda semana”. Dá para definir até quando ele se repete.'],
+  ['#modal [name=remind]','Receba um lembrete','O aviso aparece neste aparelho antes da hora. Para funcionar, os avisos precisam estar ativados em Ajustes.'],
+  ['#evAtM','Avise a AT','Toque no nome da AT para incluí-la. Se ela tiver e-mail cadastrado, recebe um lembrete no dia do compromisso.'],
+  ['#modal .acts .p','Salve','Pronto: o compromisso vai para a agenda e para o Início.']]},
+ {k:'tarefa',ic:'tarefas',t:'Criar uma tarefa',on:()=>mTit('Nova tarefa'),s:[
+  ['#modal [name=title]','Diga o que precisa fazer','Uma frase curta basta, como “Revisar PTI do Lucas”.'],
+  ['#modal [name=prio]','Área e prioridade','A área ajuda a filtrar a lista. A prioridade alta fica destacada.'],
+  ['#modal [name=due]','Prazo','Com prazo, a tarefa aparece na agenda e no Início. Se passar do dia, entra em “Atrasadas”.']]},
+ {k:'paciente_novo',ic:'pacientes',t:'Cadastrar um paciente',on:()=>mTit('Novo paciente'),s:[
+  ['#modal [name=nome]','Nome e nascimento','Só o nome é obrigatório para começar. Com o nascimento, a idade é calculada e entra sozinha nos relatórios.'],
+  ['#modal [name=conv]','Convênio e responsável','Com o telefone do responsável, você liga ou manda WhatsApp direto da pasta do paciente.'],
+  ['#modal [data-dt=hip]','Diagnóstico','Marque se é hipótese ou diagnóstico fechado. Esses dados preenchem o cabeçalho dos relatórios.'],
+  ['#modal .acts .p','Salve','O app cria a pasta do paciente, onde ficam agenda, relatórios, supervisões e gráficos.']]},
+ {k:'importar',ic:'download',t:'Importar pacientes',on:()=>mTit('Importar pacientes'),s:[
+  ['#imM','Use a planilha modelo','Baixe o modelo, preencha no Excel e volte aqui. Também dá para usar uma planilha sua ou colar as linhas.'],
+  ['#imGo','Confira antes de salvar','O app mostra o que entendeu de cada coluna. Nada é salvo antes de você confirmar.']]},
+ {k:'sessao',ic:'tarefas',t:'Aplicar uma sessão',on:()=>mTit('Aplicar sessão'),s:[
+  ['#ssD','Confira a data','A sessão é registrada neste dia. Mude se estiver lançando depois.'],
+  ['#modal [data-t=i]','Marque cada tentativa','A cada tentativa, toque em Independente, Com dica ou Erro. O app conta e calcula a porcentagem de acerto.'],
+  ['#modal [data-t=u]','Errou o toque?','Use Desfazer para tirar a última marcação daquele alvo.'],
+  ['#modal .acts .p','Salve a sessão','Os gráficos se atualizam. Quando um alvo atinge o critério, o app avisa.']]},
+ {k:'protocolo',ic:'graficos',t:'Aplicar uma avaliação',on:()=>mTit('Aplicar ')&&!mTit('Aplicar sessão')&&!!$('#apB'),s:[
+  ['#apB [data-lv]','Escolha o nível','Protocolos com níveis, como o VB-MAPP, mostram um nível de cada vez.'],
+  ['#apB [data-k]','Pontue cada item','Marque a pontuação de cada item. O total de cada domínio aparece ao lado do nome.'],
+  ['#modal .acts .p','Salve a pontuação','O resultado vira gráfico na pasta do paciente. Depois, você pode criar os programas a partir da avaliação.']]},
+ {k:'programa_novo',ic:'graficos',t:'Criar um programa',on:()=>mTit('Novo programa'),s:[
+  ['#modal [name=lib]','Comece pela biblioteca','Escolha um programa pronto e o app preenche objetivo e exemplos. Se preferir, escreva do zero.'],
+  ['#modal [name=reg]','Como será o registro','Tentativas calcula a porcentagem de acerto. As outras opções servem para contagem, tempo ou observação.'],
+  ['#modal [name=crit]','Critério de aquisição','Diga com quantos por cento, e por quantas sessões, o alvo conta como adquirido.'],
+  ['#modal .acts .p','Salve e inclua os alvos','Depois de salvar, abra o programa para cadastrar os alvos que serão treinados.']]},
+ {k:'relatorio_novo',ic:'relatorios',t:'Escolher o modelo',on:()=>mTit('Novo relatório'),s:[
+  ['#modal [data-t=evolucao]','Comece por um modelo','Cada modelo já traz as seções certas: evolução, avaliação inicial, anamnese, ata e outros.'],
+  ['#modal [data-t=branco]','Ou comece do zero','Em branco, você monta as seções que quiser. Tudo é salvo enquanto você digita.']]},
+ {k:'evolucao',ic:'graficos',t:'Relatório de evolução',on:()=>mTit('Relatório de evolução'),s:[
+  ['#modal [name=de]','Escolha o período','O app usa as sessões, avaliações e presenças entre estas datas.'],
+  ['#modal [name=pg]','Escolha o que entra','Marque avaliações, programas, gráficos e frequência. Você ainda pode editar o texto depois.']]},
+ {k:'ats',ic:'pacientes',t:'Equipe de ATs',on:()=>mTit('Equipe de ATs'),s:[
+  ['#atN','Cadastre cada AT','O nome aparece para escolher nos compromissos e nas supervisões.'],
+  ['#atE','E-mail e WhatsApp','Com o e-mail, a AT recebe um lembrete no dia do compromisso. Com o WhatsApp, você manda a mensagem pronta.']]},
+ {k:'apresentacao_nova',ic:'slides',t:'Criar uma apresentação',on:()=>mTit('Nova apresentação'),s:[
+  ['#ndT','Dê um título','Ele vai para a capa.'],
+  ['#ndM','Escolha o modelo','Há modelos para treinamento, devolutiva, escola e outros. Os slides já vêm com a estrutura pronta.'],
+  ['#ndS','Escolha o visual','Cores e letras de todos os slides. Dá para trocar depois.']]},
+ {k:'busca',ic:'search',t:'Buscar em tudo',on:()=>mTit('Buscar'),s:[
+  ['#gsQ','Um lugar só para procurar','Digite parte do nome. A busca olha pacientes, relatórios, supervisões, programas, anotações, tarefas e agenda.']]},
+
+ {k:'agenda',ic:'agenda',t:'Agenda',on:inV('agenda'),s:[
+  ['#agNew','Marque um compromisso','Toque em Novo para criar atendimentos, reuniões e supervisões. No mês, você também pode tocar num dia primeiro.'],
+  ['[data-agm=semana]','Mês, semana ou dia','Semana e Dia mostram os horários em blocos. Ali você pode arrastar um compromisso para mudar o dia ou a hora.'],
+  ['#agT','Navegue pelas datas','Use as setas para avançar e voltar. “Hoje” traz você de volta.'],
+  ['#main .pres','Marque a presença','Depois do atendimento, toque em “Marcar presença” e diga se foi realizado, faltou, foi cancelado ou reposto. Isso alimenta a Frequência.'],
+  ['','Mais opções','Toque e segure um compromisso, ou use o botão direito no computador, para editar ou excluir.']]},
+ {k:'tarefas',ic:'tarefas',t:'Tarefas',on:inV('tarefas'),s:[
+  ['#tQuick','Anote rápido','Escreva aqui e toque em Adicionar. É o jeito mais rápido de não esquecer.'],
+  ['#tNew','Com mais detalhes','Em Nova tarefa você escolhe área, prioridade, prazo e lembrete.'],
+  ['[data-f=hoje]','Filtre a lista','Veja só as de hoje, as atrasadas ou as já concluídas. As áreas também servem de filtro.'],
+  ['#main .ck','Conclua','Toque no quadradinho para concluir. A tarefa sai das pendentes e fica guardada em Concluídas.']]},
+ {k:'pacientes',ic:'pacientes',t:'Pacientes',on:inV('pacientes'),s:[
+  ['#pNew','Cadastre um paciente','Cada paciente ganha uma pasta com agenda, relatórios, supervisões e gráficos.'],
+  ['#pImp','Já tem uma lista?','Importe todos de uma vez de uma planilha do Excel. Você confere antes de salvar.'],
+  ['#pQ','Encontre rápido','Busque pelo nome ou filtre por convênio.'],
+  ['[data-st=inativos]','Ativos e inativos','Quem parou o atendimento pode ficar inativo. O histórico continua guardado.']]},
+ {k:'pasta',ic:'folder',t:'Pasta do paciente',on:inV('pacientes',1),s:[
+  ['#pfEd','Dados do paciente','Edite o cadastro quando algo mudar. Os próximos relatórios já saem com os dados novos.'],
+  ['[data-tab=ag]','Agenda do paciente','Os próximos compromissos e os últimos 30 dias, só deste paciente.'],
+  ['[data-tab=rel]','Relatórios e supervisões','Tudo o que você escreve sobre este paciente fica nestas duas abas.'],
+  ['[data-tab=gr]','Programas e gráficos','Aqui você cria programas, aplica sessões e acompanha a evolução. Abra esta aba para ver como funciona.']]},
+ {k:'evolucao_aba',ic:'graficos',t:'Programas, sessões e gráficos',pri:1,on:()=>inV('pacientes',1)()&&PF.tab==='gr',s:[
+  ['#pgNew','1. Crie os programas','Use a biblioteca ou escreva do zero. Eles também podem nascer da avaliação do paciente.'],
+  ['#pfB [data-pg]','2. Inclua os alvos','Toque no programa para abrir, cadastrar alvos e mudar a fase de cada um.'],
+  ['#ssB','3. Aplique a sessão','Marque cada tentativa durante o atendimento. O gráfico se atualiza sozinho.'],
+  ['#evB','4. Gere o relatório','O relatório de evolução junta avaliações, programas e frequência do período.'],
+  ['#ptiB','5. Monte o PTI','O PTI sai pronto para revisar, com os programas do paciente.']]},
+ {k:'frequencia',ic:'agenda',t:'Frequência',on:inV('frequencia'),s:[
+  ['#fqN','Escolha o mês','Use as setas. Os números mostram presenças, faltas e reposições do mês.'],
+  ['#fqMk','Marque o que falta','O app reúne os atendimentos que ficaram sem marcação para você resolver de uma vez.'],
+  ['#main .fqd','Um dia de cada vez','Cada número é um atendimento. Toque nele para marcar ou corrigir.'],
+  ['#fqAll','Relatório em PDF','Gere o de todos os pacientes, ou o de um só, no botão ao lado do nome.']]},
+ {k:'supervisao',ic:'supervisao',t:'Supervisão',on:inV('supervisao'),s:[
+  ['#svNew','Registre uma supervisão','Escolha paciente, AT e modalidade, e escreva os programas e as orientações.'],
+  ['#main [data-pdi]','Vindas da agenda','Supervisões marcadas na agenda e ainda sem registro aparecem aqui. Toque em Registrar e parte já vem preenchida.'],
+  ['#svAts','Equipe de ATs','Cadastre as ATs uma vez para escolher nos registros e enviar lembretes.'],
+  ['#svP','Filtre','Veja só um paciente, uma AT, ou apenas as diretas ou indiretas.']]},
+ {k:'supervisao_reg',ic:'supervisao',t:'Registro de supervisão',on:inV('supervisao',1),s:[
+  ['#svPat','Paciente, data e AT','Com o paciente escolhido, os programas em andamento aparecem para você anotar a evolução.'],
+  ['#main [data-m=indireta]','Direta ou indireta','Direta é com a sessão acontecendo. Indireta é a análise de dados, materiais ou reunião.'],
+  ['#svPr','Salve e imprima','O texto é salvo enquanto você digita. Imprima, gere PDF ou baixe em Word quando terminar.']]},
+ {k:'relatorios',ic:'relatorios',t:'Relatórios',on:inV('relatorios'),s:[
+  ['#rNew','Crie um relatório','Escolha o modelo e o paciente. Os dados do cadastro entram sozinhos.'],
+  ['[data-rt=pastas]','Pastas por paciente','Os relatórios ficam separados por paciente. Em “Todos os relatórios” você vê a lista completa.'],
+  ['','Sua identidade','Logo, assinatura e CRP saem no documento. Envie em Ajustes, em Identidade nos documentos.']]},
+ {k:'relatorio_editor',ic:'relatorios',t:'Escrever o relatório',on:inV('relatorios',1),s:[
+  ['#rT','Título e dados','Confira o cabeçalho. Ele vem do cadastro do paciente e pode ser ajustado aqui.'],
+  ['#sAdd','Monte as seções','Escreva em cada seção, mude a ordem pelas setas e inclua outras aqui.'],
+  ['#main [data-a=ai]','Ajuda para escrever','Este botão prepara um pedido e abre o Claude na sua conta. Revise sempre o texto e evite enviar dados que identifiquem o paciente.'],
+  ['#rCh','Inclua gráficos','Traga os gráficos do paciente ou um gráfico livre para dentro do texto.'],
+  ['#rPr','Entregue','Imprima, salve em PDF ou baixe em Word. O relatório já está salvo no app.']]},
+ {k:'graficos',ic:'graficos',t:'Gráficos livres',on:inV('graficos'),s:[
+  ['#cNew','Monte um gráfico','Escolha um modelo de barras, linha, pizza ou de ABA com linha de base e intervenção.'],
+  ['','Para que serve','Use quando os dados não estão nos programas do app. Depois, inclua no relatório ou nos slides.']]},
+ {k:'grafico_editor',ic:'graficos',t:'Editar o gráfico',on:inV('graficos',1),s:[
+  ['#cTy','Tipo de gráfico','Troque entre barras, linha, pizza e rosca sem perder os números.'],
+  ['#pst','Preencha os dados','Digite na tabela ou cole direto do Excel.'],
+  ['#phA','Mudança de fase','Marque onde termina a linha de base e começa a intervenção.'],
+  ['#cPng','Use onde quiser','Baixe como imagem ou insira pelo botão “Inserir gráfico” do relatório.']]},
+ {k:'estudar',ic:'estudar',t:'Estudar',on:inV('estudar'),s:[
+  ['#sNew','Crie as matérias','Cada matéria é uma pasta com cor própria, como “VB-MAPP” ou “Pós-graduação”.'],
+  ['#main label.btn','Guarde PDFs e vídeos','Eles ficam só neste aparelho. Para ter em todos, use um link do Google Drive.'],
+  ['#mLink','Links e videoaulas','Cole o endereço de um vídeo, artigo ou arquivo do Drive.'],
+  ['#main [data-m]','Acompanhe','Abra o material para estudar, anotar e marcar como concluído.']]},
+ {k:'caderno',ic:'caderno',t:'Caderno',on:()=>!$('#modal.on')&&route().v==='caderno',s:[
+  ['#nNew','Escreva à vontade','Serve para ideias, aulas e rascunhos. Tudo é salvo enquanto você digita.'],
+  ['#nS','Organize por matéria','São as mesmas matérias da tela Estudar.'],
+  ['#nQ','Encontre depois','A busca procura no título e no texto das anotações.'],
+  ['#ePin','Fixe as importantes','Com a anotação aberta, toque em Fixar para deixá-la no topo da lista.']]},
+ {k:'slides',ic:'slides',t:'Slides',on:inV('slides'),s:[
+  ['#dNew','Crie uma apresentação','Escolha um modelo pronto para reunião, devolutiva, escola ou treinamento.'],
+  ['','Depois de criar','Você edita os textos, inclui gráficos dos pacientes e apresenta direto do app.']]},
+ {k:'slides_editor',ic:'slides',t:'Montar a apresentação',on:inV('slides',1),s:[
+  ['#sNew','Inclua slides','Escolha o formato: tópicos, imagem, números, agenda e outros.'],
+  ['#pL','Edite o slide','Mude o formato e os textos do slide escolhido aqui.'],
+  ['#dTh','Troque o visual','Muda as cores e as letras de todos os slides de uma vez.'],
+  ['#dPlay','Apresente','Abre em tela cheia. No botão PDF, você salva para enviar.']]}
+];
+let TIP=null,TIPT=0;
+addEventListener('keydown',e=>{if(TIP&&e.key==='Escape'){e.stopPropagation();tipEnd()}},true);
+const tipFind=()=>TIPS.filter(x=>x.on()).sort((a,b)=>(b.pri||0)-(a.pri||0))[0];
+const tipFree=()=>TS<0&&!$('#tour')&&!$('#welcome')&&!$('#lock')&&localStorage.getItem('iaba_tour')!=='pending'&&!needWelcome();
+function tipHook(md){if(TIP&&!TIP.x.on())tipEnd();
+  const x=tipFind();if(x){const h=md||$('#modal.on')?$('#modal h2'):$('#main .top h1')||$('#main .top');
+    if(h&&!$('.tipq',h)){const b=document.createElement('button');b.type='button';b.className='tipq';b.textContent='?';b.title='Como usar';b.setAttribute('aria-label','Como usar: '+x.t);b.onclick=e=>{e.preventDefault();const y=tipFind();if(y&&TS<0)tipStart(y)};h.appendChild(b)}}
+  if(TIP){tipMark();return}
+  clearTimeout(TIPT);TIPT=setTimeout(tipMaybe,600)}
+function tipMaybe(){if(TIP||localStorage.getItem('iaba_tips')==='off'||!tipFree())return;const T=cfg().tips||{};if(T.off)return;const x=tipFind();if(!x||T[x.k])return;
+  const a=document.activeElement;if(a&&a.closest&&a.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){TIPT=setTimeout(tipMaybe,3000);return} // está digitando
+  tipSeen(x.k);tipStart(x)}
+function tipSeen(k){const c=cfg();c.tips=Object.assign({},c.tips,{[k]:1});saveCfg()}
+function tipStart(x){tipEnd();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();TIP={x,i:0};drawTip()}
+function tipEnd(){if(!TIP)return;TIP=null;$('#tour')?.remove();$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'))}
+const tipEl=()=>{const q=TIP&&TIP.x.s[TIP.i][0];return q?$$(q).find(e=>e.offsetParent&&getComputedStyle(e).visibility!=='hidden'):null};
+/* destaca o alvo e põe o cartão do lado da tela em que ele não atrapalha */
+function tipMark(sc){const el=$('#tour');if(!el||!TIP)return;$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));const t=tipEl();
+  const P=['','tpup','tplf','tpup tplf'],put=c=>{el.classList.remove('tpup','tplf');c&&el.classList.add(...c.split(' '))};put('');if(!t)return;t.classList.add('tour-hl');if(sc)t.scrollIntoView({block:'center',inline:'nearest'});
+  const over=()=>{const a=el.getBoundingClientRect(),b=t.getBoundingClientRect();return Math.max(0,Math.min(a.bottom,b.bottom+10)-Math.max(a.top,b.top-10))*(a.left<b.right+10&&b.left-10<a.right?1:0)};
+  let best='',o=over();for(const c of P.slice(1)){if(!o)break;put(c);const v=over();if(v<o){o=v;best=c}}put(best)}
+function drawTip(){const{x,i}=TIP,s=x.s[i],n=x.s.length;let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';document.body.appendChild(el)}
+  el.className='tip';el.setAttribute('role','dialog');el.setAttribute('aria-label','Tutorial: '+x.t);
+  el.innerHTML=`<div class="tk">Como usar · ${i+1} de ${n}</div><h3>${ico(x.ic,20)} ${esc(s[1])}</h3>${n>1?`<div class="tdots">${x.s.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>`:''}<p>${esc(s[2])}</p>
+    <div class="tact"><button class="tskip" id="tSk">Pular</button><button class="tskip" id="tOff">Desligar dicas</button><span class="sp"></span>${i?'<button class="btn" id="tBk">Voltar</button>':''}<button class="btn p" id="tNx">${i===n-1?'Entendi':'Próximo'}</button></div>`;
+  $('#tSk',el).onclick=tipEnd;$('#tOff',el).onclick=()=>{tipSeen('off');tipEnd();toast('Dicas desligadas. Para ver de novo, use o “?” da tela ou Ajustes.',5000)};
+  $('#tBk',el)&&($('#tBk',el).onclick=()=>{TIP.i--;drawTip()});$('#tNx',el).onclick=()=>{if(i===n-1)return tipEnd();TIP.i++;drawTip()};
+  tipMark(true)}
 /* boas-vindas: primeiro contato num aparelho novo, sem conta */
 /* sem conta conectada, o app não abre: só a tela de entrar ou criar conta */
 
