@@ -666,7 +666,10 @@ function idbReq(store,mode,fn){return new Promise((res,rej)=>{if(!S.idb)return r
 async function loadAll(){const arr=await idbReq('items','readonly',s=>s.getAll());(arr||[]).forEach(i=>S.items.set(i.id,i))}
 function put(it){it.updated=Date.now();if(!it.created)it.created=it.updated;S.items.set(it.id,it);idbReq('items','readwrite',s=>s.put(it)).catch(e=>toast('Não consegui salvar: '+e));updBadges();markDirty(it.id);return it}
 function del(id){const it=S.items.get(id);if(!it)return;if(it.type==='settings')return;it.deleted=Date.now();put(it)}
-async function putFile(id,blob){if(!S.idb){S.memFiles.set(id,blob);return}await idbReq('files','readwrite',s=>s.put(blob,id));markFile(id)}
+/* arquivos (PDF, vídeo, imagem) ficam só no aparelho: não sobem para a nuvem. Para ter em todos, link do Drive. */
+const DEV=(()=>{let id=localStorage.getItem('iaba_dev');if(!id){id=Math.random().toString(36).slice(2,10);try{localStorage.setItem('iaba_dev',id)}catch(e){}}
+  const u=navigator.userAgent;const name=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'celular':'tablet'):/Windows/.test(u)?'computador (Windows)':/Mac/.test(u)?'computador (Mac)':'outro aparelho';return{id,name}})();
+async function putFile(id,blob){if(!S.idb){S.memFiles.set(id,blob);return}await idbReq('files','readwrite',s=>s.put(blob,id))}
 async function getFile(id){if(!S.idb)return S.memFiles.get(id);const b=await idbReq('files','readonly',s=>s.get(id));return b||cloudFile(id)}
 async function delFile(id){if(!S.idb){S.memFiles.delete(id);return}await idbReq('files','readwrite',s=>s.delete(id))}
 const all=t=>[...S.items.values()].filter(i=>i.type===t&&!i.deleted);
@@ -1223,7 +1226,7 @@ VIEWS.estudar=(m,id)=>{
      ${subs.map(s=>`<div class="subj${ES.sub===s.id?' on':''}" data-s="${s.id}"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}<span class="mut sm-t" style="margin-left:auto">${all('material').filter(x=>x.subject===s.id).length}</span></div>`).join('')}
      ${ES.sub?'<button class="btn sm" id="sEd" style="margin-top:10px">Editar matéria</button>':''}</div>
    <div>${L.length?`<div class="grid g3">${L.map(x=>{const s=get(x.subject);return `<div class="card mat" data-m="${x.id}"><div class="row"><span class="ico">${matIcon(x)}</span><span class="pill" style="margin-left:auto;${x.status==='concluido'?'background:#DCFCE7;color:#166534':x.status==='estudando'?'background:#E0F2FE;color:#075985':''}">${STATUS[x.status||'aestudar']}</span></div>
-     <div class="t" style="font-weight:600">${esc(x.title)}</div><div class="sm-t mut">${s?`<span class="dot" style="display:inline-block;background:${s.color}"></span> ${esc(s.name)}`:'Sem matéria'}${x.pages?' · '+x.pages+' pág.':''}</div>
+     <div class="t" style="font-weight:600">${esc(x.title)}</div><div class="sm-t mut">${s?`<span class="dot" style="display:inline-block;background:${s.color}"></span> ${esc(s.name)}`:'Sem matéria'}${x.pages?' · '+x.pages+' pág.':''}${x.kind==='link'?(/drive\.google|docs\.google/.test(x.url||'')?' · Google Drive':' · link'):x.dev&&x.dev!==DEV.id?' · salvo no '+esc(x.devName||'outro aparelho'):''}</div>
      <div class="bar"><i style="width:${Math.round((x.progress||0)*100)}%"></i></div></div>`}).join('')}</div>`
      :'<div class="card empty"><div class="bigi"><svg class="i" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div>Adicione apostilas em PDF, videoaulas, imagens ou links.<br>Tudo fica guardado neste tablet e abre mesmo sem internet (menos os links).</div>'}</div></div>`;
   $$('[data-s]',m).forEach(e=>e.onclick=()=>{ES.sub=e.dataset.s;render()});
@@ -1233,11 +1236,14 @@ VIEWS.estudar=(m,id)=>{
   $('#mFile').onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;toast('Guardando '+fs.length+' arquivo(s)…');
     for(const f of fs){const kind=f.type.includes('pdf')||/\.pdf$/i.test(f.name)?'pdf':f.type.startsWith('video')?'video':f.type.startsWith('image')?'image':f.type.startsWith('audio')?'audio':'file';
       const id=uid();try{await putFile(id,f)}catch(e){toast('Sem espaço para '+f.name);continue}
-      put({id,type:'material',kind,title:f.name.replace(/\.[^.]+$/,''),fname:f.name,size:f.size,subject:ES.sub,status:'aestudar',progress:0})}
-    render();toast('Pronto!')};
+      put({id,type:'material',kind,title:f.name.replace(/\.[^.]+$/,''),fname:f.name,size:f.size,subject:ES.sub,status:'aestudar',progress:0,dev:DEV.id,devName:DEV.name})}
+    render();toast(syncing()?'Arquivo salvo neste '+DEV.name+'. Para ver em outros aparelhos, adicione pelo Google Drive (botão Link).':'Pronto!',syncing()?7000:3000)};
   $('#mLink').onclick=()=>modal('Adicionar link / videoaula',`<label class="f">Título</label><input class="in" name="title" placeholder="Ex.: Aula 3 – Reforçamento">
      <label class="f">Endereço (link)</label><input class="in" name="url" type="url" placeholder="https://…">
-     <label class="f">Matéria</label><select class="in" name="sub">${subjOpts(ES.sub)}</select><p class="mut sm-t">Links abrem no navegador e precisam de internet.</p>`,
+     <label class="f">Matéria</label><select class="in" name="sub">${subjOpts(ES.sub)}</select>
+     <div class="card" style="padding:12px;margin-top:12px;background:var(--soft);box-shadow:none"><b class="sm-t">Para ter um PDF ou vídeo em todos os aparelhos</b>
+     <ol class="sm-t" style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>Envie o arquivo para o seu <b>Google Drive</b>.</li><li>No Drive, toque nos três pontos do arquivo → <b>Compartilhar</b> → <b>Copiar link</b>.</li><li>Cole o link aqui.</li></ol>
+     <p class="sm-t mut" style="margin:6px 0 0">O arquivo usa o espaço do seu Drive e abre em qualquer aparelho, com internet.</p></div>`,
      [{label:'Cancelar'},{label:'Adicionar',cls:'p',fn:box=>{const u=val(box,'url');if(!/^https?:\/\//i.test(u)){toast('O link precisa começar com https://');return false}
        put({id:uid(),type:'material',kind:'link',url:u,title:val(box,'title')||u,subject:val(box,'sub'),status:'aestudar',progress:0});render()}}]);
 };
@@ -1253,7 +1259,13 @@ async function viewMaterial(m,x){
     [{label:'Excluir',cls:'d l',fn:()=>{confirmM('Mover este material para a lixeira?',()=>{del(x.id);go('estudar')});return false}},{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{x.title=val(box,'title')||x.title;x.subject=val(box,'sub');put(x);render()}}]);
   const B=$('#mBody');
   if(x.kind==='link'){B.innerHTML=`<div class="card"><p>Este material é um link:</p><p style="word-break:break-all"><b>${esc(x.url)}</b></p><button class="btn p" id="oL">Abrir link</button></div>`;$('#oL').onclick=()=>{if(/^https?:\/\//i.test(x.url))window.open(x.url,'_blank');if(x.status!=='concluido'){x.status='estudando';put(x)}};return}
-  const blob=await getFile(x.id);if(!blob){B.innerHTML='<div class="card empty">Arquivo não encontrado neste aparelho (talvez veio de um backup sem arquivos).</div>';return}
+  const blob=await getFile(x.id);if(!blob){B.innerHTML=`<div class="card" style="text-align:center;padding:28px"><div style="color:var(--ac)">${ico('estudar',36)}</div>
+      <h2 style="margin:10px 0 6px">Este arquivo está ${x.dev&&x.dev!==DEV.id?'salvo no '+esc(x.devName||'outro aparelho'):'em outro aparelho'}</h2>
+      <p class="sm-t mut" style="max-width:460px;margin:0 auto 14px">Os PDFs e vídeos ficam guardados só no aparelho onde foram adicionados. Você pode adicionar o mesmo arquivo aqui, ou trocar por um link do Google Drive para abrir em todos os aparelhos.</p>
+      <div class="row wrap" style="justify-content:center;gap:8px"><label class="btn p">${ico('plus',16)} Adicionar o arquivo neste aparelho<input type="file" id="mRe" hidden></label><button class="btn" id="mToLink">Usar link do Drive</button></div></div>`;
+    $('#mRe').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{await putFile(x.id,f);x.dev=DEV.id;x.devName=DEV.name;put(x);toast('Arquivo adicionado neste aparelho.');render()}catch(e){toast('Sem espaço neste aparelho.')}};
+    $('#mToLink').onclick=()=>modal('Usar link do Google Drive',`<ol class="sm-t" style="margin:0 0 10px;padding-left:18px;line-height:1.6"><li>No aparelho onde o arquivo está (ou no computador), envie para o seu <b>Google Drive</b>.</li><li>No Drive: três pontos → <b>Compartilhar</b> → <b>Copiar link</b>.</li><li>Cole abaixo.</li></ol><label class="f">Link do Drive</label><input class="in" name="url" type="url" placeholder="https://drive.google.com/…">`,
+      [{label:'Cancelar'},{label:'Salvar link',cls:'p',fn:box=>{const u=val(box,'url');if(!/^https?:\/\//i.test(u)){toast('O link precisa começar com https://');return false}x.kind='link';x.url=u;put(x);render()}}]);return}
   const url=URL.createObjectURL(blob);
   if(x.kind==='video'||x.kind==='audio'){B.innerHTML=`<div class="card"><${x.kind} id="vid" src="${url}" controls style="width:100%;max-height:70vh;border-radius:10px;background:#000"></${x.kind}></div>`;
     const v=$('#vid');v.addEventListener('loadedmetadata',()=>{if(x.pos)v.currentTime=x.pos});
@@ -4836,8 +4848,7 @@ async function syncNow(){
     // 4) arquivos (PDFs, vídeos, imagens de estudo)
     for(const id of [...fdirty]){const path=`/storage/v1/object/files/${uid_}/${encodeURIComponent(id)}`;const b=await idbReq('files','readonly',s=>s.get(id)).catch(()=>null);
       if(!b||!S.items.get(id)){await sbFetch(path,{method:'DELETE'}).catch(()=>{})}
-      else if(b.size>48e6){/* acima do limite do plano grátis: fica só neste aparelho */}
-      else await sbFetch(path,{method:'POST',headers:{'Content-Type':'application/octet-stream','x-upsert':'true'},body:await encBlob(b)});
+      /* arquivos não sobem mais para a nuvem: ficam no aparelho */
       fdirty.delete(id);saveDirty()}
     SY.last=Date.now();lsS('iaba_sylast',String(SY.last));
     if(Date.now()-Number(localStorage.getItem('iaba_remrun')||0)>6*3600000)remSoon();
@@ -4856,7 +4867,7 @@ function startSync(){if(!syncing())return;SY.first=true;syncSoon(300);setInterva
 function afterLogin(j,isNew){const own=localStorage.getItem('iaba_owner'),me=j.user&&j.user.id;
   if(own&&me&&own!==me){fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token}}).catch(()=>{});
     modal('Este aparelho é de outra conta',`<p>Os dados deste aparelho pertencem a outra pessoa. Para proteger esses dados, não dá para entrar com uma conta diferente aqui.</p><p class="sm-t">Se este aparelho vai passar a ser seu, a dona da outra conta precisa entrar nele e usar <b>“Sair e apagar os dados deste aparelho”</b>. Os dados dela continuam salvos na nuvem.</p>`,[{label:'Entendi',cls:'p'}]);render();return}
-  if(me)lsS('iaba_owner',me);setSession(j);lsS('iaba_forcecfg','1');[...S.items.keys()].forEach(id=>{if(id!=='settings')dirty.add(id)});[...S.items.values()].filter(i=>i.type==='material'&&i.kind!=='link').forEach(i=>fdirty.add(i.id));
+  if(me)lsS('iaba_owner',me);setSession(j);lsS('iaba_forcecfg','1');[...S.items.keys()].forEach(id=>{if(id!=='settings')dirty.add(id)});
   dirty.add('__lock');SY.cursor='';lsS('iaba_sycur',null);saveDirty();startSync();render();
   toast(isNew?'Conta criada e conectada!':'Conectado! Trazendo seus dados…',5000)}
 function cloudCard(){if(!sbOn())return '';const c=cfg();
@@ -4999,7 +5010,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=75;let UPD=null;
+const APP_VER=76;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
