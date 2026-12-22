@@ -73,9 +73,9 @@ async def run(pw,b,name,size):
     c=None
     try:
         c,p=await ctx();await p.goto(U);await p.wait_for_selector('#welcome');await p.wait_for_timeout(300);ok('tela de entrada',not (l:=await p.evaluate(LAY)),l);await shot(p,'entrar')
-        await p.tap('#welcome [data-w=new]');ok('tela de cadastro',not (l:=await p.evaluate(LAY)),l);await teclado(p,'#wP2',['#welcome .lkl','[data-w=in]','#wN','#wE','#wP','#wP2','#wGo'],'cadastro')
+        await p.tap('#welcome [data-w=new]');ok('tela de cadastro',not (l:=await p.evaluate(LAY)),l);await teclado(p,'#wP2',['#welcome .lkl','[data-w=in]','#wN','#wE','#wP','#wP2','#wT','#wGo'],'cadastro')
         await p.fill('#wN','Bia Teste');await p.fill('#wE','bia@teste.com');await p.fill('#wP','senha123');await p.fill('#wP2','senha124');await p.tap('#wGo');ok('senhas diferentes avisam','não são iguais' in await p.inner_text('#wErr'))
-        await p.fill('#wP2','senha123');await p.tap('#wGo');await p.wait_for_selector('#welcome',state='detached')
+        await p.fill('#wP2','senha123');await p.tap('#wGo');ok('sem marcar os termos não cria a conta','termos' in await p.inner_text('#wErr') and not cl.users,cl.users);await p.tap('#wT');await p.tap('#wGo');await p.wait_for_selector('#welcome',state='detached');ok('aceite dos termos fica guardado',await p.evaluate('termsOk()'))
         await p.wait_for_selector('#modal.on >> text=Criar PIN',timeout=9000);await shot(p,'pedir_pin');await p.locator('#modal .acts button',has_text='Criar PIN').tap();await p.wait_for_selector('[name=p1]')
         await teclado(p,'[name=p2]',['[name=p1]','[name=p2]','#modal .acts .p'],'PIN');await p.fill('[name=p1]','482916');await p.fill('[name=p2]','482916');await p.tap('#modal .acts .p');await p.wait_for_timeout(1500)
         t=await p.inner_text('#modal');rec=re.search(r'[A-Z0-9]{4}(-[A-Z0-9]{4}){3}',t);ok('mostra o código de recuperação',rec,t[:100]);ok('código cabe na tela',not (l:=await p.evaluate(LAY)),l);await shot(p,'codigo')
@@ -117,7 +117,7 @@ async def run(pw,b,name,size):
         c,p=await ctx();cl.delay=.6;await p.goto(U);await p.wait_for_selector('#welcome');await p.fill('#wE','Bia@teste.com ');await p.fill('#wP','errada12');await p.tap('#wGo');await p.wait_for_timeout(1000);ok('senha errada avisa','incorretos' in await p.inner_text('#wErr'),await p.inner_text('#wErr'))
         await p.fill('#wE','bia@teste.com');await p.fill('#wP','senha123');await p.tap('#wGo');ok('botão mostra que está entrando',await p.locator('#wGo').is_disabled());await p.wait_for_selector('#lock',timeout=9000);ok('outro aparelho pede o PIN da conta',True);await pin(p,'482916');await p.wait_for_timeout(5500);ok('dados voltam da nuvem',await p.evaluate("!!get('pz')&&!!get('ez')"),await p.evaluate("SY.err"));await shot(p,'final')
         await p.tap('#main') if False else None
-        await c.close();c,p=await ctx();cl.delay=0;await p.goto(U);await p.wait_for_selector('#welcome');await p.tap('[data-w=new]');await p.fill('#wN','B');await p.fill('#wE','bia@teste.com');await p.fill('#wP','senha123');await p.fill('#wP2','senha123');await p.tap('#wGo');await p.wait_for_timeout(400);ok('e-mail já cadastrado avisa','já tem conta' in await p.inner_text('#wErr'),await p.inner_text('#wErr'))
+        await c.close();c,p=await ctx();cl.delay=0;await p.goto(U);await p.wait_for_selector('#welcome');await p.tap('[data-w=new]');await p.fill('#wN','B');await p.fill('#wE','bia@teste.com');await p.fill('#wP','senha123');await p.fill('#wP2','senha123');await p.tap('#wT');await p.tap('#wGo');await p.wait_for_timeout(400);ok('e-mail já cadastrado avisa','já tem conta' in await p.inner_text('#wErr'),await p.inner_text('#wErr'))
         # com a confirmação de e-mail ligada
         cl.conf=True;await p.tap('#wGo');await p.wait_for_timeout(400);ok('confirmação ligada: e-mail já cadastrado avisa','já tem conta' in await p.inner_text('#wErr'),await p.inner_text('#wErr'))
         await p.fill('#wE','nova@teste.com');await p.tap('#wGo');await p.wait_for_selector('#wRs');ok('pede para confirmar o e-mail','nova@teste.com' in await p.inner_text('#welcome') and not (l:=await p.evaluate(LAY)),l if 'l' in dir() else '');await shot(p,'confirmar');await p.tap('#wRs');await p.wait_for_timeout(300);ok('envia o link de novo',cl.rs==1)
@@ -138,4 +138,4 @@ async def main():
         for n,R in await asyncio.gather(*[one(d) for d in DEV]):
             print(f'{n}: {sum(r[0] for r in R)} de {len(R)}');[print('   FALHOU',r[1],r[2]) for r in R if not r[0]]
         await b.close()
-asyncio.run(main())
+if __name__=='__main__':asyncio.run(main())

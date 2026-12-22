@@ -31,7 +31,7 @@ h = h.replace('<head>', '<head>\n<base href="../">\n<meta name="robots" content=
 h = h.replace('<title>Integra ABA</title>', '<title>Integra ABA (teste)</title>', 1)
 h = re.sub(r"const SB_URL='[^']*'", "const SB_URL=''", h, count=1)
 h = h.replace('</body>', BANNER.replace('__VER__', 'v' + ver) + '\n</body>', 1)
-h = re.sub(r'href=(\\?")(sobre|privacidade)\.html', r'href=\1teste/\2.html', h)
+h = re.sub(r'href=(\\?")(sobre|privacidade|termos)\.html', r'href=\1teste/\2.html', h)
 i = h.rindex('</script>')
 h = h[:i] + SEED + h[i:]
 os.makedirs(os.path.join(R, 'teste'), exist_ok=True)
@@ -39,7 +39,7 @@ open(os.path.join(R, 'teste', 'index.html'), 'w', encoding='utf-8').write(h)
 json.dump({'v': int(ver), 'fonte': os.path.basename(src)}, open(os.path.join(R, 'teste', 'info.json'), 'w'))
 print('teste/index.html gerado, versão', ver)
 
-for f in ('sobre.html', 'privacidade.html'):  # páginas públicas, com os links ajustados para /teste/
+for f in ('sobre.html', 'privacidade.html', 'termos.html'):  # páginas públicas, com os links ajustados para /teste/
     x = os.path.join(os.path.dirname(os.path.abspath(src)), f)
     if os.path.exists(x):
         t = open(x, encoding='utf-8').read().replace('<head>', '<head><meta name="robots" content="noindex">', 1).replace('src="logo.svg"', 'src="../logo.svg"').replace('href="icon-192.png"', 'href="../icon-192.png"')

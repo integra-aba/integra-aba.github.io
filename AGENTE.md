@@ -9,6 +9,7 @@
 |---|---|
 | `tests/tips_test.py [celular\|deitado\|tablet\|pc]` | tutorial de cada função (gere `teste/` antes; cerca de 2 min por tamanho) |
 | `tests/android_test.py` | 7 aparelhos: cadastro, PIN, teclado, nuvem de mentira |
+| `tests/avisos_test.py [celular\|tablet\|pc]` | cópia de segurança, novidades e aceite dos termos |
 | `tests/gcal_test.py` | Google Agenda de mentira |
 | `tests/sweep.py [tema]` | telas em todos os temas e tamanhos |
 | `tests/lembretes_test.sh` | regras do banco dos lembretes, em Postgres local |
@@ -18,6 +19,9 @@ Nunca use contas nem dados reais em teste.
 ## Padrões
 - Textos para a usuária: português do Brasil, simples, sem travessão e sem termo técnico.
 - Tela ou janela nova ganha um item em `TIPS` (tutorial da primeira vez) e o caminho em `tests/tips_test.py`.
+- Mudança visível ganha uma entrada em `NEWS`, no topo da lista, com o número da versão que vai ao ar.
+- Aviso que abre sozinho entra em `noticeTick` (um de cada vez, só com a pessoa livre). Avisos curtos não precisam de tutorial em `TIPS`.
+- Mudou os termos de forma relevante: troque `TERMS_V` no app e a data em `termos.html`. O app pede novo aceite.
 - Campo de configuração que vale só para o aparelho entra em `LOCAL_CFG`; o resto sincroniza com a conta.
 - Celular de 360 px sem nada cortado; campos com letra de 16 px ou mais.
 - Mudou o uso de dados: atualize `privacidade.html` e avise no app antes.

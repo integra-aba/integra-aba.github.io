@@ -3,17 +3,10 @@
 ## Fila do agente de evolução (de cima para baixo)
 O agente pega o primeiro item aberto, faz inteiro, testa, publica e marca FEITO (versão, data). Pode incluir itens novos no fim.
 
-1. **Lembrete de cópia de segurança** (ABERTO)
-   - Hoje o cartão de primeiros passos (`setupCard`) só considera feito se `lastBackup` tiver menos de 7 dias, e depois nada lembra a pessoa. Os banners antigos estão desligados.
-   - O passo do cartão fica feito depois da primeira cópia. Um aviso separado no Início aparece quando a cópia vence: `bkDays` (padrão 7; 0 = nunca), com "Fazer agora" e "Lembrar amanhã" (`bkSnooze`). Escolha do prazo em Ajustes.
-   - `bkDays`, `bkSnooze` e afins são de cada aparelho: entram em `LOCAL_CFG`.
-   - Destacar que PDFs e vídeos de Estudar ficam só no aparelho e não sobem para a conta; a cópia completa precisa incluí-los. Corrigir o texto "Os dados ficam só neste tablet" para quem tem conta.
-2. **Aviso de novidades** (ABERTO)
-   - Lista `NEWS=[{v,t:[...]}]`. Ao abrir, comparar com `iaba_seenver`. Conta nova não vê novidades antigas. Mostrar uma janela "Novidades" uma vez, quando a pessoa não estiver ocupada (`busyUser()`, tutorial, PIN), e deixar em Ajustes para rever. Não mostrar junto o aviso "App atualizado".
-   - Começar pela v92: tutorial em cada tela e botão "?". Toda versão com mudança visível ganha uma entrada em linguagem simples.
-3. **Aceite dos termos** (ABERTO)
-   - Página `termos.html` no estilo de `privacidade.html`, coerente com ela (LGPD: dados de saúde e de crianças, a profissional é a controladora dos dados dos pacientes e o app é o operador). Não inventar preço, prazo, CNPJ, endereço, certificação nem garantia. Links em `sobre.html`; incluir a página no `make_staging.py`.
-   - Caixa obrigatória no cadastro com links para os termos e a política. Guardar versão e data do aceite nas configurações da conta. Quem já usa vê uma janela uma única vez, e pode fazer cópia dos dados antes de aceitar.
+1. Lembrete de cópia de segurança: FEITO (v93, 22/12/2026)
+2. Aviso de novidades: FEITO (v93, 22/12/2026)
+3. Aceite dos termos: FEITO (v93, 22/12/2026)
+   - Falta decisão do dono do app: identificar nos termos quem responde pelo app (nome ou empresa) e pedir a revisão de um advogado.
 4. Formulário de sugestões dentro do app (ABERTO)
    - Reaproveitar o suporte por WhatsApp/e-mail que já existe; se precisar de tabela, só com inserção pela própria conta e limite de envios.
 5. Feriados nacionais na agenda; botão "Remarcar"; alterar só um dia de um compromisso repetido (ABERTO)
@@ -60,7 +53,7 @@ Decidido: só a Kauane no teste, em tablet, celular, computador da clínica e co
 - Vídeos como link, por causa do limite de 1 GB de arquivos no plano gratuito.
 - Antes de abrir para outros usuários: termos de uso e política de privacidade (LGPD) e plano pago, para o projeto não pausar.
 - FEITO: projeto criado, login, sincronização criptografada, recuperação de senha e de PIN, painel de acompanhamento (dashboard no Claude).
-- Falta: robô do Gmail dos lembretes das ATs; proteção contra senhas vazadas (Supabase); termos de uso/LGPD antes de abrir para outros.
+- Falta: robô do Gmail dos lembretes das ATs; proteção contra senhas vazadas (Supabase).
 
 ## Outras ideias oferecidas
 - Seleção rápida em "Estratégias e procedimentos" (Evolução): FEITO.
