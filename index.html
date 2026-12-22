@@ -213,6 +213,13 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .fqlg{gap:14px;padding:10px 8px 0}.fqlg span{display:inline-flex;gap:6px;align-items:center}.fqlg i{width:12px;height:12px;border-radius:4px;display:inline-block}.fqlg i.fqfut{border:1.5px dashed #9CA3AF}
 .fqr{width:100%;border-collapse:collapse;margin:10px 0}.fqr th,.fqr td{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;font-size:10.5pt}.fqr th{background:#f3f4f6}
 .fqx{display:inline-block;padding:1px 9px;border-radius:99px;font:700 9.5pt system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.impst{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}.impst span{padding:5px 12px;border-radius:99px;background:var(--soft);font-size:13px;font-weight:600}.impst span.on{background:var(--ac);color:#fff}
+.impdrop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--mut);border-radius:16px;padding:26px;text-align:center;cursor:pointer}.impdrop.on{border-color:var(--ac);background:var(--ac2)}
+.impcols{margin-top:14px;padding:12px;background:var(--soft);box-shadow:none}.impchips{display:flex;flex-wrap:wrap;gap:6px}.impchips span{padding:3px 10px;border-radius:99px;background:var(--card);font-size:12.5px}
+.impmap{display:grid;gap:8px}.impmap>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}.impc{display:flex;flex-direction:column;min-width:0}.impc small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.impsum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.impsum span{padding:6px 10px;border-radius:10px;font-size:13px}
+.imptw{overflow:auto;max-height:46vh;border:1px solid var(--soft);border-radius:12px}.impt{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}.impt th{text-align:left;font-size:12px;color:var(--mut);padding:8px;position:sticky;top:0;background:var(--card)}.impt td{padding:8px;border-top:1px solid var(--soft)}.impt tr.off td{opacity:.6}.impt .nw{white-space:nowrap}
+.imptag{white-space:nowrap;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
 /* escolha do e-mail */
 .mpov{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}.mpov .box{background:var(--card);color:var(--tx);border-radius:18px;max-width:460px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.mpov .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 /* tutorial de primeiro acesso */
@@ -1644,6 +1651,71 @@ function patientModal(p,after,pre={}){
     $('#pmF',box).onclick=()=>photoPick(u=>{foto=u;drawF()});$('#pmC',box).onclick=()=>cameraShot(u=>{foto=u;drawF()});$('#pmFx',box).onclick=()=>{foto='';drawF()};$('[name=nome]',box).addEventListener('input',()=>{if(!foto)drawF()});
     $('[name=conv]',box).onchange=ev=>{const o=$('[name=convo]',box);o.style.display=ev.target.value==='__outro'?'':'none';if(ev.target.value==='__outro')o.focus()}});
 }
+
+/* =================== IMPORTAR PACIENTES (planilha .xlsx/.csv ou colar do Excel) =================== */
+let xlsxP=null;
+function loadXlsx(){if(xlsxP)return xlsxP;xlsxP=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='xlsx.mini.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{xlsxP=null;rej(new Error('Não consegui carregar o leitor de planilhas. Confira a internet.'))};document.head.appendChild(s)});return xlsxP}
+const IMPF=[['nome','Nome *'],['nasc','Data de nascimento'],['conv','Convênio'],['cart','Carteirinha'],['respl','Responsável'],['tel','Telefone'],['dx','Diagnóstico'],['dxTipo','Tipo de diagnóstico'],['med','Médico'],['at','AT de referência'],['obs','Observações']];
+const IMPA={nome:['nome','paciente','nome completo','nome do paciente','crianca','cliente'],nasc:['nascimento','data de nascimento','data nascimento','data nasc','dt nasc','dt nascimento','nasc','dn','aniversario'],conv:['convenio','plano','plano de saude','operadora'],cart:['carteirinha','carteira','n carteirinha','no carteirinha','numero da carteirinha','matricula','n da carteirinha'],
+  respl:['responsavel','responsavel legal','nome do responsavel','mae','pai','responsaveis'],tel:['telefone','celular','whatsapp','contato','fone','tel','telefone do responsavel'],dx:['diagnostico','diagnosticos','cid','hipotese diagnostica'],dxTipo:['tipo de diagnostico','tipo diagnostico','tipo'],med:['medico','medico responsavel','especialidade','neuropediatra','neuro'],at:['at','at de referencia','acompanhante terapeutico','acompanhante'],obs:['observacoes','observacao','obs','anotacoes','notas']};
+const impKey=s=>norm(s).replace(/[º°.:#*()]/g,' ').replace(/\s+/g,' ').trim();
+function impGuess(hd){const k=impKey(hd);if(!k)return '';for(const[f,L]of Object.entries(IMPA))if(L.includes(k))return f;for(const[f,L]of Object.entries(IMPA))if(L.some(a=>a.length>3&&k.includes(a)))return f;return ''}
+function impDate(v){if(v==null||v==='')return {v:''};if(v instanceof Date&&!isNaN(v))return {v:ymd(new Date(v.getTime()+432e5))};
+  if(typeof v==='number'&&v>1000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return {v:ymd(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}}
+  const s=String(v).trim();let y,m,d,mt;
+  if((mt=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))[y,m,d]=[+mt[1],+mt[2],+mt[3]];else if((mt=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/))){[d,m,y]=[+mt[1],+mt[2],+mt[3]];if(y<100)y+=y>30?1900:2000}else return {v:'',bad:s};
+  const dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d||y<1900||dt>new Date())return {v:'',bad:s};return {v:ymd(dt)}}
+function impDx(s){const out={dxTipo:'',dxList:[],dxOutro:''};if(!s)return out;const parts=String(s).split(/[;,\n\/]| e (?=[A-Z])/).map(x=>x.trim()).filter(Boolean),extra=[];
+  for(const p of parts){const q=nrm(p);const hit=DX_LISTA.find(d=>{const n=nrm(d),ab=(d.match(/\(([^)]+)\)/)||[])[1];return n===q||n.includes(q)&&q.length>5||ab&&nrm(ab)===q.replace(/[^a-z0-9]/g,'')});if(hit){if(!out.dxList.includes(hit))out.dxList.push(hit)}else extra.push(p)}
+  if(extra.length){out.dxList.push(DX_OUTROS);out.dxOutro=extra.join('; ')}out.dxTipo='hip';return out}
+const impShow=v=>v instanceof Date?fmtD(impDate(v).v):String(v??'').slice(0,40);
+function impRows(aoa){aoa=aoa.map(r=>r.map(c=>c==null?'':(typeof c==='string'?c.trim():c))).filter(r=>r.some(c=>c!==''));if(!aoa.length)return null;
+  const g=aoa[0].map(impGuess),hasHd=g.filter(Boolean).length>=1&&g.includes('nome');
+  const cols=(hasHd?aoa[0]:aoa[0].map((_,i)=>'Coluna '+(i+1))).map((hd,i)=>({hd:String(hd||'Coluna '+(i+1)),f:hasHd?(g[i]||(String(hd).trim()?'__obs':'')):(i===0?'nome':'')}));
+  return {cols,data:hasHd?aoa.slice(1):aoa}}
+function importPatients(after){const S={step:1,src:'',cols:[],data:[],rows:[]};
+  const steps=()=>`<div class="impst">${['Escolher arquivo','Colunas','Conferir'].map((n,i)=>`<span class="${S.step===i+1?'on':''}">${i+1}. ${n}${S.step>i+1?' ✓':''}</span>`).join('')}</div>`;
+  const build=()=>{const seen=new Set();S.rows=S.data.map(r=>{const o={};S.cols.forEach((c,i)=>{if(!c.f)return;const v=r[i];if(v===''||v==null)return;if(c.f==='obs'||c.f==='__obs')o.obs=[o.obs,(c.f==='__obs'?c.hd+': ':'')+v].filter(Boolean).join('\n');else if(o[c.f]==null)o[c.f]=v});
+      const nome=String(o.nome||'').replace(/\s+/g,' ').trim(),dt=impDate(o.nasc),k=norm(nome);let st='ok',why='';
+      if(!nome){st='err';why='Sem nome'}else if(findPatientByName(nome)){st='dup';why='Já cadastrado'}else if(seen.has(k)){st='dup';why='Repetido na planilha'}else if(dt.bad){st='warn';why='Data inválida'}
+      seen.add(k);return {o,nome,nasc:dt.v,badDate:dt.bad||'',st,why,on:st==='ok'||st==='warn'}})};
+  const draw=()=>{const box=$('#modal .box');box.classList.add('wide');
+    if(S.step===1){box.innerHTML=`<h2>Importar pacientes da planilha</h2><div class="mb">${steps()}
+      <label class="impdrop" id="imD">${ico('download',34)}<b>Arraste a planilha aqui ou toque para escolher</b><span class="sm-t mut">Excel (.xlsx), Google Planilhas baixado como .xlsx, ou .csv</span><input type="file" id="imF" accept=".xlsx,.xls,.csv,.ods,text/csv" hidden></label>
+      <p class="sm-t" style="margin:14px 0 6px"><b>Ou cole direto do Excel:</b> selecione as linhas na planilha (com a linha dos títulos), copie e cole aqui.</p>
+      <textarea class="in" id="imT" rows="3" placeholder="Nome&#9;Nascimento&#9;Convênio&#9;..."></textarea>
+      <div class="card impcols"><b class="sm-t">Colunas que o app entende</b><p class="sm-t mut" style="margin:4px 0 8px">Só o nome é obrigatório. A ordem não importa e o app reconhece nomes parecidos (ex.: "Data nasc.", "Plano").</p>
+      <div class="impchips">${IMPF.map(([,n])=>`<span>${esc(n)}</span>`).join('')}</div><button class="btn sm" id="imM" style="margin-top:10px">${ico('download',15)} Baixar planilha modelo</button></div></div>
+      <div class="acts"><button class="btn" data-x>Cancelar</button><button class="btn p" id="imGo">Continuar</button></div>`;
+      const take=aoa=>{const r=impRows(aoa);if(!r||!r.data.length){toast('Não encontrei linhas com pacientes. Confira se a planilha tem dados.',5000);return}S.cols=r.cols;S.data=r.data;S.step=2;draw()};
+      $('#imF',box).onchange=async ev=>{const f=ev.target.files[0];if(!f)return;S.src=f.name;try{const X=await loadXlsx();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];take(X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}))}catch(e){toast(e.message||'Não consegui ler esse arquivo.',5000)}};
+      const D=$('#imD',box);D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');D.ondrop=e=>{e.preventDefault();D.classList.remove('on');const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);$('#imF',box).files=dt.files;$('#imF',box).onchange({target:$('#imF',box)})}};
+      $('#imGo',box).onclick=()=>{const t=$('#imT',box).value;if(!t.trim()){toast('Escolha um arquivo ou cole as linhas da planilha.');return}S.src='linhas coladas';take(t.replace(/\r/g,'').split('\n').map(l=>l.split(l.includes('\t')?'\t':/;|,(?=\S)/)))};
+      $('#imM',box).onclick=async()=>{try{const X=await loadXlsx();const ws=X.utils.aoa_to_sheet([IMPF.map(([,n])=>n.replace(' *','')),['Maria da Silva','15/03/2019','Unimed','123456','Ana da Silva','(34) 99999-0000','TEA; Seletividade alimentar','Hipótese','Dr. João – Neuropediatra','','']]);ws['!cols']=IMPF.map(()=>({wch:22}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Pacientes');X.writeFile(wb,'modelo-pacientes-integra-aba.xlsx')}catch(e){toast(e.message,5000)}};
+    }else if(S.step===2){box.innerHTML=`<h2>Importar pacientes da planilha</h2><div class="mb">${steps()}<p class="sm-t" style="margin-top:0"><b>${esc(S.src)}</b> · ${S.data.length} linha${S.data.length>1?'s':''}. Confira a que campo do app corresponde cada coluna.</p>
+      <div class="impmap">${S.cols.map((c,i)=>`<div><span class="impc"><b>${esc(c.hd)}</b><small class="mut">${esc(impShow(S.data.find(r=>r[i]!==''&&r[i]!=null)?.[i]))}</small></span><span class="mut">→</span><select class="in" data-ci="${i}"><option value="">Ignorar esta coluna</option>${IMPF.map(([f,n])=>`<option value="${f}"${c.f===f?' selected':''}>${esc(n)}</option>`).join('')}<option value="__obs"${c.f==='__obs'?' selected':''}>Juntar nas observações</option></select></div>`).join('')}</div></div>
+      <div class="acts"><button class="btn" id="imB">Voltar</button><button class="btn p" id="imGo">Continuar</button></div>`;
+      $$('[data-ci]',box).forEach(s=>s.onchange=()=>{S.cols[+s.dataset.ci].f=s.value});
+      $('#imB',box).onclick=()=>{S.step=1;draw()};
+      $('#imGo',box).onclick=()=>{if(!S.cols.some(c=>c.f==='nome')){toast('Escolha qual coluna é o Nome do paciente.');return}const fs=S.cols.map(c=>c.f).filter(f=>f&&f!=='__obs'&&f!=='obs');if(new Set(fs).size!==fs.length){toast('Duas colunas estão no mesmo campo. Ajuste antes de continuar.');return}build();S.step=3;draw()};
+    }else{const n=k=>S.rows.filter(r=>r.st===k).length,sel=S.rows.filter(r=>r.on).length,TAG={ok:['Novo','#DCFCE7','#166534'],warn:['Data inválida','#FEF3C7','#92400E'],dup:['','#E5E7EB','#374151'],err:['Sem nome','#FEE2E2','#991B1B']};
+      box.innerHTML=`<h2>Importar pacientes da planilha</h2><div class="mb">${steps()}<p class="sm-t" style="margin-top:0"><b>${esc(S.src)}</b> · ${S.rows.length} linha${S.rows.length>1?'s':''} encontrada${S.rows.length>1?'s':''}. Marque quem deve entrar no app.</p>
+        <div class="impsum"><span style="background:#DCFCE7;color:#166534"><b>${n('ok')}</b> novo${n('ok')!==1?'s':''}</span>${n('warn')?`<span style="background:#FEF3C7;color:#92400E"><b>${n('warn')}</b> com data inválida (entra sem a data)</span>`:''}${n('dup')?`<span style="background:#E5E7EB;color:#374151"><b>${n('dup')}</b> já cadastrado${n('dup')>1?'s':''} ou repetido${n('dup')>1?'s':''} (fica de fora)</span>`:''}${n('err')?`<span style="background:#FEE2E2;color:#991B1B"><b>${n('err')}</b> sem nome</span>`:''}</div>
+        <div class="imptw"><table class="impt"><thead><tr><th><input type="checkbox" id="imAll"${sel===S.rows.filter(r=>r.st==='ok'||r.st==='warn').length&&sel?' checked':''}></th><th>Nome</th><th>Nascimento</th><th>Convênio</th><th>Carteirinha</th><th>Responsável</th><th>Telefone</th><th>Diagnóstico</th><th>Situação</th></tr></thead><tbody>
+        ${S.rows.map((r,i)=>`<tr class="${r.st==='dup'||r.st==='err'?'off':''}"><td><input type="checkbox" data-ri="${i}"${r.on?' checked':''}${r.st==='dup'||r.st==='err'?' disabled':''}></td><td><b>${esc(r.nome||'—')}</b></td><td${r.badDate?' style="color:#DC2626;font-weight:700"':''}>${esc(r.badDate||(r.nasc?fmtD(r.nasc):'—'))}</td><td>${esc(r.o.conv||'—')}</td><td>${esc(r.o.cart||'—')}</td><td>${esc(r.o.respl||'—')}</td><td class="nw">${esc(r.o.tel||'—')}</td><td>${esc(r.o.dx||'—')}</td><td><span class="imptag" style="background:${TAG[r.st][1]};color:${TAG[r.st][2]}">${esc(r.why||TAG[r.st][0])}</span></td></tr>`).join('')}</tbody></table></div>
+        <p class="sm-t mut" style="margin:10px 0 0">Convênios que ainda não estão no app entram na lista automaticamente. O diagnóstico entra como hipótese diagnóstica; dá para ajustar depois no cadastro.</p></div>
+        <div class="acts"><button class="btn" id="imB">Voltar</button><button class="btn p" id="imGo"${sel?'':' disabled'}>Importar ${sel} paciente${sel!==1?'s':''}</button></div>`;
+      $$('[data-ri]',box).forEach(c=>c.onchange=()=>{S.rows[+c.dataset.ri].on=c.checked;draw()});
+      $('#imAll',box).onchange=e=>{S.rows.forEach(r=>{if(r.st==='ok'||r.st==='warn')r.on=e.target.checked});draw()};
+      $('#imB',box).onclick=()=>{S.step=2;draw()};
+      $('#imGo',box).onclick=()=>{const L=S.rows.filter(r=>r.on);if(!L.length)return;const c=cfg();c.convs=c.convs||[];let nc=false;
+        for(const r of L){const o=r.o,conv=String(o.conv||'Particular').trim(),known=[...CONVS,...c.convs].find(x=>norm(x)===norm(conv));if(!known){c.convs.push(conv);nc=true}
+          const tipo=norm(o.dxTipo||''),dx=impDx(o.dx);if(dx.dxList.length)dx.dxTipo=/fech|confirm|fechado/.test(tipo)?'fech':'hip';
+          put(Object.assign({id:uid(),type:'patient',nome:r.nome,nasc:r.nasc,conv:known||conv,cart:String(o.cart||''),respl:String(o.respl||''),tel:String(o.tel||''),med:String(o.med||''),at:String(o.at||''),obs:String(o.obs||''),ativo:true},dx.dxList.length?dx:{}))}
+        if(nc)saveCfg();closeModal();toast(L.length+' paciente'+(L.length>1?'s importados':' importado')+'.',4000);after&&after()};
+    }
+    $('[data-x]',box)&&($('[data-x]',box).onclick=closeModal)};
+  $('#modal .box').innerHTML='';$('#modal').classList.add('on');draw()}
 let PF={tab:'rel'},PL={q:'',st:'ativos',conv:''};
 VIEWS.pacientes=(m,id)=>{
   if(id&&get(id))return patientFolder(m,get(id));
@@ -1652,13 +1724,13 @@ VIEWS.pacientes=(m,id)=>{
   if(PL.conv)L=L.filter(p=>p.conv===PL.conv);
   if(q)L=L.filter(p=>{const n=norm(p.nome);return n.startsWith(q)||n.split(/\s+/).some(w=>w.startsWith(q))});
   const convs=[...new Set(all('patient').map(p=>p.conv).filter(Boolean))].sort();
-  m.innerHTML=`<div class="top"><h1>Pacientes</h1><button class="btn p" id="pNew">${ico('plus',16)} Novo paciente</button></div>
+  m.innerHTML=`<div class="top"><h1>Pacientes</h1><button class="btn" id="pImp">${ico('download',16)} Importar planilha</button><button class="btn p" id="pNew">${ico('plus',16)} Novo paciente</button></div>
    <div class="card" style="margin-bottom:14px"><div class="row wrap"><div class="sbox sp">${ico('search',18)}<input class="in" id="pQ" placeholder="Buscar paciente pelo nome" value="${esc(PL.q)}"></div>
      <select class="in" id="pC" style="width:auto"><option value="">Todos os convênios</option>${convs.map(c=>`<option${c===PL.conv?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
      <div class="row wrap" style="margin-top:10px">${[['ativos','Ativos'],['inativos','Inativos'],['todos','Todos']].map(([k,n])=>`<button class="chip${PL.st===k?' on':''}" data-st="${k}">${n}</button>`).join('')}<span class="sm-t mut" style="margin-left:auto">${L.length} paciente${L.length!==1?'s':''}</span></div></div>
    ${L.length?patList(L)
    :`<div class="card empty"><div style="color:#0B4DA8">${ico('pacientes',36)}</div>${all('patient').length?'Nenhum paciente encontrado.':'Cadastre os pacientes para organizar relatórios e supervisões em pastas.'}</div>`}`;
-  $('#pNew').onclick=()=>patientModal(null,p=>go('pacientes',p.id));
+  $('#pImp')&&($('#pImp').onclick=()=>importPatients(()=>render()));$('#pNew').onclick=()=>patientModal(null,p=>go('pacientes',p.id));
   $('#pQ').oninput=debounce(e=>{PL.q=e.target.value;render();const i=$('#pQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250);
   $('#pC').onchange=e=>{PL.conv=e.target.value;render()};
   $$('[data-st]',m).forEach(b=>b.onclick=()=>{PL.st=b.dataset.st;render()});
@@ -5237,7 +5309,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=86;let UPD=null;
+const APP_VER=87;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
