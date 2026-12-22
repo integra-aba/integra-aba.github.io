@@ -1553,7 +1553,7 @@ function patientFolder(m,p){
     <button class="btn" id="pfEd">Editar cadastro</button><button class="btn g" id="pfSup">${ico('supervisao',16)} Nova supervisão</button><button class="btn p" id="pfRel">${ico('plus',16)} Novo relatório</button></div>
    <div class="card pfh"><button class="pfav" id="pfAv" title="Trocar foto">${avatar(p,72)}<span class="pfc">${ico('camera',14)}</span></button><div style="flex:1;min-width:0"><h1 style="font-size:24px">${esc(p.nome)} ${p.ativo===false?'<span class="pill">Inativo</span>':''}</h1>
      <div class="pis">${info('Idade:',esc(ageText(p.nasc))+(p.nasc?' ('+fmtD(p.nasc)+')':''))}${info('Convênio:',`<b>${esc(p.conv||'—')}</b>${p.cart?' · nº '+esc(p.cart):''}`,'card')}
-     ${info('Responsável:',esc(p.respl||''))}${p.tel?`<div class="pi">${ico('phone',15)}<a href="tel:${esc(p.tel.replace(/[^\d+]/g,''))}">${esc(p.tel)}</a></div>`:''}
+     ${info('Responsável:',esc(p.respl||''))}${p.tel?`<div class="pi">${ico('phone',15)}<a href="#" id="pfTel" title="Ligar ou mandar WhatsApp">${esc(fmtTel(p.tel))}</a></div>`:''}
      ${info('Diagnóstico:',esc(dxText(p)))}${info('Médico:',esc(p.med||''))}${info('AT de referência:',esc(p.at||''))}</div>
      ${(p.hist||[]).length?`<div class="sm-t" style="margin-top:10px"><b>Histórico</b>${p.hist.slice().reverse().map(x=>`<div class="mut" style="margin-top:4px">${esc(fmtWhen(x.em))} · ${esc(x.t)}</div>`).join('')}</div>`:''}
      ${p.obs?`<div class="sm-t" style="margin-top:8px;white-space:pre-wrap">${esc(p.obs)}</div>`:''}</div></div>
@@ -1573,7 +1573,7 @@ function patientFolder(m,p){
   $$('[data-r]',m).forEach(e=>e.onclick=()=>go('relatorios',e.dataset.r));
   $$('[data-sv]',m).forEach(e=>e.onclick=ev=>{ev.preventDefault();go('supervisao',e.dataset.sv)});
   $$('[data-tab]',m).forEach(b=>b.onclick=()=>{PF.tab=b.dataset.tab;render()});
-  $('#pfEd').onclick=()=>patientModal(p,()=>render());$('#pfAv').onclick=()=>photoMenu(u=>{p.foto=u;put(p);render();toast('Foto atualizada.')});
+  $('#pfEd').onclick=()=>patientModal(p,()=>render());$('#pfTel')&&($('#pfTel').onclick=ev=>{ev.preventDefault();contactModal(p)});$('#pfAv').onclick=()=>photoMenu(u=>{p.foto=u;put(p);render();toast('Foto atualizada.')});
   $('#pfRel').onclick=()=>newReportModal(p.id);
   $('#pfSup').onclick=()=>newSup(p.id);
   $('#pfHist')&&($('#pfHist').onclick=()=>printSupHistory(p));
@@ -4939,6 +4939,15 @@ async function scheduleReminders(){if(!syncing()||!navigator.onLine)return;
     const add=[...want.values()].filter(w=>!keep.has(w.ev_key)).map(w=>Object.assign({user_id:SBS.user.id},w));
     for(let i=0;i<add.length;i+=100)await sbFetch('/rest/v1/reminders?on_conflict=user_id,ev_key',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(add.slice(i,i+100))});
     lsS('iaba_remrun',String(Date.now()))}catch(e){console.warn('lembretes',e)}}
+
+/* telefone do responsável: ligar ou abrir o WhatsApp com saudação pronta */
+function saud(){const h=new Date().getHours();return h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite'}
+function contactModal(p){const c=cfg(),num=waNum(p.tel),quem=(p.respl||'').split(' ')[0];
+  const eu=[c.nome,c.prof].filter(Boolean).join(', ');
+  const msg=`${saud()}${quem?', '+quem:''}! Aqui é ${eu||'a equipe'}${c.clinica?', da '+c.clinica:''}.`+' ';
+  modal(fmtTel(p.tel),`<p class="sm-t mut" style="margin-top:0">${p.respl?'Responsável: <b>'+esc(p.respl)+'</b> · ':''}paciente ${esc(p.nome)}</p>
+    <a class="supb" href="tel:${esc(String(p.tel).replace(/[^\d+]/g,''))}"><span class="ic2" style="background:var(--ac)">${ico('phone',20)}</span><span>Ligar<small>${esc(fmtTel(p.tel))}</small></span></a>
+    <a class="supb" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}"><span class="ic2" style="background:#25D366">${ico('wa',22)}</span><span>Mandar WhatsApp<small>Abre a conversa com: “${esc(msg.trim())}”</small></span></a>`,[{label:'Fechar'}])}
 /* =================== DIAGNÓSTICO DO PACIENTE =================== */
 const DX_TIPOS=[['hip','Hipótese diagnóstica'],['fech','Diagnóstico fechado'],['na','Não se aplica']];
 const DX_LISTA=['Transtorno do Espectro Autista (TEA)','Transtorno do Déficit de Atenção e Hiperatividade (TDAH)','Transtorno Opositivo Desafiador (TOD)','Deficiência Intelectual (DI)','Atraso Global do Desenvolvimento (AGD)','Atraso de Fala e Linguagem','Transtorno do Desenvolvimento da Linguagem (TDL)','Apraxia de Fala na Infância','Transtorno dos Sons da Fala (TSF)','Transtorno do Desenvolvimento da Coordenação (TDC)','Transtorno de Aprendizagem','Dislexia','Discalculia','Síndrome de Down','Paralisia Cerebral','Epilepsia','Microcefalia','Transtorno de Ansiedade','Transtorno Depressivo','Transtorno Obsessivo-Compulsivo (TOC)','Hipersensibilidade Sensorial','Hipossensibilidade Sensorial','Alterações do Processamento Sensorial','Seletividade Alimentar','Deficiência Auditiva','Deficiência Visual'].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -4971,7 +4980,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=73;let UPD=null;
+const APP_VER=74;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
