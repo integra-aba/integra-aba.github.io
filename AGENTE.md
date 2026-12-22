@@ -1,0 +1,23 @@
+# Guia técnico para quem mexe no app
+
+- App em um arquivo só (`index.html`, JavaScript sem framework), no GitHub Pages. `sw.js` busca a rede primeiro. Dados em IndexedDB; a nuvem (Supabase) recebe tudo já criptografado no aparelho.
+- Trabalhe no ramo `noturno`. Publicar: `./bump.sh`, `python3 tests/make_staging.py`, commit, juntar no `main` (`--ff-only`) e enviar os dois ramos. Só `teste/`: `make_staging.py` sem `bump.sh`.
+- Conferir no ar: `version.json` com o número novo.
+
+## Testes (na raiz, com `python3 -m http.server 8765` rodando)
+| Teste | O que cobre |
+|---|---|
+| `tests/tips_test.py [celular\|deitado\|tablet\|pc]` | tutorial de cada função (gere `teste/` antes; cerca de 2 min por tamanho) |
+| `tests/android_test.py` | 7 aparelhos: cadastro, PIN, teclado, nuvem de mentira |
+| `tests/gcal_test.py` | Google Agenda de mentira |
+| `tests/sweep.py [tema]` | telas em todos os temas e tamanhos |
+| `tests/lembretes_test.sh` | regras do banco dos lembretes, em Postgres local |
+
+Nunca use contas nem dados reais em teste.
+
+## Padrões
+- Textos para a usuária: português do Brasil, simples, sem travessão e sem termo técnico.
+- Tela ou janela nova ganha um item em `TIPS` (tutorial da primeira vez) e o caminho em `tests/tips_test.py`.
+- Campo de configuração que vale só para o aparelho entra em `LOCAL_CFG`; o resto sincroniza com a conta.
+- Celular de 360 px sem nada cortado; campos com letra de 16 px ou mais.
+- Mudou o uso de dados: atualize `privacidade.html` e avise no app antes.

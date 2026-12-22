@@ -1,5 +1,25 @@
 # Integra ABA: pendências
 
+## Fila do agente de evolução (de cima para baixo)
+O agente pega o primeiro item aberto, faz inteiro, testa, publica e marca FEITO (versão, data). Pode incluir itens novos no fim.
+
+1. **Lembrete de cópia de segurança** (ABERTO)
+   - Hoje o cartão de primeiros passos (`setupCard`) só considera feito se `lastBackup` tiver menos de 7 dias, e depois nada lembra a pessoa. Os banners antigos estão desligados.
+   - O passo do cartão fica feito depois da primeira cópia. Um aviso separado no Início aparece quando a cópia vence: `bkDays` (padrão 7; 0 = nunca), com "Fazer agora" e "Lembrar amanhã" (`bkSnooze`). Escolha do prazo em Ajustes.
+   - `bkDays`, `bkSnooze` e afins são de cada aparelho: entram em `LOCAL_CFG`.
+   - Destacar que PDFs e vídeos de Estudar ficam só no aparelho e não sobem para a conta; a cópia completa precisa incluí-los. Corrigir o texto "Os dados ficam só neste tablet" para quem tem conta.
+2. **Aviso de novidades** (ABERTO)
+   - Lista `NEWS=[{v,t:[...]}]`. Ao abrir, comparar com `iaba_seenver`. Conta nova não vê novidades antigas. Mostrar uma janela "Novidades" uma vez, quando a pessoa não estiver ocupada (`busyUser()`, tutorial, PIN), e deixar em Ajustes para rever. Não mostrar junto o aviso "App atualizado".
+   - Começar pela v92: tutorial em cada tela e botão "?". Toda versão com mudança visível ganha uma entrada em linguagem simples.
+3. **Aceite dos termos** (ABERTO)
+   - Página `termos.html` no estilo de `privacidade.html`, coerente com ela (LGPD: dados de saúde e de crianças, a profissional é a controladora dos dados dos pacientes e o app é o operador). Não inventar preço, prazo, CNPJ, endereço, certificação nem garantia. Links em `sobre.html`; incluir a página no `make_staging.py`.
+   - Caixa obrigatória no cadastro com links para os termos e a política. Guardar versão e data do aceite nas configurações da conta. Quem já usa vê uma janela uma única vez, e pode fazer cópia dos dados antes de aceitar.
+4. Formulário de sugestões dentro do app (ABERTO)
+   - Reaproveitar o suporte por WhatsApp/e-mail que já existe; se precisar de tabela, só com inserção pela própria conta e limite de envios.
+5. Feriados nacionais na agenda; botão "Remarcar"; alterar só um dia de um compromisso repetido (ABERTO)
+
+Precisa do dono do app antes de começar: criptografar os dados guardados no aparelho, verificação em duas etapas, plano pago do Supabase, verificação do Google.
+
 Ideias combinadas para fazer depois. Quando uma for feita, ela sai desta lista.
 
 ## Gráficos automáticos — FEITO (Bloco 3)
