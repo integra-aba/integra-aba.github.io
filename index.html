@@ -201,6 +201,8 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .pwwrap{position:relative;display:block}.pwwrap>input{padding-right:46px!important}
 .pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--mut);border-radius:10px;cursor:pointer;display:grid;place-items:center}
 .pweye:hover{background:var(--soft);color:var(--tx)}
+/* escolha do e-mail */
+.mpov{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}.mpov .box{background:var(--card);color:var(--tx);border-radius:18px;max-width:460px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.mpov .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 /* tutorial de primeiro acesso */
 #tour{position:fixed;z-index:150;right:22px;bottom:22px;width:min(420px,calc(100vw - 28px));background:var(--card);color:var(--tx);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.35);border:1px solid var(--ln);padding:20px 20px 16px;animation:tourIn .25s ease}
 #tour.big{right:50%;bottom:50%;transform:translate(50%,50%);width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto}
@@ -4674,12 +4676,31 @@ function pinSetupModal(){
     const rec=await setupLock(a);grant();setTimeout(()=>showRecovery(rec),0)}}]);
 }
 const rcText=rec=>`Código de recuperação do Integra ABA: ${rec}\n\nGuarde esta mensagem. Se você esquecer o PIN, este código libera o app e abre os backups.`;
+
+/* e-mail: abre no Gmail/Outlook do navegador com a conta do login, ou no app do aparelho */
+const MAILP={gmail:'Gmail (no navegador)',outlook:'Outlook.com / Hotmail (no navegador)',o365:'Outlook do trabalho / Microsoft 365 (no navegador)',app:'App de e-mail do aparelho'};
+const myMail=()=>(SBS&&SBS.user&&SBS.user.email)||cfg().email||'';
+function mailGuess(){const d=(myMail().split('@')[1]||'').toLowerCase();if(/^(gmail|googlemail)\.com$/.test(d))return'gmail';if(/^(outlook|hotmail|live|msn)\.(com|com\.br)$/.test(d))return'outlook';return''}
+const mailPref=()=>localStorage.getItem('iaba_mailp')||mailGuess();
+function mailUrl(p,to,su,body){const e=encodeURIComponent;
+  if(p==='gmail')return`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(su)}&body=${e(body)}${myMail()?'&authuser='+e(myMail()):''}`;
+  if(p==='outlook')return`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(su)}&body=${e(body)}`;
+  if(p==='o365')return`https://outlook.office.com/mail/deeplink/compose?to=${e(to)}&subject=${e(su)}&body=${e(body)}`;
+  return`mailto:${e(to)}?subject=${e(su)}&body=${e(body)}`}
+function mailGo(p,to,su,body){const u=mailUrl(p,to,su,body);if(p==='app')location.href=u;else{const w=window.open(u,'_blank','noopener');if(!w)location.href=u}}
+function mailOpen(to,su,body,ask){const p=mailPref();if(p&&!ask)return mailGo(p,to,su,body);
+  const ov=document.createElement('div');ov.className='mpov';ov.innerHTML=`<div class="box"><h2>Enviar e-mail por onde?</h2><div class="mb"><p class="sm-t mut" style="margin-top:0">${myMail()?'Sua conta: <b>'+esc(myMail())+'</b>. ':''}Escolha onde o e-mail vai abrir, pronto para enviar.</p>
+    <div class="dxlist" style="max-height:none;margin-top:0">${Object.entries(MAILP).map(([k,n])=>`<label><input type="radio" name="mp" value="${k}"${k===(p||'gmail')?' checked':''}> ${esc(n)}</label>`).join('')}</div>
+    <label class="row" style="gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="mpR" checked> Lembrar a escolha (dá para trocar em Ajustes)</label></div>
+    <div class="acts"><button class="btn" data-x>Cancelar</button><button class="btn p" data-ok>Abrir e-mail</button></div></div>`;
+  document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};$('[data-x]',ov).onclick=close;
+  $('[data-ok]',ov).onclick=()=>{const k=($('[name=mp]:checked',ov)||{}).value||'gmail';if($('#mpR',ov).checked)lsS('iaba_mailp',k);close();mailGo(k,to,su,body)}}
 const rcMailto=rec=>'mailto:'+encodeURIComponent((SBS&&SBS.user&&SBS.user.email)||cfg().email||'')+'?subject='+encodeURIComponent('Integra ABA – código de recuperação')+'&body='+encodeURIComponent(rcText(rec));
-function showRecovery(rec){
+function showRecovery(rec){window.__rc=rec;
   modal('Guarde o código de recuperação',`<p>Se esquecer o PIN, este código libera o app de novo. Ele também abre os backups.</p>
     <div class="rcode">${esc(rec)}</div>
     <div class="note-hint"><b>Anote no papel e guarde em local seguro.</b> Ele aparece só agora. Sem o PIN e sem este código, não dá para abrir o app nem os backups.</div>
-    <div class="row wrap" style="margin-top:12px"><a class="btn sm p" id="rcMail" href="${rcMailto(rec)}">${ico('download',16)} Enviar para meu e-mail</a>${navigator.share?'<button class="btn sm" id="rcShare">Compartilhar</button>':''}<button class="btn sm" id="rcCopy">Copiar</button></div>
+    <div class="row wrap" style="margin-top:12px"><a class="btn sm p" id="rcMail" href="${rcMailto(rec)}" onclick="event.preventDefault();mailOpen(myMail(),'Integra ABA – código de recuperação',rcText(window.__rc));return false">${ico('download',16)} Enviar para meu e-mail</a>${navigator.share?'<button class="btn sm" id="rcShare">Compartilhar</button>':''}<button class="btn sm" id="rcCopy">Copiar</button></div>
     ${syncing()?'<p class="sm-t mut" style="margin:8px 0 0">Com a conta na nuvem, você também pode recuperar o PIN pelo e-mail da conta.</p>':''}
     <label class="row" style="margin-top:12px"><input type="checkbox" id="rcOk" style="width:20px;height:20px"> Guardei o código (anotei ou enviei para meu e-mail)</label>`,
   [{label:'Concluir',cls:'p',fn:box=>{if(!$('#rcOk',box).checked){toast('Confirme que guardou o código.');return false}toast('PIN ativado.');render()}}],
@@ -4929,8 +4950,10 @@ function cloudCard(){if(!sbOn())return '';const c=cfg();
   return `<div class="card" style="grid-column:1/-1"><h2>${ico('cloud',20)} Conta na nuvem</h2>
     <p class="sm-t">Conectado como <b>${esc(SBS.user.email||'')}</b>. Tudo que você muda aqui aparece nos outros aparelhos em até 1 minuto, e vice-versa. Os dados sobem criptografados com o seu PIN.</p>
     <p class="sm-t mut" id="syncSt">${esc(syncLabel())}</p>
-    <div class="row wrap"><button class="btn p sm" id="sbNow">Sincronizar agora</button><button class="btn sm" id="sbOut">Sair desta conta</button><button class="btn sm d" id="sbWipe">Sair e apagar os dados deste aparelho</button></div></div>`}
+    <label class="f">Abrir e-mails pelo</label><select class="in" id="sbMailP" style="max-width:420px"><option value="">Perguntar toda vez</option>${Object.entries(MAILP).map(([k,n])=>`<option value="${k}"${localStorage.getItem('iaba_mailp')===k?' selected':''}>${esc(n)}</option>`).join('')}</select>
+    <div class="row wrap" style="margin-top:12px"><button class="btn p sm" id="sbNow">Sincronizar agora</button><button class="btn sm" id="sbOut">Sair desta conta</button><button class="btn sm d" id="sbWipe">Sair e apagar os dados deste aparelho</button></div></div>`}
 function bindCloud(m){
+  $('#sbMailP',m)&&($('#sbMailP',m).onchange=e=>{e.target.value?lsS('iaba_mailp',e.target.value):localStorage.removeItem('iaba_mailp');toast('Preferência de e-mail salva.')});
   const cred=()=>{const e=$('#sbE',m).value.trim(),p=$('#sbP',m).value;if(!/\S+@\S+\.\S+/.test(e)){toast('Digite um e-mail válido.');return null}if(!p){toast('Digite a senha.');return null}return{email:e,password:p}};
   $('#sbIn',m)&&($('#sbIn',m).onclick=async ev=>{const c=cred();if(!c)return;ev.target.disabled=true;try{afterLogin(await sbAuth('token?grant_type=password',c),false)}catch(e){toast(e.message,6000)}ev.target.disabled=false});
   $('#sbUp',m)&&($('#sbUp',m).onclick=async ev=>{const c=cred();if(!c)return;if(c.password.length<8||!/\d/.test(c.password)||!/[a-z]/i.test(c.password)){toast('Use uma senha com pelo menos 8 caracteres, com letras e números.',6000);return}
@@ -5044,7 +5067,7 @@ async function scheduleReminders(){if(!syncing()||!navigator.onLine)return;
           const body=`Olá, ${a.nome.split(' ')[0]}!\n\nLembrete do compromisso de hoje:\n\n${what}\n${evWhen(e,ds).replace(/^./,c=>c.toUpperCase())}${e.end&&!e.allday?' até '+e.end:''}${e.place?'\nLocal: '+e.place:''}\n\nAté lá,\n${from}${me.prof?'\n'+me.prof:''}`;
           const key=[e.id,ds,a.id].join('|');want.set(key,{ev_key:key,to_email:a.email,send_at:at.toISOString(),subject,body,from_name:from,reply_to:(SBS.user.email||'')})}}}
     const r=await sbFetch('/rest/v1/reminders?select=id,ev_key,to_email,send_at,subject,body&sent_at=is.null');if(!r.ok)return;const have=await r.json();
-    const del_=[],keep=new Set();for(const x of have){const w=want.get(x.ev_key);if(w&&w.to_email===x.to_email&&w.subject===x.subject&&w.body===x.body&&Math.abs(new Date(w.send_at)-new Date(x.send_at))<120000)keep.add(x.ev_key);else del_.push(x.id)}
+    const due=t=>new Date(t).getTime()<=Date.now()+120000;const del_=[],keep=new Set();for(const x of have){const w=want.get(x.ev_key);if(w&&w.to_email===x.to_email&&w.subject===x.subject&&w.body===x.body&&(Math.abs(new Date(w.send_at)-new Date(x.send_at))<120000||(due(w.send_at)&&due(x.send_at))))keep.add(x.ev_key);else del_.push(x.id)}
     if(del_.length)await sbFetch('/rest/v1/reminders?id=in.('+del_.join(',')+')',{method:'DELETE'});
     const add=[...want.values()].filter(w=>!keep.has(w.ev_key)).map(w=>Object.assign({user_id:SBS.user.id},w));
     for(let i=0;i<add.length;i+=100)await sbFetch('/rest/v1/reminders?on_conflict=user_id,ev_key',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(add.slice(i,i+100))});
@@ -5150,7 +5173,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=84;let UPD=null;
+const APP_VER=85;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -5175,7 +5198,7 @@ function supportModal(){if(!SUP.wa&&!SUP.mail){modal('Falar com o suporte','<p>O
     ${SUP.mail?`<a class="supb" id="spM" href="#"><span class="ic2" style="background:var(--ac)">${ico('caderno',20)}</span><span>Enviar por e-mail<small>${esc(SUP.mail)}</small></span></a>`:''}`,[{label:'Fechar'}],box=>{
     const upd=()=>{prob=SUP_PROBS[+($('[name=sp]:checked',box)||{value:0}).value];const d=$('#spD',box).value.trim();
       $('#spW',box)&&($('#spW',box).href=`https://wa.me/${SUP.wa}?text=${encodeURIComponent(supMsg(prob,d,true))}`);
-      $('#spM',box)&&($('#spM',box).href=`mailto:${SUP.mail}?subject=${encodeURIComponent('Suporte Integra ABA – '+prob)}&body=${encodeURIComponent(supMsg(prob,d,false))}`)};
+      $('#spM',box)&&($('#spM',box).onclick=ev=>{ev.preventDefault();mailOpen(SUP.mail,'Suporte Integra ABA – '+prob,supMsg(prob,($('#spD',box)||{value:''}).value.trim(),false))})};
     $$('[name=sp]',box).forEach(r=>r.onchange=upd);$('#spD',box).oninput=upd;upd()})}
 const TOUR=[{k:'perfil'},
   {v:'inicio',t:'Início',d:'Seu resumo do dia: próximos compromissos, tarefas pendentes e atalhos para criar uma reunião, um atendimento, uma tarefa, uma anotação, um relatório ou uma apresentação.'},
