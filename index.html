@@ -5145,7 +5145,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=81;let UPD=null;
+const APP_VER=82;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -5219,17 +5219,21 @@ function drawTour(){$$('.tour-hl').forEach(e=>e.classList.remove('tour-hl'));con
 }
 /* boas-vindas: primeiro contato num aparelho novo, sem conta */
 /* sem conta conectada, o app não abre: só a tela de entrar ou criar conta */
+/* pede ao navegador (Chrome/Edge/Android) para guardar o login no gerenciador de senhas dele */
+function saveCred(id,password,name){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id,password,name:name||id})).catch(()=>{})}catch(e){}}
 function needWelcome(){return sbOn()&&!SBS&&localStorage.getItem('iaba_test')!=='1'} // iaba_test: só para os testes automáticos
 function showWelcome(mode='new'){let el=$('#welcome');if(!el){el=document.createElement('div');el.id='welcome';document.body.appendChild(el)}
   el.innerHTML=`<div class="lkbg"></div><div class="lkb"><img src="logo.svg" alt="" class="lkl" style="width:72px;height:72px"><div class="lkt">Integra ABA</div>
     <p class="wsub">Agenda, pacientes, avaliações e relatórios em um só lugar, no tablet, no celular e no computador.</p>
     <div class="wtabs"><button data-w="new" class="${mode==='new'?'on':''}">Criar minha conta</button><button data-w="in" class="${mode==='in'?'on':''}">Já tenho conta</button></div>
-    ${mode==='new'?`<label class="f" style="margin-top:0">Seu nome</label><input class="in" id="wN" autocomplete="name" placeholder="Como quer ser chamada no app">`:''}
-    <label class="f"${mode==='new'?'':' style="margin-top:0"'}>E-mail</label><input class="in" id="wE" type="email" autocomplete="username">
-    <label class="f">Senha</label><input class="in" id="wP" type="password" autocomplete="${mode==='new'?'new-password':'current-password'}">
+    <form id="wF" method="post" action="#" autocomplete="on">
+    ${mode==='new'?`<label class="f" style="margin-top:0">Seu nome</label><input class="in" id="wN" name="name" autocomplete="name" placeholder="Como quer ser chamada no app">`:''}
+    <label class="f"${mode==='new'?'':' style="margin-top:0"'}>E-mail</label><input class="in" id="wE" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label class="f">Senha</label><input class="in" id="wP" name="password" type="password" autocomplete="${mode==='new'?'new-password':'current-password'}">
     ${mode==='new'?'<p class="sm-t mut" style="margin:6px 0 0">Pelo menos 8 caracteres, com letras e números.</p>':''}
     <p class="sm-t" id="wErr" style="color:var(--red);min-height:18px;margin:8px 0 0"></p>
-    <button class="btn p" id="wGo" style="width:100%;justify-content:center;margin-top:4px">${mode==='new'?'Criar conta e começar':'Entrar'}</button>
+    <button class="btn p" id="wGo" type="submit" style="width:100%;justify-content:center;margin-top:4px">${mode==='new'?'Criar conta e começar':'Entrar'}</button>
+    <p class="sm-t mut" style="text-align:center;margin:8px 0 0">Seu navegador pode oferecer para salvar o e-mail e a senha. Você continua conectada neste aparelho até tocar em “Sair”.</p></form>
     ${mode==='in'?'<button class="wlocal" id="wRec">Esqueci a senha</button>':''}
     ${navigator.onLine?'':'<p class="sm-t" style="text-align:center;color:var(--red);margin:10px 0 0">Sem internet. Conecte-se para entrar.</p>'}</div>`;
   $$('[data-w]',el).forEach(b=>b.onclick=()=>showWelcome(b.dataset.w));
@@ -5243,10 +5247,10 @@ function showWelcome(mode='new'){let el=$('#welcome');if(!el){el=document.create
     try{if(mode==='new'){const j=await sbAuth('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:e,password:p});
         const c=cfg();c.nome=n;c.email=c.email||e;saveCfg();
         if(!j.access_token){el.querySelector('.lkb').innerHTML=`<img src="logo.svg" alt="" class="lkl" style="width:72px;height:72px"><div class="lkt">Confirme seu e-mail</div><p class="wsub">Mandamos um link para <b>${esc(e)}</b>. Abra o e-mail <b>neste aparelho</b> e toque no link: o app volta já conectado. Veja também o spam.</p>`;return}
-        lsS('iaba_welcomed','1');lsS('iaba_tour','pending');el.remove();afterLogin(j,true);setTimeout(tourMaybe,1500)}
-      else{const j=await sbAuth('token?grant_type=password',{email:e,password:p});lsS('iaba_welcomed','1');el.remove();afterLogin(j,false)}}
+        saveCred(e,p,n);lsS('iaba_welcomed','1');lsS('iaba_tour','pending');el.remove();afterLogin(j,true);setTimeout(tourMaybe,1500)}
+      else{const j=await sbAuth('token?grant_type=password',{email:e,password:p});saveCred(e,p);lsS('iaba_welcomed','1');el.remove();afterLogin(j,false)}}
     catch(x){err(x.message);b.disabled=false;b.textContent=mode==='new'?'Criar conta e começar':'Entrar'}};
-  $('#wGo',el).onclick=go;$$('input',el).forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')go()});
+  $('#wF',el).onsubmit=ev=>{ev.preventDefault();go()};
 }
 /* conta nova sem PIN: pede para criar (é ele que criptografa os dados) */
 function askPinForCloud(){if(SY.pinAsked||lockOn())return;SY.pinAsked=true;
