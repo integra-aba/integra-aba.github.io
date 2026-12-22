@@ -747,7 +747,7 @@ const S={items:new Map(),idb:null,memFiles:new Map()};
 function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('meu-espaco',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'});if(!d.objectStoreNames.contains('files'))d.createObjectStore('files')};r.onsuccess=()=>{S.idb=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})}
 function idbReq(store,mode,fn){return new Promise((res,rej)=>{if(!S.idb)return res(null);try{const t=S.idb.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q?q.result:null);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
 async function loadAll(){const arr=await idbReq('items','readonly',s=>s.getAll());(arr||[]).forEach(i=>S.items.set(i.id,i))}
-function put(it){it.updated=Date.now();if(!it.created)it.created=it.updated;S.items.set(it.id,it);idbReq('items','readwrite',s=>s.put(it)).catch(e=>toast('Não consegui salvar: '+e));updBadges();markDirty(it.id);return it}
+function put(it){it.updated=Date.now();if(!it.created)it.created=it.updated;S.items.set(it.id,it);idbReq('items','readwrite',s=>s.put(it)).catch(e=>toast('Não consegui salvar: '+e));updBadges();markDirty(it.id);if(it.type==='event')gcSoon();return it}
 function del(id){const it=S.items.get(id);if(!it)return;if(it.type==='settings')return;it.deleted=Date.now();put(it)}
 /* arquivos (PDF, vídeo, imagem) ficam só no aparelho: não sobem para a nuvem. Para ter em todos, link do Drive. */
 const DEV=(()=>{let id=localStorage.getItem('iaba_dev');if(!id){id=Math.random().toString(36).slice(2,10);try{localStorage.setItem('iaba_dev',id)}catch(e){}}
@@ -1197,8 +1197,8 @@ function freqPrint(rows){const mes=MESES[FQ.m]+' de '+FQ.y,DS=['Dom','Seg','Ter'
 /* =================== AGENDA =================== */
 let AG={y:new Date().getFullYear(),m:new Date().getMonth(),sel:todayS()};
 const agMode=()=>localStorage.getItem('iaba_agmode')||'mes',agColor=()=>localStorage.getItem('iaba_agcolor')||'tipo';
-const agModes=()=>`<div class="row agmd" style="gap:6px">${[['mes','Mês'],['semana','Semana'],['dia','Dia']].map(([k,n])=>`<button class="chip${agMode()===k?' on':''}" data-agm="${k}">${n}</button>`).join('')}</div>`;
-function bindAgModes(m){$$('[data-agm]',m).forEach(b=>b.onclick=()=>{lsS('iaba_agmode',b.dataset.agm);render()})}
+const agModes=()=>`<div class="row agmd" style="gap:6px">${[['mes','Mês'],['semana','Semana'],['dia','Dia']].map(([k,n])=>`<button class="chip${agMode()===k?' on':''}" data-agm="${k}">${n}</button>`).join('')}</div>${gcChip()}`;
+function bindAgModes(m){$$('[data-agm]',m).forEach(b=>b.onclick=()=>{lsS('iaba_agmode',b.dataset.agm);render()});gcUI()}
 VIEWS.agenda=(m)=>{if(agMode()!=='mes')return agTimeline(m);
   const first=new Date(AG.y,AG.m,1),start=new Date(first);start.setDate(1-first.getDay());
   const t=todayS();let cells='';
@@ -1325,7 +1325,7 @@ function eventModal(ev,pre={},after){
     ...(isNew?[]:[{label:'Excluir',cls:'d l',fn:()=>{
       if(rec&&pre.occ){modal('Excluir compromisso repetido',`<p>Excluir só o dia ${fmtD(pre.occ)} ou todos os dias?</p>`,[{label:'Cancelar'},{label:'Só este dia',fn:()=>{ev.skip=[...(ev.skip||[]),pre.occ];put(ev);after&&after()}},{label:'Todos',cls:'d',fn:()=>{del(ev.id);after&&after()}}]);return false}
       confirmM('Excluir este compromisso?',()=>{del(ev.id);after&&after()});return false}}]),
-    {label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}},
+    ...(gcC()?[]:[{label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}}]),
     {label:'Cancelar'},
     {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;it.ats=ATP.value();
       const C=evConflicts(it);if(C.length){const d=draftEv(box);d.patient=box.dataset.pid||'';d.ats=it.ats;const back=()=>setTimeout(()=>eventModal(ev,Object.assign({},pre,{draft:d}),after),0);
@@ -4948,7 +4948,7 @@ const TLAB={patient:'Paciente',report:'Relatório',superv:'Supervisão',note:'An
 const TICO={patient:'pacientes',report:'relatorios',superv:'supervisao',note:'caderno',event:'agenda',task:'tarefas',deck:'slides',chart:'graficos',material:'estudar',subject:'estudar'};
 const trashList=()=>[...S.items.values()].filter(i=>i.deleted).sort((a,b)=>b.deleted-a.deleted);
 function itemLabel(i){if(i.type==='patient')return i.nome;if(i.type==='subject')return i.name;if(i.type==='superv')return 'Supervisão – '+(i.pname||'sem paciente')+' – '+fmtD(i.date);return i.title||'Sem título'}
-async function delHard(id){const it=S.items.get(id);S.items.delete(id);await idbReq('items','readwrite',s=>s.delete(id)).catch(()=>{});markDirty(id);if(it&&it.type==='material')markFile(id);if(it&&it.type==='material')await delFile(id).catch(()=>{});updBadges()}
+async function delHard(id){const it=S.items.get(id);if(it&&it.type==='event')gcTomb(id);S.items.delete(id);await idbReq('items','readwrite',s=>s.delete(id)).catch(()=>{});markDirty(id);if(it&&it.type==='material')markFile(id);if(it&&it.type==='material')await delFile(id).catch(()=>{});updBadges()}
 function purgeTrash(){const lim=Date.now()-TRASH_DAYS*864e5;trashList().filter(i=>i.deleted<lim).forEach(i=>delHard(i.id))}
 function trashModal(){const L=trashList();
   modal('Lixeira',L.length?`<p class="sm-t mut" style="margin-top:0">Itens excluídos ficam aqui por ${TRASH_DAYS} dias e depois somem de vez.</p>
@@ -5022,6 +5022,7 @@ VIEWS.config=(m)=>{
      <div class="row wrap"><button class="btn p sm" id="bS">${ico('download',16)} Enviar para o Drive</button><button class="btn sm" id="bA">${ico('download',16)} Baixar backup</button><button class="btn sm" id="bF">Backup completo (com PDFs e vídeos)</button>
      <label class="btn sm">Restaurar backup<input type="file" id="bI" accept=".json,application/json" hidden></label></div>
      <p class="mut sm-t">Último backup: ${c.lastBackup?fmtWhen(c.lastBackup):'nunca'}</p><p class="mut sm-t" id="stq"></p></div>
+   ${gcCard()}
    <div class="card"><h2>Lembretes</h2>
      <p class="sm-t">Avisos no tablet: <b>${perm==='granted'?'ativados ✓':perm==='denied'?'bloqueados':'desativados'}</b></p>
      <div class="row wrap"><button class="btn p sm" id="nA" ${perm==='granted'?'disabled':''}>Ativar avisos</button><button class="btn sm" id="nT">Testar aviso</button></div>
@@ -5041,6 +5042,7 @@ VIEWS.config=(m)=>{
   bindThemeCard(m);$('#lbO').onclick=libModal;$('#lbP').onclick=()=>libPaste(()=>render());
   $('#cpN').onclick=()=>protEditModal(null,()=>render());$$('[data-cp]',m).forEach(b=>b.onclick=()=>protEditModal(customProts()[+b.dataset.cp],()=>render()));
   $('#nA').onclick=askNotif;$('#nT').onclick=()=>notify('Teste de lembrete','Se você está vendo isto, os avisos funcionam!');
+  $('#gcOpen',m).onclick=gcModal;if(gcC())gcLib().catch(()=>{});
   $('#gH').onclick=()=>{cfg().gcalDone=false;sendToGcalHelp()};
   $('#bS').onclick=()=>exportBackup(false,true);$('#bA').onclick=()=>exportBackup(false);$('#bF').onclick=()=>exportBackup(true,true);
   $('#bI').onchange=e=>e.target.files[0]&&importBackup(e.target.files[0]);
@@ -5051,7 +5053,7 @@ VIEWS.config=(m)=>{
   $('#lkCh')&&($('#lkCh').onclick=()=>pinCheckModal('Trocar PIN',dek=>modal('Novo PIN',`<label class="f" style="margin-top:0">Novo PIN (6 números)</label><input class="in" name="p1" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em"><label class="f">Repita</label><input class="in" name="p2" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em">`,
     [{label:'Cancelar'},{label:'Salvar',cls:'p',fn:async box=>{const a=val(box,'p1');if(!/^\d{6}$/.test(a)||a!==val(box,'p2')){toast('Confira o novo PIN (6 números, iguais nos dois campos).');return false}await rewrapPin(dek,a);toast('PIN trocado.')}}])));
   $('#lkOff')&&($('#lkOff').onclick=()=>pinCheckModal('Desativar PIN',()=>{dropDek();untilSet(0);cfg().lock={on:false};saveCfg();toast('PIN desativado.');render()}));
-  $('#wipe').onclick=()=>confirmM('Apagar TODOS os dados deste app no tablet? Isso não tem volta. Faça um backup antes.',async()=>{await idbReq('items','readwrite',s=>s.clear());await idbReq('files','readwrite',s=>s.clear());S.items.clear();toast('Tudo apagado.');go('inicio');render()},'Apagar tudo');
+  $('#wipe').onclick=()=>confirmM('Apagar TODOS os dados deste app no tablet? Isso não tem volta. Faça um backup antes.',async()=>{await idbReq('items','readwrite',s=>s.clear());await idbReq('files','readwrite',s=>s.clear());S.items.clear();lsS('iaba_gc',null);gcDropTok();toast('Tudo apagado.');go('inicio');render()},'Apagar tudo');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{const s=$('#stq');if(s)s.textContent='Espaço usado: '+(e.usage/1048576).toFixed(1)+' MB de '+(e.quota/1073741824).toFixed(1)+' GB disponíveis'});
 };
 function sendToGcalHelp(){modal('Lembretes por e-mail',`<div class="info"><b>Configurar uma vez no Google Agenda:</b><br>
@@ -5199,7 +5201,7 @@ function bindCloud(m){
 }
 async function logoutCloud(wipe){if(SBS&&!dirty.size)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SBS.access_token}}).catch(()=>{});
   if(dirty.size&&!wipe){try{await syncNow()}catch(e){}}
-  SBS=null;['iaba_sb','iaba_dirty','iaba_fdirty','iaba_sycur','iaba_sylast','iaba_sk'].forEach(k=>lsS(k,null));if(wipe)lsS('iaba_owner',null);dirty.clear();fdirty.clear();
+  SBS=null;['iaba_sb','iaba_dirty','iaba_fdirty','iaba_sycur','iaba_sylast','iaba_sk'].forEach(k=>lsS(k,null));if(wipe){lsS('iaba_owner',null);lsS('iaba_gc',null);gcDropTok()}dirty.clear();fdirty.clear();
   if(wipe){await idbReq('items','readwrite',s=>s.clear()).catch(()=>{});await idbReq('files','readwrite',s=>s.clear()).catch(()=>{});lsS('iaba_until',null);location.reload();return}
   toast('Você saiu da conta.');render();showWelcome('in')}
 
@@ -5251,6 +5253,247 @@ VIEWS.admin=async m=>{if(!isAdm()){m.innerHTML='<div class="card empty">Área re
        <button class="btn sm" data-ok="${i}">Resolvido</button></div></div>`).join(''):'<div class="card empty">Nenhum erro registrado. 🎉</div>'}`;
   $('#admR').onclick=()=>render();$$('[data-at]',m).forEach(b=>b.onclick=()=>{ADM.tab=b.dataset.at;render()});
   $$('[data-ok]',m).forEach(b=>b.onclick=async()=>{const g=GE[+b.dataset.ok];b.disabled=true;for(let i=0;i<g.ids.length;i+=100)await sbFetch('/rest/v1/app_errors?id=in.('+g.ids.slice(i,i+100).join(',')+')',{method:'DELETE'}).catch(()=>{});toast('Marcado como resolvido.');render()})};
+
+/* =================== GOOGLE AGENDA (sincronização) ===================
+   Conversa direto do navegador com o Google (sem passar pelo nosso servidor).
+   A permissão do Google vale 1 hora por vez; depois disso precisa de um toque para renovar.
+   Observações, participantes e presenças nunca vão para o Google. */
+const GC_ID='565357966897-rm19m2k6bq88l6m5u883jf593m3pghum.apps.googleusercontent.com';
+const GC_TZ='America/Sao_Paulo',GC_API='https://www.googleapis.com/calendar/v3',GC_S='https://www.googleapis.com/auth/calendar.';
+const GC_BASE=[GC_S+'app.created',GC_S+'calendarlist.readonly'],GC_OWN=GC_S+'events.owned';
+const GC={busy:false,again:false,err:'',t:null,cals:null,lib:null};
+const gcName=()=>localStorage.getItem('iaba_test')==='1'?'Integra ABA (teste)':'Integra ABA';
+const gcC=()=>cfg().gcal||null;
+const gcL=()=>{const l=lsJ('iaba_gc',null),c=gcC();return l&&c&&l.cal===c.cal?l:{cal:c?c.cal:'',sync:'',sent:{},last:0,n:0,exp:[],expAt:'',tomb:[]}};
+const gcLS=l=>lsS('iaba_gc',l);
+const gcTok=()=>{try{const t=JSON.parse(sessionStorage.getItem('iaba_gct'));return t&&t.exp>Date.now()+60000?t:null}catch(e){return null}};
+const gcDropTok=()=>{try{sessionStorage.removeItem('iaba_gct')}catch(e){}};
+function gcLib(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+  return GC.lib||(GC.lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>{GC.lib=null;s.remove();no(new Error('Não consegui abrir o Google. Verifique a internet.'))};document.head.appendChild(s)}))}
+/* abre a janela do Google; precisa ser chamada direto de um toque */
+async function gcAuth(own,hint){if(!(window.google&&google.accounts&&google.accounts.oauth2))await gcLib();
+  const need=own?[...GC_BASE,GC_OWN]:GC_BASE;
+  const r=await new Promise((ok,no)=>{const c=google.accounts.oauth2.initTokenClient({client_id:GC_ID,scope:need.join(' '),include_granted_scopes:true,login_hint:hint||undefined,
+      callback:x=>x.error?no(new Error(x.error==='access_denied'?'A permissão do Google não foi dada.':'O Google recusou a conexão ('+x.error+').')):ok(x),
+      error_callback:e=>no(new Error(e.type==='popup_closed'?'A janela do Google foi fechada antes de terminar.':e.type==='popup_failed_to_open'?'O navegador bloqueou a janela do Google. Libere pop-ups para este site e tente de novo.':'Não consegui conectar ao Google.'))});
+    c.requestAccessToken({prompt:''})});
+  if(!google.accounts.oauth2.hasGrantedAllScopes(r,...need))throw new Error('Faltou marcar todas as permissões na janela do Google. Conecte de novo e marque as caixas.');
+  sessionStorage.setItem('iaba_gct',JSON.stringify({t:r.access_token,exp:Date.now()+Number(r.expires_in||3600)*1000}))}
+const gcErr=(code,msg)=>Object.assign(new Error(msg||code),{code});
+async function gcF(path,opt={}){for(let i=0;;i++){const tk=gcTok();if(!tk)throw gcErr('auth');
+    const r=await fetch(GC_API+path,{method:opt.method||'GET',headers:Object.assign({Authorization:'Bearer '+tk.t},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
+    if(r.ok)return r.status===204?null:r.json();
+    const j=await r.json().catch(()=>({})),why=j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason||'';
+    if(r.status===401){gcDropTok();throw gcErr('auth')}
+    if((r.status===429||r.status>=500||(r.status===403&&/rateLimit|quota/i.test(why)))&&i<4){await new Promise(z=>setTimeout(z,600*2**i+Math.random()*300));continue}
+    throw gcErr(r.status===429||r.status>=500||/rateLimit|quota/i.test(why)?'busy':r.status,why||'HTTP '+r.status)}}
+const gcP=(cal,id='')=>'/calendars/'+encodeURIComponent(cal)+'/events'+(id?'/'+encodeURIComponent(id):'');
+
+/* ---- app -> formato comum ---- */
+/* o id no Google sai do id do app: dois aparelhos nunca criam o mesmo compromisso em dobro */
+const gcGid=it=>it.gid||'iaba'+[...new TextEncoder().encode(it.id)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const gcFromGid=g=>{if(!/^iaba([0-9a-f]{2})+$/.test(g))return'';try{return new TextDecoder().decode(new Uint8Array(g.slice(4).match(/../g).map(x=>parseInt(x,16))))}catch(e){return''}};
+const gcIni=n=>String(n||'').trim().split(/\s+/).filter(w=>!/^(d[aeo]s?|e)$/i.test(w)).map(w=>w[0].toUpperCase()+'.').join(' ');
+function gcTitle(it){const t=(it.title||'').trim();if((gcC()||{}).priv==='full')return t;
+  const p=it.patient&&(S.items.get(it.patient)||null),tp=(TYPES[it.kind]||TYPES.outro).n;
+  if(p&&p.nome)return tp+' – '+gcIni(p.nome);
+  if(it.gsrc)return t;if(PATK.includes(it.kind))return tp;
+  let o=t;for(const x of S.items.values())if(x.type==='patient'&&x.nome&&x.nome.trim().includes(' '))o=o.replace(new RegExp(x.nome.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),gcIni(x.nome));return o}
+function gcFirst(it){let d=it.date;if(it.rep==='weekdays')while([0,6].includes(parseD(d).getDay()))d=addDays(d,1);return d}
+const gcPlus=(t,n)=>hmS(Math.min(1439,hm(t)+n));
+/* resumo do que importa nos dois lados; null = nenhum dia sobrou */
+function gcCan(it){const rep=it.ginst?'none':it.rep||'none',date=gcFirst(it),until=rep==='none'?'':it.until||'';if(until&&until<date)return null;
+  const free=Object.assign({},it,{skip:[]}),gx=it.gx||[],skip=rep==='none'?[]:[...new Set(it.skip||[])].filter(d=>!gx.includes(d)&&occursOn(free,d)).sort();
+  if(rep==='none'&&(it.skip||[]).includes(it.date))return null;
+  const ad=!!it.allday||!it.start,s=ad?'':it.start.slice(0,5);let e=ad?'':(it.end||'').slice(0,5);if(!ad&&(!e||e<=s))e=gcPlus(s,60);
+  return{t:gcTitle(it),l:(it.place||'').trim(),date,ad,s,e,rep,until,skip}}
+const gcH=c=>{const x=JSON.stringify([c.t,c.l,c.date,c.ad,c.s,c.e,c.rep,c.until,c.skip]);let a=5381,b=52711;for(let i=0;i<x.length;i++){a=(a*33)^x.charCodeAt(i);b=(b*31)^x.charCodeAt(i)}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+function gcBody(it,c){const z=x=>x.replace(/-/g,'');const at=(d,t)=>c.ad?{date:d,dateTime:null,timeZone:null}:{date:null,dateTime:d+'T'+t+':00',timeZone:GC_TZ};
+  const b={status:'confirmed',summary:c.t,location:c.l,start:at(c.date,c.s),end:c.ad?at(addDays(c.date,1)):at(c.date,c.e),extendedProperties:{private:{iaba:it.id}}};
+  if(!it.ginst){const R={daily:'FREQ=DAILY',weekdays:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',weekly:'FREQ=WEEKLY',biweekly:'FREQ=WEEKLY;INTERVAL=2',monthly:'FREQ=MONTHLY'}[c.rep];
+    if(R){b.recurrence=['RRULE:'+R+(c.until?';UNTIL='+(c.ad?z(c.until):z(addDays(c.until,1))+'T025959Z'):'')];
+      if(c.skip.length)b.recurrence.push(c.ad?'EXDATE;VALUE=DATE:'+c.skip.map(z).join(','):`EXDATE;TZID=${GC_TZ}:`+c.skip.map(d=>z(d)+'T'+c.s.replace(':','')+'00').join(','))}
+    else b.recurrence=null}
+  return b}
+const gcClean=o=>{const r={};for(const k in o){const v=o[k];if(v==null)continue;r[k]=typeof v==='object'&&!Array.isArray(v)?gcClean(v):v}return r};
+
+/* ---- Google -> formato comum ---- */
+const GC_FMT=new Intl.DateTimeFormat('en-CA',{timeZone:GC_TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const gcLoc=x=>{if(!x)return null;if(x.date)return{d:x.date,t:''};const p={};GC_FMT.formatToParts(new Date(x.dateTime)).forEach(q=>p[q.type]=q.value);return{d:`${p.year}-${p.month}-${p.day}`,t:p.hour+':'+p.minute}};
+const gcYmd=x=>x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6,8);
+function gcStamp(v){if(/Z$/.test(v)){const m=v.match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/);return m?gcLoc({dateTime:`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`}).d:''}return gcYmd(v)}
+/* devolve {rep,until,skip} ou null quando o app não tem essa repetição */
+function gcRec(L,date){if(!L||!L.length)return{rep:'none',until:'',skip:[]};let R=null,skip=[];
+  for(const x of L){if(/^RRULE:/i.test(x)){if(R)return null;R={};x.slice(6).split(';').forEach(p=>{const[k,v]=p.split('=');R[k.toUpperCase()]=v})}
+    else if(/^EXDATE/i.test(x))skip.push(...x.slice(x.indexOf(':')+1).split(',').map(gcStamp));else return null}
+  if(!R)return null;const known=['FREQ','INTERVAL','UNTIL','COUNT','BYDAY','BYMONTHDAY','WKST'];if(Object.keys(R).some(k=>!known.includes(k)))return null;
+  const n=Number(R.INTERVAL||1),day=['SU','MO','TU','WE','TH','FR','SA'][parseD(date).getDay()],by=(R.BYDAY||'').split(',').filter(Boolean).sort().join(',');let rep='';
+  if(R.FREQ==='DAILY'&&n===1&&!by&&!R.BYMONTHDAY)rep='daily';
+  else if(R.FREQ==='WEEKLY'&&!R.BYMONTHDAY&&n===1&&by==='FR,MO,TH,TU,WE')rep='weekdays';
+  else if(R.FREQ==='WEEKLY'&&!R.BYMONTHDAY&&n<=2&&(!by||by===day))rep=n===1?'weekly':'biweekly';
+  else if(R.FREQ==='MONTHLY'&&n===1&&!by&&(!R.BYMONTHDAY||Number(R.BYMONTHDAY)===parseD(date).getDate()))rep='monthly';
+  if(!rep||(rep==='weekdays'&&['SU','SA'].includes(day)))return null;
+  let until=R.UNTIL?gcStamp(R.UNTIL):'';
+  if(R.COUNT){let k=Number(R.COUNT),d=date;const f={date,rep};if(!(k>0&&k<=400))return null;for(let i=0;i<13000;i++){if(occursOn(f,d)&&--k===0)break;d=addDays(d,1)}if(k)return null;until=d}
+  return{rep,until,skip:[...new Set(skip)].sort()}}
+function gcCanG(ev){const a=gcLoc(ev.start),b=gcLoc(ev.end||ev.start);if(!a)return null;const ad=!a.t,rec=gcRec(ev.recurrence,a.d);
+  const c={t:(ev.summary||'Sem título').trim(),l:(ev.location||'').trim(),date:a.d,ad,s:a.t,e:ad?'':b.t,rep:'none',until:'',skip:[],ro:false};
+  if(!rec)return Object.assign(c,{bad:true});Object.assign(c,rec);
+  if(ad){const last=addDays(b.d,-1);if(last>a.d){if(c.rep!=='none')c.bad=true;else{c.ro=true;c.rep='daily';c.until=last}}}
+  else if(b.d>a.d||b.t<=a.t){c.ro=true;c.e=b.d>a.d?'23:59':gcPlus(a.t,15)}
+  return c}
+
+/* ---- aplicar no app ---- */
+const gcMarks=it=>Object.keys(it.st||{}).filter(k=>it.st[k]);
+/* apagado no Google: some daqui (vai para a lixeira), mas o histórico de presença fica */
+function gcGone(it){if(!gcMarks(it).length){del(it.id);return}
+  const y=addDays(todayS(),-1);if(it.rep&&it.rep!=='none'){const last=gcMarks(it).sort().pop(),u=last>y?last:y;if(!it.until||it.until>u)it.until=u}it.gnone=true;put(it)}
+function gcApply(it,c){const own=gcTitle(it)===(it.title||'').trim(),rec=it.rep&&it.rep!=='none',old=gcCan(it);
+  if(rec&&!it.ginst&&it.date<todayS()&&gcMarks(it).some(d=>d<todayS())&&old&&(old.date!==c.date||old.s!==c.s||old.rep!==c.rep)){
+    /* série com presenças mudou de dia/horário: a parte passada fica como estava e a nova segue daqui */
+    const n=Object.assign({},it,{id:uid(),gid:gcGid(it),st:{}});delete n.updated;delete n.created;
+    for(const k of gcMarks(it))if(k>=todayS()){n.st[k]=it.st[k];delete it.st[k]}
+    it.until=addDays(todayS(),-1);it.gnone=true;put(it);
+    if(c.rep!=='none'&&c.date<todayS()){let d=todayS();const f={date:c.date,rep:c.rep};for(let i=0;i<70&&!occursOn(f,d);i++)d=addDays(d,1);c=Object.assign({},c,{date:d})}
+    it=n}
+  if(!rec&&it.st&&it.st[it.date]&&it.date!==c.date){it.st[c.date]=it.st[it.date];delete it.st[it.date]}
+  if(own)it.title=c.t;
+  Object.assign(it,{place:c.l,date:c.date,allday:c.ad,start:c.s,end:c.e,rep:c.rep,until:c.until,skip:[...new Set([...c.skip,...(c.rep==='none'?[]:it.gx||[])])]});
+  if(c.ro)it.gro=true;else delete it.gro;put(it);return it}
+function gcNew(ev,c,src,extra){const it=Object.assign({id:'gc'+ev.id,type:'event',kind:'outro',patient:'',title:c.t,remind:'',people:'',notes:'',gid:ev.id},extra);
+  if(!src)it.gsrc=true;else{Object.assign(it,{kind:src.kind,patient:src.patient||'',ats:[...(src.ats||[])],remind:src.remind});if(c.t===gcTitle(src))it.title=src.title}
+  Object.assign(it,{place:c.l,date:c.date,allday:c.ad,start:c.s,end:c.e,rep:c.rep,until:c.until,skip:c.skip});if(c.ro)it.gro=true;put(it);return it}
+
+async function gcPull(C,L){
+  const cut=addDays(todayS(),-30),by=new Map();for(const i of S.items.values())if(i.type==='event'&&!i.gnone)by.set(gcGid(i),i);
+  let evs=[],page='',next='';
+  for(let k=0;k<60;k++){const q=new URLSearchParams({maxResults:'250',singleEvents:'false'});if(L.sync)q.set('syncToken',L.sync);else q.set('timeMin',cut+'T00:00:00-03:00');if(page)q.set('pageToken',page);
+    let r;try{r=await gcF(gcP(C.cal)+'?'+q)}catch(e){if(e.code===410&&L.sync){L.sync='';evs=[];page='';k=-1;continue}if(e.code===404||e.code===403)throw gcErr('cal');throw e}
+    evs.push(...(r.items||[]));page=r.nextPageToken||'';if(!page){next=r.nextSyncToken||'';break}}
+  if(!next)throw gcErr('busy');
+  let ch=0;const exp=new Set(L.exp||[]),redo=new Set();
+  const one=(ev,extra,src)=>{const c=gcCanG(ev);if(!c)return;let it=by.get(ev.id);if(extra&&extra.ginst&&c.bad)return;
+    if(!it){const x=S.items.get('gc'+ev.id);if(x&&!x.gnone){x.gid=ev.id;if(extra)Object.assign(x,extra);it=x;by.set(ev.id,x)}else if(x)return}
+    if(!it){const home=gcFromGid(ev.id);if(home){if((L.tomb||[]).includes(home))L.sent[home]='x';return} /* é do app, mas ainda não chegou neste aparelho */
+      const end=c.rep==='none'?c.date:c.until;if(end&&end<cut)return;
+      const tag=ev.extendedProperties&&ev.extendedProperties.private&&ev.extendedProperties.private.iaba;src=src||(tag&&S.items.get(tag))||null;if(src&&src.type!=='event')src=null;
+      it=gcNew(ev,c,src,extra);by.set(ev.id,it);const a=gcCan(it);if(a)L.sent[it.id]=gcH(a);ch++;return}
+    if(it.deleted){if(!L.sent[it.id])L.sent[it.id]='x';return}
+    const a=gcCan(it),ha=a?gcH(a):'',hg=gcH(c),hs=L.sent[it.id];if(hg===ha&&!!it.gro===c.ro){L.sent[it.id]=ha;return}
+    if(!it.gro&&!c.ro&&ha!==hs&&(hg===hs||new Date(ev.updated||0)<=(it.updated||0)))return; /* mudou aqui: o app envia */
+    const n=gcApply(it,c);by.set(ev.id,n);if(n!==it)delete L.sent[it.id];const b=gcCan(n);if(b)L.sent[n.id]=n!==it?'x':gcH(b);if(!b||gcH(b)!==ha||n!==it)ch++};
+  const dropExp=id=>{exp.delete(id);for(const i of all('event'))if(i.gexp===id&&i.date>=todayS()){delete L.sent[i.id];gcGone(i);ch++}};
+  const late=[];
+  for(const ev of evs){if(ev.eventType&&!['default','fromGmail'].includes(ev.eventType))continue;
+    if(ev.recurringEventId){late.push(ev);continue}
+    if(ev.status==='cancelled'){if(exp.has(ev.id))dropExp(ev.id);const it=by.get(ev.id);if(!it||it.deleted){if(it)L.sent[it.id]='d';continue}
+      if(L.sent[it.id]==='d')continue;const a=gcCan(it);if(!it.gro&&a&&gcH(a)!==L.sent[it.id]&&(it.updated||0)>new Date(ev.updated||0).getTime()){delete L.sent[it.id];continue}
+      delete L.sent[it.id];gcGone(it);ch++;continue}
+    const c=gcCanG(ev);if(!c)continue;
+    if(c.bad){const it=by.get(ev.id);if(gcFromGid(ev.id))continue;if(it&&!it.deleted){delete L.sent[it.id];gcGone(it);ch++}exp.add(ev.id);redo.add(ev.id);continue}
+    if(exp.has(ev.id))dropExp(ev.id);one(ev)}
+  for(const ev of late){if(exp.has(ev.recurringEventId)){redo.add(ev.recurringEventId);continue}
+    const M=by.get(ev.recurringEventId),I=by.get(ev.id);
+    if(ev.status==='cancelled'&&I){delete L.sent[I.id];if(!I.deleted){gcGone(I);ch++}}
+    if(!M||M.deleted){if(ev.status!=='cancelled'&&!gcFromGid(ev.recurringEventId))one(ev,{ginst:true});continue}
+    const o=gcLoc(ev.originalStartTime);if(!o)continue;const has=(M.gx||[]).includes(o.d);
+    if(ev.status!=='cancelled'&&!I&&!has){const c=gcCanG(ev),m=gcCan(M);if(c&&m&&c.date===o.d&&c.s===m.s&&c.e===m.e&&c.ad===m.ad&&c.t===m.t&&c.l===m.l)continue}
+    let mv;if(!has){const h0=gcCan(M),same=h0&&gcH(h0)===L.sent[M.id];M.gx=[...(M.gx||[]),o.d];M.skip=[...new Set([...(M.skip||[]),o.d])];
+      if(ev.status!=='cancelled'&&M.st&&M.st[o.d]){mv=M.st[o.d];delete M.st[o.d]}put(M);if(same)L.sent[M.id]=gcH(gcCan(M));ch++}
+    if(ev.status!=='cancelled'){one(ev,{ginst:true},M);if(mv){const n=by.get(ev.id);if(n){n.st={[n.date]:mv};put(n)}}}}
+  /* repetições que o app não tem (ex.: segunda e quarta): entram dia a dia, 60 dias à frente */
+  const daily=L.expAt!==todayS();
+  for(const id of [...exp]){if(!daily&&!redo.has(id))continue;let r;const q=new URLSearchParams({timeMin:todayS()+'T00:00:00-03:00',timeMax:addDays(todayS(),60)+'T00:00:00-03:00',maxResults:'250'});
+    try{r=await gcF(gcP(C.cal,id)+'/instances?'+q)}catch(e){if(e.code===404||e.code===410){dropExp(id);continue}throw e}
+    const seen=new Set();(r.items||[]).forEach(ev=>{if(ev.status==='cancelled')return;seen.add(ev.id);one(ev,{ginst:true,gexp:id})});
+    for(const i of all('event'))if(i.gexp===id&&!i.gnone&&i.date>=todayS()&&!seen.has(i.gid)){delete L.sent[i.id];gcGone(i);ch++}}
+  L.exp=[...exp];L.expAt=todayS();L.sync=next;return ch}
+
+async function gcPush(C,L){const cut=addDays(todayS(),-30),jobs=[];let n=0,bad=0;
+  for(const it of S.items.values()){if(it.type!=='event'||it.gnone)continue;
+    if(it.deleted){if(L.sent[it.id]&&L.sent[it.id]!=='d')jobs.push({it,del:true});continue}
+    const c=gcCan(it);if(!c){if(L.sent[it.id]&&L.sent[it.id]!=='d')jobs.push({it,del:true});continue}
+    const end=c.rep==='none'?c.date:c.until;if(end&&end<cut)continue;n++;if(it.gro)continue;const h=gcH(c);if(L.sent[it.id]!==h)jobs.push({it,c,h})}
+  for(const id of L.tomb||[])if(!S.items.get(id))jobs.push({it:{id},del:true,tomb:true});
+  const run=async j=>{const g=j.tomb&&/^gc/.test(j.it.id)?j.it.id.slice(2):gcGid(j.it),P=gcP(C.cal,g);
+    if(j.del){try{await gcF(P,{method:'DELETE'})}catch(e){if(e.code!==404&&e.code!==410)throw e}if(j.tomb)delete L.sent[j.it.id];else L.sent[j.it.id]='d';L.tomb=(L.tomb||[]).filter(x=>x!==j.it.id);return}
+    const b=gcBody(j.it,j.c),patch=()=>gcF(P,{method:'PATCH',body:b}),ins=()=>gcF(gcP(C.cal),{method:'POST',body:Object.assign(gcClean(b),{id:g})});
+    if(j.it.gid)await patch();else if(L.sent[j.it.id]){try{await patch()}catch(e){if(e.code!==404)throw e;await ins()}}
+    else{try{await ins()}catch(e){if(e.code!==409)throw e;await patch()}}
+    L.sent[j.it.id]=j.h};
+  let i=0,stop=null;await Promise.all([0,1,2].map(async()=>{while(i<jobs.length&&!stop){const j=jobs[i++];try{await run(j)}catch(e){if(['auth','busy'].includes(e.code)||!e.code)stop=e;else{bad++;console.warn('google agenda',e.code,e.message)}}}}));
+  gcLS(L);if(stop)throw stop;L.n=n;L.bad=bad}
+
+async function gcSync(){const C=gcC();if(!C||!C.cal||!navigator.onLine||LK.locked)return;if(GC.busy){GC.again=true;return}if(!gcTok()){gcUI();return}
+  GC.busy=true;GC.err='';gcUI();const L=gcL();L.cal=C.cal;let ch=0;
+  try{if(syncing()&&!SY.busy)await syncNow();
+    if(C.mode!=='up')ch=await gcPull(C,L);
+    await gcPush(C,L);L.last=Date.now();
+    if(L.bad)GC.err=L.bad===1?'1 compromisso não foi aceito pelo Google.':L.bad+' compromissos não foram aceitos pelo Google.'}
+  catch(e){GC.err=e.code==='auth'?'':e.code==='cal'?'A agenda escolhida não existe mais no Google ou perdeu a permissão. Escolha outra.':navigator.onLine?'Não consegui sincronizar agora. Tento de novo em alguns minutos.':'Sem internet. Sincroniza quando voltar.';if(e.code!=='auth')console.warn('google agenda',e.code||'',e.message)}
+  finally{const c2=gcC();if(c2&&c2.cal===C.cal)gcLS(L);GC.busy=false;gcUI();
+    if(ch){remSoon();if(!$('#modal.on')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))render()}
+    if(GC.again){GC.again=false;gcSoon(1500)}}}
+function gcSoon(ms=4000){if(!gcC())return;clearTimeout(GC.t);GC.t=setTimeout(()=>{gcTok()?gcSync():gcUI()},ms)}
+function gcTomb(id){if(!gcC())return;const L=gcL();if(L.sent[id]){L.tomb=[...(L.tomb||[]),id];delete L.sent[id];gcLS(L);gcSoon()}}
+
+/* ---- conectar, escolher agenda, desconectar ---- */
+async function gcCals(){const r=await gcF('/users/me/calendarList?minAccessRole=owner&maxResults=250');GC.cals=(r.items||[]).filter(c=>!c.deleted).map(c=>({id:c.id,n:c.summaryOverride||c.summary||c.id,p:!!c.primary,app:/criada pelo app Integra ABA/.test(c.description||'')}));return GC.cals}
+async function gcMakeCal(){const f=GC.cals.find(c=>c.app&&c.n===gcName());if(f)return f;
+  const r=await gcF('/calendars',{method:'POST',body:{summary:gcName(),description:'Agenda criada pelo app Integra ABA.',timeZone:GC_TZ}});const c={id:r.id,n:r.summary,app:true};GC.cals.push(c);return c}
+function gcSet(p){cfg().gcal=Object.assign({mode:'both',priv:'ini'},cfg().gcal||{},p);saveCfg()}
+/* itens que vieram de outra agenda do Google viram itens comuns do app */
+function gcUnlink(){for(const i of [...S.items.values()])if(i.type==='event'&&(i.gid||i.gx||i.gro||i.gexp||i.gnone)){const k=i.gnone;['gid','gsrc','gx','gro','ginst','gexp'].forEach(x=>delete i[x]);if(k)i.gnone=true;put(i)}}
+async function gcConnect(){const C=gcC();await gcAuth(!!(C&&C.own),C&&C.email);
+  const L=await gcCals(),me=(L.find(c=>c.p)||{}).id||'';
+  if(C&&C.email&&me&&me!==C.email){gcDropTok();GC.cals=null;throw new Error('Esta agenda está ligada à conta '+C.email+'. Entre com ela ou desconecte antes de usar outra.')}
+  if(!C||!C.cal||!L.some(c=>c.id===C.cal)){const c=await gcMakeCal();if((C&&C.cal||cfg().gcalPrev||'')!==c.id)gcUnlink();lsS('iaba_gc',null);delete cfg().gcalPrev;gcSet({email:me,cal:c.id,name:c.n,own:false})}
+  GC.err='';gcSync()}
+async function gcPick(id){const C=gcC();if(id===C.cal)return;let c;
+  if(id==='_new')c=await gcMakeCal();else{c=GC.cals.find(x=>x.id===id);if(!c)return;if(!c.app)await gcAuth(true,C.email)}
+  gcUnlink();lsS('iaba_gc',null);gcSet({cal:c.id,name:c.n,own:!c.app});GC.err='';gcSync()}
+function gcOff(){const t=gcTok();if(t&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(t.t,()=>{})}catch(e){}
+  gcDropTok();clearTimeout(GC.t);if(gcC())cfg().gcalPrev=gcC().cal;delete cfg().gcal;saveCfg();lsS('iaba_gc',null);GC.cals=null;GC.err=''}
+
+/* ---- telas ---- */
+function gcStatus(){const C=gcC(),L=gcL();if(!C)return{c:'#94A3B8',t:'Não conectado'};if(GC.busy)return{c:'#F59E0B',t:'Sincronizando…'};
+  const d=L.last?new Date(L.last):null,w=d?(ymd(d)===todayS()?'hoje, '+pad(d.getHours())+':'+pad(d.getMinutes()):fmtWhen(L.last)):'';
+  if(GC.err)return{c:'#DC2626',t:GC.err};
+  if(!gcTok())return{c:'#F59E0B',t:(w?'Última sincronização: '+w+'. ':'')+'Toque em “Sincronizar agora” para continuar.'};
+  return{c:'#16A34A',t:w?`Última sincronização: ${w} · ${L.n} compromisso${L.n===1?'':'s'}`:'Conectado'}}
+function gcCard(){const C=gcC(),s=gcStatus();return `<div class="card"><h2>${ico('agenda',20)} Google Agenda</h2>
+  ${C?`<p class="sm-t">Conectado como <b>${esc(C.email)}</b>.</p><p class="sm-t mut"><span class="dot" data-gcd style="display:inline-block;background:${s.c}"></span> <span data-gcs>${esc(s.t)}</span></p>`
+  :'<p class="sm-t">Seus compromissos aparecem no Google Agenda, e o que você marcar lá aparece aqui.</p>'}
+  <button class="btn ${C?'':'p '}sm" id="gcOpen">${C?'Abrir opções':'Conectar'}</button></div>`}
+const gcChip=()=>gcC()?`<button class="btn sm" data-gcgo hidden>${ico('agenda',14)} Atualizar Google Agenda</button>`:'';
+function gcUI(){const s=gcStatus();$$('[data-gcs]').forEach(e=>e.textContent=s.t);$$('[data-gcd]').forEach(e=>e.style.background=s.c);
+  $$('[data-gcgo]').forEach(b=>{b.hidden=!!gcTok()||GC.busy;b.onclick=gcTap});$$('[data-gcn]').forEach(b=>b.disabled=GC.busy)}
+async function gcTap(){try{if(!gcTok())await gcConnect();else gcSync()}catch(e){GC.err=e.code?'Não consegui falar com o Google agora.':e.message;toast(GC.err,6000)}gcUI()}
+function gcModal(){gcLib().catch(()=>{});const C=gcC();
+  if(!C)return modal('Google Agenda',`<p style="margin-top:0">Ao conectar, o app cria no seu Google uma agenda chamada <b>${esc(gcName())}</b> e mantém as duas iguais.</p>
+    <div class="info"><b>O que vai para o Google:</b> tipo, dia, horário, local e só as <b>iniciais do paciente</b>. Observações, participantes e presenças não vão.</div>
+    <p class="sm-t mut">Na janela do Google, marque todas as permissões. O aviso “O Google não verificou este app” é esperado nesta fase de testes.</p>`,
+    [{label:'Agora não'},{label:'Conectar com o Google',cls:'p',fn:async()=>{try{await gcConnect();setTimeout(gcModal,0);if(route().v==='config')render()}catch(e){toast(e.code?'Não consegui falar com o Google agora.':e.message,7000);return false}}}]);
+  const s=gcStatus(),cals=GC.cals||[{id:C.cal,n:C.name,app:!C.own}],lab=c=>c.app&&c.n===gcName()?c.n+' (criada pelo app)':c.p?'Agenda principal ('+c.n+')':c.n;
+  const rad=(n,v,on,h)=>`<label class="row" style="padding:10px 14px;gap:12px;align-items:center;cursor:pointer"><input type="radio" name="${n}" value="${v}" ${on?'checked':''} style="width:18px;height:18px;flex:none"><span>${h}</span></label>`;
+  const grp=(a,b)=>`<div style="border:1px solid var(--ln);border-radius:12px">${a}<div style="border-top:1px solid var(--ln)"></div>${b}</div>`;
+  modal('Google Agenda',`<div class="row" style="gap:12px"><span class="sic" style="width:44px;height:44px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none">${ico('agenda',24)}</span><div class="sp" style="min-width:0"><b>Conectado</b><div class="sm-t mut ell">${esc(C.email)}</div></div><button class="btn sm" id="gcX">Desconectar</button></div>
+    <label class="f">Agenda do Google usada</label><select class="in" id="gcSel" ${GC.cals?'':'disabled'}>${cals.map(c=>`<option value="${esc(c.id)}"${c.id===C.cal?' selected':''}>${esc(lab(c))}</option>`).join('')}${GC.cals&&!cals.some(c=>c.app&&c.n===gcName())?`<option value="_new">${esc(gcName())} (criar agora)</option>`:''}</select>
+    ${GC.cals?'':'<p class="sm-t mut" style="margin:4px 0 0">Para trocar de agenda, toque antes em “Sincronizar agora”.</p>'}
+    <label class="f">O que sincronizar</label>${grp(rad('gcm','both',C.mode!=='up','<b>Nos dois sentidos</b><br><span class="sm-t mut">O que você marca aqui aparece no Google, e o que marcar no Google aparece aqui.</span>'),rad('gcm','up',C.mode==='up','<b>Só do app para o Google</b><br><span class="sm-t mut">O Google vira uma cópia da sua agenda do app.</span>'))}
+    <label class="f">Privacidade no Google</label>${grp(rad('gcp','ini',C.priv!=='full','Mostrar só as iniciais do paciente <span class="sm-t mut">(ex.: “Atendimento – L. P.”)</span>'),rad('gcp','full',C.priv==='full','Mostrar o nome completo'))}
+    <div class="row wrap" style="margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft);gap:8px"><span class="dot" data-gcd style="flex:none;background:${s.c}"></span><span class="sp sm-t" data-gcs style="min-width:160px">${esc(s.t)}</span><button class="btn sm" data-gcn>Sincronizar agora</button></div>`,
+    [{label:'Fechar',fn:()=>{if(route().v==='config')setTimeout(render,0)}}],box=>{const fail=e=>{toast(e.code?'Não consegui falar com o Google agora.':e.message,7000);gcModal()};
+      $('[data-gcn]',box).onclick=async()=>{const had=!!GC.cals;await gcTap();if(!had&&gcTok()&&$('#gcSel')){try{if(!GC.cals)await gcCals();if($('#gcSel'))gcModal()}catch(e){}}};
+      $('#gcX',box).onclick=()=>confirmM('Desconectar o Google Agenda? Os compromissos continuam nos dois lugares, mas param de se atualizar. Isso vale para todos os seus aparelhos.',()=>{gcOff();toast('Google Agenda desconectado.');render()},'Desconectar');
+      $('#gcSel',box).onchange=e=>{const id=e.target.value,c=(GC.cals||[]).find(x=>x.id===id);
+        setTimeout(()=>modal('Trocar de agenda',`<p style="margin-top:0">Usar <b>${esc(c?c.n:gcName())}</b> daqui para a frente?</p><p class="sm-t">Os compromissos já enviados continuam também na agenda anterior.${c&&!c.app&&C.mode!=='up'?' Tudo o que existe nessa agenda, inclusive compromissos pessoais, vai aparecer no app.':''}</p>`,
+          [{label:'Cancelar',fn:()=>{setTimeout(gcModal,0)}},{label:'Usar esta agenda',cls:'p',fn:async()=>{try{await gcPick(id);setTimeout(gcModal,0)}catch(x){setTimeout(()=>fail(x),0)}}}]),0)};
+      $$('[name=gcm]',box).forEach(r=>r.onchange=()=>{gcSet({mode:r.value});gcSoon(500)});
+      $$('[name=gcp]',box).forEach(r=>r.onchange=()=>{gcSet({priv:r.value});gcSoon(500)});gcUI()})}
+function startGc(){if(gcC())gcLib().catch(()=>{});gcSoon(3000);setInterval(()=>gcSoon(0),5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)gcSoon(1500)});window.addEventListener('online',()=>gcSoon(2000))}
+
+
 /* =================== EQUIPE DE ATs + LEMBRETE NO WHATSAPP =================== */
 const atsReg=()=>all('at').filter(a=>!a.deleted).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
 const waNum=s=>{let d=String(s||'').replace(/\D/g,'');if(!d)return '';if(d.length<=11)d='55'+d;return d};
@@ -5545,7 +5788,7 @@ function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.h
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   setTimeout(checkUpdate,4000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});window.addEventListener('online',checkUpdate);
-  render();checkReminders();setInterval(checkReminders,20000);startSync();if(localStorage.getItem('iaba_updated')){lsS('iaba_updated',null);setTimeout(()=>toast('App atualizado para a versão mais nova.'),1200)}if(needWelcome()&&!location.hash.includes('access_token'))showWelcome();else setTimeout(tourMaybe,800);
+  render();checkReminders();setInterval(checkReminders,20000);startSync();startGc();if(localStorage.getItem('iaba_updated')){lsS('iaba_updated',null);setTimeout(()=>toast('App atualizado para a versão mais nova.'),1200)}if(needWelcome()&&!location.hash.includes('access_token'))showWelcome();else setTimeout(tourMaybe,800);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkReminders();if(route().v==='inicio')render()}});
 })();
 
