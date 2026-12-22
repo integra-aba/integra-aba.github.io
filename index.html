@@ -1117,9 +1117,14 @@ function eventModal(ev,pre={},after){
       confirmM('Excluir este compromisso?',()=>{del(ev.id);after&&after()});return false}}]),
     {label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}},
     {label:'Cancelar'},
-    {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;it.ats=ATP.value();put(it);after&&after();
-      const W=it.ats.map(get).filter(Boolean);remSoon();
-      toast(W.length?(syncing()?`Compromisso salvo. ${W.filter(a=>a.email).length} AT(s) recebem lembrete por e-mail no dia, às ${remHour()}h.`+(W.some(a=>!a.email)?' Falta e-mail de: '+W.filter(a=>!a.email).map(a=>a.nome).join(', ')+'.':''):'Compromisso salvo. Para mandar lembretes por e-mail às ATs, entre na conta na nuvem (Ajustes).'):'Compromisso salvo.',W.length?7000:3000)}}
+    {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;it.ats=ATP.value();
+      const C=evConflicts(it);if(C.length){const d=draftEv(box);d.patient=box.dataset.pid||'';d.ats=it.ats;const back=()=>setTimeout(()=>eventModal(ev,Object.assign({},pre,{draft:d}),after),0);
+        setTimeout(()=>modal('Conflito de agenda',`<p>Este horário bate com ${C.length===1?'outro compromisso':C.length+' compromissos'}:</p>
+          ${C.slice(0,6).map(c=>`<div class="card" style="padding:10px 12px;margin:6px 0;box-shadow:none;border-left:4px solid var(--red)"><b>${esc(c.o.title)}</b><div class="sm-t mut">${esc(fmtD(c.ds))}${c.o.allday?' · dia inteiro':' · '+esc(c.o.start||'')+(c.o.end?'–'+esc(c.o.end):'')}</div><div class="sm-t" style="color:var(--red)">${esc(c.why.join(' · '))}</div></div>`).join('')}
+          ${C.length>6?`<p class="sm-t mut">e mais ${C.length-6}…</p>`:''}`,
+          [{label:'Voltar e ajustar',fn:back},{label:'Salvar mesmo assim',cls:'p',fn:()=>saveIt()}]),0);
+        const saveIt=()=>{put(it);after&&after();doneMsg()};return}
+      put(it);after&&after();doneMsg();function doneMsg(){const W=it.ats.map(get).filter(Boolean);remSoon();toast(W.length?(syncing()?`Compromisso salvo. ${W.filter(a=>a.email).length} AT(s) recebem lembrete por e-mail no dia, às ${remHour()}h.`+(W.some(a=>!a.email)?' Falta e-mail de: '+W.filter(a=>!a.email).map(a=>a.nome).join(', ')+'.':''):'Compromisso salvo. Para mandar lembretes por e-mail às ATs, entre na conta na nuvem (Ajustes).'):'Compromisso salvo.',W.length?7000:3000)}}}
   ],box=>{
     box._ev=ev;box._pre=pre;box._after=after;ATP.mount(box);
     const pw=$('#evPW',box),pin=$('#evPat',box),ttl=$('[name=title]',box),kd=$('[name=kind]',box),pl=$('#evPl',box);
@@ -4940,6 +4945,20 @@ async function scheduleReminders(){if(!syncing()||!navigator.onLine)return;
     for(let i=0;i<add.length;i+=100)await sbFetch('/rest/v1/reminders?on_conflict=user_id,ev_key',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(add.slice(i,i+100))});
     lsS('iaba_remrun',String(Date.now()))}catch(e){console.warn('lembretes',e)}}
 
+
+/* conflitos: mesmo paciente ou mesma AT em horários que se cruzam (olha as próximas 12 semanas dos repetidos) */
+const toMin=t=>{const[a,b]=(t||'0:0').split(':').map(Number);return a*60+b};
+function evRange(e){if(e.allday)return[0,1440];const s=toMin(e.start);return[s,e.end?toMin(e.end):s+60]}
+function evConflicts(it){const out=[],[s1,e1]=evRange(it),mine=new Set(it.ats||[]);
+  const others=all('event').filter(o=>!o.deleted&&o.id!==it.id&&((it.patient&&o.patient===it.patient)||(o.ats||[]).some(a=>mine.has(a))));
+  if(!others.length)return out;const d0=parseD(it.date),span=it.rep&&it.rep!=='none'?84:0;
+  for(let i=0;i<=span&&out.length<20;i++){const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    if(!occursOn(it,ds))continue;
+    for(const o of others){if(!occursOn(o,ds))continue;const[s2,e2]=evRange(o);if(!(s1<e2&&s2<e1))continue;const why=[];
+      if(it.patient&&o.patient===it.patient)why.push('mesmo paciente: '+((get(it.patient)||{}).nome||''));
+      const sh=(o.ats||[]).filter(a=>mine.has(a)).map(a=>(get(a)||{}).nome).filter(Boolean);if(sh.length)why.push((sh.length>1?'mesmas ATs: ':'mesma AT: ')+sh.join(', '));
+      out.push({o,ds,why})}}
+  return out}
 /* telefone do responsável: ligar ou abrir o WhatsApp com saudação pronta */
 function saud(){const h=new Date().getHours();return h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite'}
 function contactModal(p){const c=cfg(),num=waNum(p.tel),quem=(p.respl||'').split(' ')[0];
@@ -4980,7 +4999,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=74;let UPD=null;
+const APP_VER=75;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
