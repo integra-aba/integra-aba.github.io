@@ -19,7 +19,7 @@ Ideias combinadas para fazer depois. Quando uma for feita, ela sai desta lista.
 - Visão semanal e diária com grade de horários.
 - Status do atendimento (realizado, falta, desmarcado, reposição) e frequência do mês por paciente.
 - Alterar só um dia de um compromisso repetido.
-- Aviso de conflito de horário.
+- Aviso de conflito de horário: FEITO.
 - Botão "Remarcar".
 - Filtros por tipo e por paciente.
 - Feriados nacionais.
@@ -39,11 +39,13 @@ Decidido: só a Kauane no teste, em tablet, celular, computador da clínica e co
 - Funciona sem internet e sincroniza quando a conexão volta. Os dados atuais do tablet sobem no primeiro login.
 - Vídeos como link, por causa do limite de 1 GB de arquivos no plano gratuito.
 - Antes de abrir para outros usuários: termos de uso e política de privacidade (LGPD) e plano pago, para o projeto não pausar.
-- Falta: o Matheus criar o projeto, rodar o `schema.sql` e passar a Project URL e a chave anon.
+- FEITO: projeto criado, login, sincronização criptografada, recuperação de senha e de PIN, painel de acompanhamento (dashboard no Claude).
+- Falta: robô do Gmail dos lembretes das ATs; proteção contra senhas vazadas (Supabase); termos de uso/LGPD antes de abrir para outros.
 
 ## Outras ideias oferecidas
-- Seleção rápida também em "Estratégias e procedimentos" (Evolução): reforçamento, DTT, NET, modelagem…
-- Campo de paciente também no tipo "Supervisão" da agenda.
+- Seleção rápida em "Estratégias e procedimentos" (Evolução): FEITO.
+- Gráficos do paciente nos slides (botão "Gráfico de paciente" no slide Imagem + tópicos): FEITO.
+- Campo de paciente no tipo "Supervisão" da agenda: FEITO.
 - Conferir com a Kauane a lista de protocolos e de instrumentos.
 
 ## Bloco 4 — FEITO

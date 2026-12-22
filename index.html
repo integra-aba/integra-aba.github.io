@@ -3697,7 +3697,7 @@ function printSupHistory(p){
 /* =================== RELATÓRIOS =================== */
 const TPL={
   evolucao:{ic:'tEvol',n:'Evolução do paciente (ABA)',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['periodo','Período'],['resp','Responsável técnico']],
-    secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Reforçamento, ensino por tentativas discretas, ensino naturalístico…'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
+    secs:[['Identificação e contexto','Frequência e carga horária das sessões, equipe envolvida…'],['Objetivos do período','Metas definidas no plano de intervenção…'],['Programas de ensino trabalhados','Habilidades, critérios de aprendizagem, nível de dica…'],['Comportamentos-alvo (redução)','Topografia, frequência/duração, função hipotetizada, mudanças observadas…'],['Estratégias e procedimentos','Como as estratégias foram aplicadas, ajustes feitos no período…','estrategias'],['Orientação à família','Orientações dadas e participação da família…'],['Conclusão e próximos passos','Síntese, recomendações e ajustes no plano…']]},
   avaliacao:{ic:'tAval',n:'Avaliação inicial',c:true,meta:[['cod','Paciente'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['conv','Convênio'],['data','Data da avaliação','date'],['resp','Avaliador(a)']],
     secs:[['Motivo do encaminhamento',''],['Procedimentos e Avaliação','Observações sobre a aplicação: datas, informantes, condições…','protocolos'],['Resultados',''],['Habilidades e déficits observados',''],['Plano de intervenção sugerido','']]},
   psicologico:{ic:'tPsi',n:'Relatório psicológico (CFP)',docTitle:'Relatório Psicológico',c:true,metaTitle:'Identificação',meta:[['cod','Pessoa atendida'],['nasc','Data de nascimento','date'],['idade','Idade','age'],['solic','Solicitante'],['final','Finalidade'],['autor','Autora','auto']],
@@ -3807,7 +3807,14 @@ function reportEditor(m,r){
 }
 
 /* seleção rápida (instrumentos e procedimentos) */
-const PICKS={instrumentos:[
+const PICKS={estrategias:[
+  ['Modelos de ensino',['Ensino por tentativas discretas (DTT)','Ensino naturalístico (NET)','Ensino incidental','Treino de comportamento verbal (VB)','Ensino de tentativas em massa','Ensino em ambiente natural com a família','Pivotal Response Treatment (PRT)','Ensino com pares']],
+  ['Procedimentos de ensino',['Modelagem','Modelação (vídeo ou ao vivo)','Encadeamento para frente','Encadeamento para trás','Análise de tarefas','Hierarquia de dicas (menos para mais intrusiva)','Hierarquia de dicas (mais para menos intrusiva)','Esvanecimento de dicas','Atraso de dica (time delay)','Ensino sem erro','Treino de discriminação','Generalização programada','Manutenção']],
+  ['Reforçamento',['Reforçamento positivo','Reforçamento diferencial (DRA)','Reforçamento diferencial (DRO)','Reforçamento diferencial (DRI)','Economia de fichas','Esquema contínuo (CRF)','Esquema intermitente','Avaliação de preferência','Pareamento do terapeuta com reforçadores']],
+  ['Manejo de comportamento',['Extinção','Treino de comunicação funcional (FCT)','Antecedentes / organização do ambiente','Rotina visual / quadro de antecipação','Momentum comportamental','Escolhas','Bloqueio de resposta','Pausa / tempo para se regular']],
+  ['Apoios e comunicação',['Comunicação alternativa (PECS)','Comunicação alternativa (prancha / app)','Histórias sociais','Agenda visual','Timer visual']]
+],
+instrumentos:[
   ['Instrumentos de avaliação',['VB-MAPP','ABLLS-R','AFLS','PEAK','Socially Savvy','Portage (IPO)','ESDM – Checklist do Currículo','PEP-3','Vineland-3','M-CHAT-R/F','CARS-2','ADOS-2','ADI-R','SRS-2','ATA – Traços Autísticos','PROTEA-R','IDADI']],
   ['Avaliação funcional e de preferências',['Registro ABC','FAST','QABF','MAS – Escala de Motivação','Análise funcional','Avaliação de preferência (pareada)','Avaliação de preferência (MSWO)','Avaliação de preferência (operante livre)']],
   ['Procedimentos',['Observação direta naturalística','Observação estruturada','Entrevista com a escola','Anamnese','Análise de documentos e laudos','Linha de base dos programas','Análise de vídeos','Visita domiciliar','Visita escolar']]
@@ -4502,7 +4509,7 @@ function deckEditor(m,dk){
      ${lay.two?`<label class="f">Título da coluna 1</label><input class="in" id="pH1" value="${esc(s.h1||'')}">`:''}
      <label class="f">${esc(lay.b)}</label><textarea class="in" id="pB" style="min-height:${s.layout==='secao'?50:120}px">${esc(s.body||'')}</textarea>
      ${lay.two?`<label class="f">Título da coluna 2</label><input class="in" id="pH2" value="${esc(s.h2||'')}"><label class="f">Itens da coluna 2 (um por linha)</label><textarea class="in" id="pB2" style="min-height:100px">${esc(s.body2||'')}</textarea>`:''}
-     ${lay.img?`<label class="f">Imagem</label><label class="btn sm"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Escolher imagem<input type="file" id="pI" accept="image/*" hidden></label>${s.img?' <button class="btn sm d" id="pIx">Remover</button>':''}`:''}
+     ${lay.img?`<label class="f">Imagem</label><label class="btn sm"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Escolher imagem<input type="file" id="pI" accept="image/*" hidden></label> <button class="btn sm" id="pGr">${ico('graficos',16)} Gráfico de paciente</button>${s.img?' <button class="btn sm d" id="pIx">Remover</button>':''}`:''}
      ${lay.chart?`<label class="f">Gráfico</label><select class="in" id="pC"><option value="">— escolher —</option>${all('chart').map(c=>`<option value="${c.id}"${c.id===s.chart?' selected':''}>${esc(c.title||'Sem título')}</option>`).join('')}</select>${all('chart').length?'':'<p class="mut sm-t">Crie um gráfico na aba Gráficos primeiro.</p>'}`:''}
      <label class="f">Anotações do apresentador</label><textarea class="in" id="pN" style="min-height:60px">${esc(s.notes||'')}</textarea>
      <div class="row wrap" style="margin-top:12px"><button class="btn sm" id="mU"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button><button class="btn sm" id="mD"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="btn sm" id="sDup"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Duplicar</button><button class="btn sm d" id="sDel">Excluir slide</button></div>`;
@@ -4514,6 +4521,11 @@ function deckEditor(m,dk){
     $('#pH1')&&($('#pH1').oninput=e=>{s.h1=e.target.value;up()});$('#pH2')&&($('#pH2').oninput=e=>{s.h2=e.target.value;up()});$('#pB2')&&($('#pB2').oninput=e=>{s.body2=e.target.value;up()});
     $('#pC')&&($('#pC').onchange=e=>{s.chart=e.target.value;up()});
     $('#pIx')&&($('#pIx').onclick=()=>{s.img='';up();props()});
+    $('#pGr')&&($('#pGr').onclick=()=>{const P=pats().filter(p=>p.ativo!==false).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+      const usar=pid=>pickChart(async c=>{s.img=await chartPng(c,1400,788);if(!s.title)s.title=c.title||'';up();props();toast('Gráfico inserido no slide.')},pid);
+      if(!P.length){usar('');return}
+      modal('Gráfico de qual paciente?',`<label class="f" style="margin-top:0">Paciente</label><select class="in" name="pp">${P.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><p class="sm-t mut">Depois você escolhe entre os gráficos dele: avaliações, programas, alvos adquiridos e frequência.</p>`,
+        [{label:'Cancelar'},{label:'Ver gráficos',cls:'p',fn:box=>{const pid=val(box,'pp');setTimeout(()=>usar(pid),0)}}])});
     $('#pI')&&($('#pI').onchange=async e=>{const f=e.target.files[0];if(!f)return;s.img=await shrinkImg(f,1400);up();props()});
     $('#mU').onclick=()=>{if(cur>0){[dk.slides[cur-1],dk.slides[cur]]=[dk.slides[cur],dk.slides[cur-1]];cur--;all3();save()}};
     $('#mD').onclick=()=>{if(cur<dk.slides.length-1){[dk.slides[cur+1],dk.slides[cur]]=[dk.slides[cur],dk.slides[cur+1]];cur++;all3();save()}};
@@ -5133,7 +5145,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=79;let UPD=null;
+const APP_VER=80;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
