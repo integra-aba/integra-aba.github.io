@@ -4477,8 +4477,16 @@ ICO.trash='<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><
 const LOCKH=[[1,'1 hora'],[4,'4 horas'],[8,'8 horas'],[12,'12 horas'],[24,'24 horas']];
 const lockHours=()=>Number(cfg().lockHours||8);
 const untilGet=()=>Number(localStorage.getItem('iaba_until')||0);
-const untilSet=v=>{try{localStorage.setItem('iaba_until',String(v))}catch(e){}};
-const grant=()=>untilSet(Date.now()+lockHours()*3600000);
+const untilSet=v=>{try{localStorage.setItem('iaba_until',String(v));if(!v)localStorage.removeItem('iaba_sk')}catch(e){}};
+const grant=()=>{untilSet(Date.now()+lockHours()*3600000);keepDek()};
+/* mantém a chave liberada enquanto o app está desbloqueado, mesmo se a página recarregar:
+   guardada embrulhada por uma chave do próprio aparelho que não pode ser exportada */
+async function devKey(){let k=await idbReq('files','readonly',s=>s.get('__devkey')).catch(()=>null);
+  if(!k||!k.algorithm){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idbReq('files','readwrite',s=>s.put(k,'__devkey'))}return k}
+async function keepDek(){try{if(!RDEK)return;const k=await devKey(),iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,RDEK);
+  localStorage.setItem('iaba_sk',JSON.stringify({iv:ab2b64(iv),ct:ab2b64(new Uint8Array(ct))}))}catch(e){}}
+async function restoreDek(){try{const o=JSON.parse(localStorage.getItem('iaba_sk')||'null');if(!o||RDEK||!lockOn()||Date.now()>=untilGet())return;
+  const k=await devKey();RDEK=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b642u(o.iv)},k,b642u(o.ct)))}catch(e){}}
 function ab2b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 const b642u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -4494,7 +4502,7 @@ const lockOn=()=>!!(cfg().lock&&cfg().lock.on);
 async function unwrapWith(secret,salt,w){try{return new Uint8Array(await decB(await kekFrom(secret,salt),w))}catch(e){return null}}
 async function setupLock(pin){const dek=rnd(32),salt=ab2b64(rnd(16)),rsalt=ab2b64(rnd(16)),rec=genRec();
   const wP=await encB(await kekFrom(pin,salt),dek),wR=await encB(await kekFrom(normRec(rec),rsalt),dek);
-  cfg().lock={on:true,salt,rsalt,wP,wR};saveCfg();RDEK=dek;markDirty('__lock');return rec}
+  cfg().lock={on:true,salt,rsalt,wP,wR};saveCfg();RDEK=dek;keepDek();markDirty('__lock');return rec}
 async function rewrapPin(dek,pin){RDEK=dek;const salt=ab2b64(rnd(16));const L=cfg().lock;L.salt=salt;L.wP=await encB(await kekFrom(pin,salt),dek);saveCfg();markDirty('__lock')}
 /* tela de bloqueio */
 let LK={locked:false,fails:0,until:0,last:Date.now(),hiddenAt:0};
@@ -4756,7 +4764,7 @@ async function syncNow(){
       if(!sameKey){RDEK=null;untilSet(0);[...S.items.keys()].forEach(id=>{if(id!=='settings')dirty.add(id)});saveDirty();
         SY.busy=false;syncUI();LK.locked=false;lockNow();toast('Digite o PIN da sua conta para liberar os dados.',6000);return}}}
     if(!cfg().lock||!cfg().lock.on){SY.err='Crie um PIN para começar a sincronizar.';setTimeout(askPinForCloud,300);return}
-    if(!RDEK){SY.err='Digite o PIN para sincronizar.';return}
+    if(!RDEK){SY.err='Digite o PIN para sincronizar.';if(!LK.locked)setTimeout(()=>{if(!RDEK)lockNow()},100);return}
     if(cloudLock&&!cloudLock.wA)dirty.add('__lock');
     if(!cloudLock||dirty.has('__lock')){const Lc=cfg().lock;
       if(!Lc.wA||!Lc.ak){const ak=rnd(32);Lc.ak=ab2b64(ak);Lc.wA=await encB(await dekKey(ak),RDEK);await applyRemote(cfg())}
@@ -4945,7 +4953,7 @@ function authFromHash(){if(!sbOn())return;const h=new URLSearchParams(location.h
 (async function boot(){
   await idbOpen();
   if(!S.idb)toast('Atenção: este navegador não deixou guardar dados. Abra pelo Chrome.',8000);
-  await loadAll();cfg();authFromHash();applyTheme();migrateDomNames();purgeTrash();trackActivity();checkSession();
+  await loadAll();cfg();await restoreDek();authFromHash();applyTheme();migrateDomNames();purgeTrash();trackActivity();checkSession();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   render();checkReminders();setInterval(checkReminders,20000);startSync();if(needWelcome()&&!location.hash.includes('access_token'))showWelcome();else setTimeout(tourMaybe,800);
