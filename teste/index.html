@@ -5659,7 +5659,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=89;let UPD=null;
+const APP_VER=90;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
@@ -5824,6 +5824,6 @@ render()})()
 
 localStorage.setItem('iaba_seeded','1');render()}}catch(e){console.warn('seed',e)}},800);
 </script>
-<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v89) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
+<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v90) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
 </body>
 </html>
