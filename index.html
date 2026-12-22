@@ -45,7 +45,11 @@ button{cursor:pointer}
 
 /* decoração de fundo dos temas */
 html[class*=deco-] #side{position:relative;z-index:5}
-html.deco-sombrio #side .brand,html.deco-purple #side .brand,html.deco-natal #side .brand,html.deco-noel #side .brand{padding-top:122px;background-size:100% auto!important;background-position:center top!important;background-repeat:no-repeat!important;background-color:var(--card)!important}
+/* temas com ilustração: a arte fica num banner próprio, acima da logo e do nome (nada por cima do desenho) */
+html[class*=deco-] #side .brand{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:0 12px 12px!important;background:var(--card)!important;overflow:hidden;position:relative}
+html[class*=deco-] #side .brand::before{content:"";grid-column:1/-1;display:block;margin:0 -12px 2px;aspect-ratio:12/7;background:var(--hdr);background-size:cover!important;background-position:center bottom!important;background-repeat:no-repeat!important}
+html[class*=deco-] #side .brand>div,html[class*=deco-] #side .brand .lg{box-shadow:none!important}
+html[class*=deco-] #side .brand>div{background:none!important;padding:0!important}
 .deco-sombrio body{background:radial-gradient(ellipse at 50% 120%,rgba(120,10,25,.45),transparent 60%),var(--bg)}
 .deco-sombrio #main{position:relative}
 .deco-sombrio #main::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(1.6px 1.6px at 40px 60px,#d9c7c9 50%,transparent 51%),radial-gradient(1.2px 1.2px at 160px 120px,#d9c7c9 50%,transparent 51%),radial-gradient(2px 2px at 260px 30px,#bfa5a8 50%,transparent 51%),radial-gradient(1.3px 1.3px at 330px 200px,#d9c7c9 50%,transparent 51%),radial-gradient(1.8px 1.8px at 90px 260px,#bfa5a8 50%,transparent 51%);background-size:380px 300px;animation:spores 26s linear infinite}
@@ -4894,7 +4898,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=68;let UPD=null;
+const APP_VER=69;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
