@@ -1123,7 +1123,10 @@ function eventModal(ev,pre={},after){
     let auto=!e.title||e.title===autoFor(e.kind,e.patient);
     const drawPl=()=>{const pp=get(box.dataset.pid);pl.innerHTML=pp?`${ico('folder',14)} ${esc(patInfo(pp)||'Paciente cadastrado')}`:''};
     const upd=()=>{if(auto&&box.dataset.pid&&PATK.includes(kd.value))ttl.value=autoFor(kd.value,box.dataset.pid)};
-    patientAC(pin,{onPick:pp=>{box.dataset.pid=pp.id;pin.value=pp.nome;drawPl();upd()},
+    const fillPar=pp=>{const pe=$('[name=people]',box);if(kd.value==='pais'&&pp.respl&&!pe.value.trim())pe.value=pp.respl;
+      if(pp.at){const a=atsReg().find(x=>norm(x.nome)===norm(pp.at));const b=a&&$(`[data-ap="${a.id}"]`,box);if(b&&!b.classList.contains('on')&&kd.value==='supervisao')b.click()}};
+    pin.addEventListener('change',()=>{const pp=findPatientByName(pin.value);if(pp&&box.dataset.pid!==pp.id){box.dataset.pid=pp.id;drawPl();upd();fillPar(pp)}});
+    patientAC(pin,{onPick:pp=>{box.dataset.pid=pp.id;pin.value=pp.nome;drawPl();upd();fillPar(pp)},
       onCreate:nome=>{const d=draftEv(box);patientModal(null,pp=>setTimeout(()=>eventModal(ev,Object.assign({},pre,{draft:Object.assign(d,{patient:pp.id,title:auto?'':d.title})}),after),0),{nome})}});
     pin.addEventListener('input',()=>{const pp=get(box.dataset.pid);if(pp&&norm(pin.value)!==norm(pp.nome)){box.dataset.pid='';drawPl()}});
     ttl.addEventListener('input',()=>{auto=!ttl.value.trim()});
@@ -3617,6 +3620,7 @@ function supEditor(m,s){
   patientAC(pin,{onPick:pp=>{s.patient=pp.id;s.pname=pp.nome;if(!s.at&&pp.at)s.at=pp.at;put(s);render()},
     onCreate:nome=>patientModal(null,pp=>{s.patient=pp.id;s.pname=pp.nome;if(!s.at&&pp.at)s.at=pp.at;put(s);render()},{nome})});
   pin.addEventListener('input',()=>{const pp=get(s.patient);if(pp&&norm(pin.value)!==norm(pp.nome)){s.patient='';s.pname=pin.value;save();hist()}else if(!pp){s.pname=pin.value;save()}});
+  pin.addEventListener('change',()=>{const pp=findPatientByName(pin.value);if(pp&&s.patient!==pp.id){s.patient=pp.id;s.pname=pp.nome;if(!s.at&&pp.at)s.at=pp.at;put(s);render()}});
   $('#svD').oninput=e=>{s.date=e.target.value;save();supRecDates(s)};
   $('#svAt').oninput=e=>{s.at=e.target.value;save()};
   $$('.seg button',m).forEach(b=>b.onclick=()=>{s.mod=b.dataset.m;$$('.seg button',m).forEach(x=>x.classList.toggle('on',x===b));save()});
@@ -3687,10 +3691,13 @@ VIEWS.relatorios=(m,id)=>{
   $('#rAll')&&($('#rAll').onclick=e=>{e.preventDefault();RL={tab:'todos',sem:false};render()});
   $$('[data-r]',m).forEach(e=>e.onclick=()=>go('relatorios',e.dataset.r));
 };
-function linkReport(r,p){const t=TPL[r.tpl]||TPL.branco;r.patient=p.id;const keys=t.meta.map(x=>x[0]);
-  const map={cod:p.nome,nasc:p.nasc,respl:p.respl,diag:p.diag,med:p.med,enc:p.enc,conv:(p.conv||'')+(p.cart?' · nº '+p.cart:'')};
-  for(const k in map){if(keys.includes(k)&&map[k]&&(k==='cod'||!r.meta[k]))r.meta[k]=map[k]}
-  if(r.title===t.n)r.title=t.n+' – '+p.nome;put(r)}
+/* dados do cadastro que preenchem sozinhos os campos dos relatórios */
+const patMap=p=>({cod:p.nome,nasc:p.nasc,idade:ageText(p.nasc),respl:p.respl,diag:dxText(p),med:p.med,enc:p.enc,conv:(p.conv||'')+(p.cart?' · nº '+p.cart:''),ats:p.at});
+function linkReport(r,p){const t=TPL[r.tpl]||TPL.branco;const prevId=r.patient||r.pfrom;const old=prevId&&prevId!==p.id&&get(prevId);delete r.pfrom;const om=old?patMap(old):{};r.patient=p.id;const keys=t.meta.map(x=>x[0]);
+  const map=patMap(p);r.meta=r.meta||{};
+  /* preenche o que está vazio ou o que tinha vindo do paciente anterior; o que foi digitado à mão fica */
+  for(const k in map){if(!keys.includes(k))continue;if(map[k]&&(k==='cod'||!r.meta[k]||r.meta[k]===om[k]))r.meta[k]=map[k];else if(!map[k]&&om[k]&&r.meta[k]===om[k])r.meta[k]=''}
+  if(r.title===t.n||(old&&r.title===t.n+' – '+old.nome))r.title=t.n+' – '+p.nome;put(r)}
 function newReportModal(pid){
   const pp=pid&&get(pid);
   modal('Novo relatório'+(pp?' – '+pp.nome:''),`<p class="mut">Escolha um modelo:</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${Object.entries(TPL).filter(([,t])=>!t.hidden).map(([k,t])=>`<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;min-height:56px" data-t="${k}">${t.ic?'<span class="tic">'+ico(t.ic,20)+'</span>':''}${esc(t.n)}</button>`).join('')}</div>`,[{label:'Cancelar'}],
@@ -3731,7 +3738,8 @@ function reportEditor(m,r){
     const pl=document.createElement('div');pl.className='plink';w.after(pl);
     const drawPl=()=>{const pp=r.patient&&get(r.patient);pl.innerHTML=pp?`${ico('folder',14)} Na pasta de <a href="#pacientes/${pp.id}">${esc(pp.nome)}</a>`:(ci.value.trim()?'<span class="mut">Paciente sem cadastro: escolha na lista ou cadastre</span>':'')};drawPl();
     patientAC(ci,{onPick:pp=>{linkReport(r,pp);render()},onCreate:nome=>patientModal(null,pp=>{linkReport(r,pp);render()},{nome,nasc:r.meta.nasc||'',respl:r.meta.respl||'',diag:r.meta.diag||'',med:r.meta.med||'',enc:r.meta.enc||''})});
-    ci.addEventListener('input',()=>{const pp=r.patient&&get(r.patient);if(pp&&norm(ci.value)!==norm(pp.nome)){r.patient='';put(r)}drawPl()})}}
+    ci.addEventListener('input',()=>{const pp=r.patient&&get(r.patient);if(pp&&norm(ci.value)!==norm(pp.nome)){r.pfrom=r.patient;r.patient='';put(r)}drawPl()});
+    ci.addEventListener('change',()=>{const pp=findPatientByName(ci.value);if(pp&&r.patient!==pp.id){linkReport(r,pp);render()}})}}
   $$('[data-k]',m).forEach(e=>e.oninput=()=>{r.meta[e.dataset.k]=e.value;if(e.dataset.k==='nasc'||e.dataset.k==='data'){const a=$('[data-age]',m);if(a)a.value=metaVal(r,'idade','age')}save()});
   $('#sAdd').onclick=()=>{r.secs.push({id:uid(),title:'Nova seção',html:''});put(r);drawSecs()};
   $('#rDel').onclick=()=>confirmM('Excluir este relatório?',()=>{del(r.id);go('relatorios')});
@@ -4932,7 +4940,7 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=70;let UPD=null;
+const APP_VER=71;let UPD=null;
 async function checkUpdate(){if(!navigator.onLine||!location.protocol.startsWith('http'))return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(!(v>APP_VER))return;UPD=v;applyUpdate()}catch(e){}}
 function busyUser(){const a=document.activeElement;return $('#modal.on')||$('#tour')||$('#welcome')||(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
