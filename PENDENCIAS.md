@@ -6,7 +6,7 @@ O agente pega o primeiro item aberto, faz inteiro, testa, publica e marca FEITO 
 1. Lembrete de cópia de segurança: FEITO (v93, 22/12/2026)
 2. Aviso de novidades: FEITO (v93, 22/12/2026)
 3. Aceite dos termos: FEITO (v93, 22/12/2026)
-   - Falta decisão do dono do app: identificar nos termos quem responde pelo app (nome ou empresa) e pedir a revisão de um advogado.
+   - Decidido em 22/12/2026: o app é experimental. Não precisa de empresa ou nome de responsável nos termos, nem de revisão de advogado. Não levantar de novo.
 4. Formulário de sugestões dentro do app (ABERTO)
    - Reaproveitar o suporte por WhatsApp/e-mail que já existe; se precisar de tabela, só com inserção pela própria conta e limite de envios.
 5. Feriados nacionais na agenda; botão "Remarcar"; alterar só um dia de um compromisso repetido (ABERTO)
