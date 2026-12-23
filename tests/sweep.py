@@ -38,7 +38,7 @@ async def main():
           issues=await pg.evaluate(CHECK)
           if errs or issues:res[f'{vp}|{th}|{v}']=errs[:]+issues
           if th in('puzzle','noel','neon') and vp!='tab':await pg.screenshot(path=f'{OUT}/{vp}_{th}_{v}.png',full_page=False)
-        for extra in ["lsS('iaba_agmode','semana');lsS('iaba_agcolor','paciente');go('agenda');render()","lsS('iaba_agmode','dia');render()","lsS('iaba_agmode','mes');lsS('iaba_agcolor','tipo');go('pacientes','sp1')","go('relatorios',all('report')[0].id)","go('supervisao',all('superv')[0].id)","patientModal(get('sp1'))","eventModal(null,{kind:'supervisao'})","newReportModal()","supportModal()","atsModal()"]:
+        for extra in ["lsS('iaba_agmode','semana');lsS('iaba_agcolor','paciente');go('agenda');render()","lsS('iaba_agmode','dia');render()","lsS('iaba_agmode','mes');lsS('iaba_agcolor','tipo');go('pacientes','sp1')","go('relatorios',all('report')[0].id)","go('supervisao',all('superv')[0].id)","patientModal(get('sp1'))","eventModal(null,{kind:'supervisao'})","newReportModal()","supportModal()","suggestModal()","atsModal()"]:
           errs.clear()
           try:
             await pg.evaluate("closeModal&&closeModal()");await pg.evaluate(extra);await pg.wait_for_timeout(300)

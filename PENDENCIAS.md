@@ -7,8 +7,7 @@ O agente pega o primeiro item aberto, faz inteiro, testa, publica e marca FEITO 
 2. Aviso de novidades: FEITO (v93, 22/12/2026)
 3. Aceite dos termos: FEITO (v93, 22/12/2026)
    - Decidido em 22/12/2026: o app é experimental. Não precisa de empresa ou nome de responsável nos termos, nem de revisão de advogado. Não levantar de novo.
-4. Formulário de sugestões dentro do app (ABERTO)
-   - Reaproveitar o suporte por WhatsApp/e-mail que já existe; se precisar de tabela, só com inserção pela própria conta e limite de envios.
+4. Formulário de sugestões dentro do app: FEITO (v94, 23/12/2026)
 5. Feriados nacionais na agenda; botão "Remarcar"; alterar só um dia de um compromisso repetido (ABERTO)
 
 Precisa do dono do app antes de começar: criptografar os dados guardados no aparelho, verificação em duas etapas, plano pago do Supabase, verificação do Google.

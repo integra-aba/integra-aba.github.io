@@ -10,7 +10,7 @@ OPEN={'compromisso':"go('agenda');render();eventModal(null,{date:todayS(),kind:'
 'paciente_novo':"go('pacientes');render();patientModal(null,()=>{})",'importar':"go('pacientes');render();importPatients(()=>{})",
 'sessao':f"sessionModal({P},()=>{{}})",'programa_novo':f"progModal({P}.id,null,()=>{{}})",'relatorio_novo':f"newReportModal({P}.id)",'evolucao':f"evoReportModal({P})",
 'protocolo':"applyProtocol({v:Object.keys(BUILTIN)[0]},()=>{})",
-'ats':"go('supervisao');render();atsModal()",'apresentacao_nova':"go('slides');render();newDeckModal()",'busca':"searchModal()",
+'ats':"go('supervisao');render();atsModal()",'apresentacao_nova':"go('slides');render();newDeckModal()",'busca':"searchModal()",'sugestao':"go('config');render();suggestModal()",
 'agenda':"lsS('iaba_agmode','mes');go('agenda');render()",'tarefas':"go('tarefas');render()",'pacientes':"go('pacientes');render()",'pasta':f"PF.tab='ag';go('pacientes',{P}.id);render()",
 'evolucao_aba':f"PF.tab='gr';go('pacientes',{P}.id);render()",'frequencia':"go('frequencia');render()",'supervisao':"go('supervisao');render()",'supervisao_reg':"go('supervisao',all('superv')[0].id);render()",
 'relatorios':"go('relatorios');render()",'relatorio_editor':"go('relatorios',all('report')[0].id);render()",'graficos':"go('graficos');render()",

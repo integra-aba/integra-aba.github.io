@@ -5013,8 +5013,8 @@ VIEWS.config=(m)=>{
   <div class="grid g2">
    ${cloudCard()}
    ${themeCard()}
-   <div class="card" style="grid-column:1/-1"><h2>${ico('help',20)} Ajuda e suporte</h2><p class="sm-t">Reveja o tour pelas funções do app ou fale com o suporte por WhatsApp ou e-mail.</p>
-     <div class="row wrap"><button class="btn sm" id="tuAgain">Ver o tutorial de novo</button><button class="btn sm" id="tipAgain">Mostrar de novo as dicas de cada tela</button><button class="btn sm" id="nwB">Ver as novidades</button><button class="btn p sm" id="supB">${ico('wa',16)} Falar com o suporte</button></div></div>
+   <div class="card" style="grid-column:1/-1"><h2>${ico('help',20)} Ajuda e suporte</h2><p class="sm-t">Reveja o tour pelas funções do app ou fale com o suporte por WhatsApp ou e-mail. Tem uma ideia para o app? Mande sua sugestão.</p>
+     <div class="row wrap"><button class="btn sm" id="tuAgain">Ver o tutorial de novo</button><button class="btn sm" id="tipAgain">Mostrar de novo as dicas de cada tela</button><button class="btn sm" id="nwB">Ver as novidades</button><button class="btn sm" id="sgB">Dar uma sugestão</button><button class="btn p sm" id="supB">${ico('wa',16)} Falar com o suporte</button></div></div>
    <div class="card" style="grid-column:1/-1"><h2>Identidade nos documentos</h2><p class="sm-t mut" style="margin-top:-6px">Aparece no cabeçalho, na assinatura e no rodapé de relatórios e supervisões.</p>
      <div class="meta"><div><label class="f">Seu nome</label><input class="in" data-c="nome" value="${esc(c.nome||'')}"></div>
        <div><label class="f">Título profissional</label><input class="in" data-c="prof" placeholder="Psicóloga" value="${esc(c.prof||'')}"></div>
@@ -5067,7 +5067,7 @@ VIEWS.config=(m)=>{
   $('#bI').onchange=e=>e.target.files[0]&&importBackup(e.target.files[0]);
   $('#bkD').onchange=e=>{cfg().bkDays=Number(e.target.value);delete cfg().bkSnooze;saveCfg();toast('Lembrete de cópia salvo.')};
   $('#trB').onclick=trashModal;
-  $('#lkOn')&&($('#lkOn').onclick=pinSetupModal);bindCloud(m);$('#tuAgain',m)&&($('#tuAgain',m).onclick=startTour);$('#tipAgain',m)&&($('#tipAgain',m).onclick=()=>{cfg().tips={};saveCfg();toast('Pronto. Cada tela mostra o tutorial na próxima vez que você abrir.',5000)});$('#supB',m)&&($('#supB',m).onclick=supportModal);$('#nwB',m).onclick=()=>newsModal();$('#tmB',m)&&($('#tmB',m).onclick=termsModal);
+  $('#lkOn')&&($('#lkOn').onclick=pinSetupModal);bindCloud(m);$('#tuAgain',m)&&($('#tuAgain',m).onclick=startTour);$('#tipAgain',m)&&($('#tipAgain',m).onclick=()=>{cfg().tips={};saveCfg();toast('Pronto. Cada tela mostra o tutorial na próxima vez que você abrir.',5000)});$('#supB',m)&&($('#supB',m).onclick=()=>supportModal());$('#sgB',m).onclick=()=>suggestModal();$('#nwB',m).onclick=()=>newsModal();$('#tmB',m)&&($('#tmB',m).onclick=termsModal);
   $('#lkNow')&&($('#lkNow').onclick=()=>{untilSet(0);lockNow()});
   $('#lkH')&&($('#lkH').onchange=e=>{cfg().lockHours=Number(e.target.value);saveCfg();grant();render()});
   $('#lkCh')&&($('#lkCh').onclick=()=>pinCheckModal('Trocar PIN',dek=>modal('Novo PIN',`<label class="f" style="margin-top:0">Novo PIN (6 números)</label><input class="in" name="p1" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em"><label class="f">Repita</label><input class="in" name="p2" inputmode="numeric" maxlength="6" type="password" style="letter-spacing:.4em">`,
@@ -5255,11 +5255,12 @@ const ago=t=>{if(!t)return '—';const s=(Date.now()-new Date(t))/1000;return s<
 let ADM={tab:'users'};
 VIEWS.admin=async m=>{if(!isAdm()){m.innerHTML='<div class="card empty">Área restrita ao administrador.</div>';return}
   m.innerHTML='<div class="top"><h1>Painel do administrador</h1></div><div class="card empty">Carregando…</div>';
-  let O,E;try{O=await (await sbFetch('/rest/v1/rpc/admin_overview',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
-    E=await (await sbFetch('/rest/v1/app_errors?select=*&order=at.desc&limit=400')).json()}catch(e){m.innerHTML='<div class="card empty">Não consegui carregar o painel. Verifique a internet.</div>';return}
+  let O,E,G0=[];try{O=await (await sbFetch('/rest/v1/rpc/admin_overview',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
+    E=await (await sbFetch('/rest/v1/app_errors?select=*&order=at.desc&limit=400')).json();
+    G0=await sbFetch('/rest/v1/suggestions?select=*&done_at=is.null&order=at.desc&limit=300').then(r=>r.ok?r.json():[]).catch(()=>[])}catch(e){m.innerHTML='<div class="card empty">Não consegui carregar o painel. Verifique a internet.</div>';return}
   if(!O||O.code||!Array.isArray(E)){m.innerHTML='<div class="card empty">O painel ainda não foi instalado no Supabase (falta rodar o supabase-admin.sql).</div>';return}
   const G={};E.forEach(e=>{const g=G[e.msg]||(G[e.msg]={msg:e.msg,n:0,last:e.at,users:new Set(),vers:new Set(),routes:new Set(),ids:[],stack:e.stack});g.n++;g.ids.push(e.id);if(e.user_id)g.users.add(e.user_id);g.vers.add(e.app_ver);g.routes.add(e.route)});
-  const GE=Object.values(G).sort((a,b)=>b.last.localeCompare(a.last));const U=O.list||[];
+  const GE=Object.values(G).sort((a,b)=>b.last.localeCompare(a.last));const U=O.list||[],SG=Array.isArray(G0)?G0:[];
   const tile=(n,l,s,warn)=>`<div class="card atile"${warn?' style="border-left:4px solid var(--red)"':''}><div style="font-size:28px;font-weight:800">${n}</div><div class="sm-t"><b>${l}</b></div>${s?`<div class="sm-t mut">${s}</div>`:''}</div>`;
   const bar=(v,max)=>`<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,v/max*100)}%;${v/max>.8?'background:var(--red)':''}"></i></div>`;
   m.innerHTML=`<div class="top"><h1>Painel do administrador</h1><button class="btn" id="admR">${ico('search',15)} Atualizar</button></div>
@@ -5268,16 +5269,20 @@ VIEWS.admin=async m=>{if(!isAdm()){m.innerHTML='<div class="card empty">Área re
      ${tile(O.errors24,'Erros nas últimas 24h',`${O.errors7} em 7 dias`,O.errors24>0)}${tile(O.rem_sent7,'Lembretes enviados (7 dias)',`${O.rem_pending} agendados`)}
      <div class="card atile"><div class="sm-t"><b>Banco de dados</b></div><div style="font-size:20px;font-weight:800">${O.db_mb} MB <span class="sm-t mut">de 500</span></div>${bar(O.db_mb,500)}</div>
      <div class="card atile"><div class="sm-t"><b>Arquivos na nuvem</b></div><div style="font-size:20px;font-weight:800">${O.files_mb} MB <span class="sm-t mut">de 1024</span></div>${bar(O.files_mb,1024)}</div></div>
-   <div class="row" style="gap:8px;margin-bottom:10px"><button class="chip${ADM.tab==='users'?' on':''}" data-at="users">Usuários (${U.length})</button><button class="chip${ADM.tab==='err'?' on':''}" data-at="err">Erros (${GE.length})</button></div>
+   <div class="row wrap" style="gap:8px;margin-bottom:10px"><button class="chip${ADM.tab==='users'?' on':''}" data-at="users">Usuários (${U.length})</button><button class="chip${ADM.tab==='err'?' on':''}" data-at="err">Erros (${GE.length})</button><button class="chip${ADM.tab==='sug'?' on':''}" data-at="sug">Sugestões (${SG.length})</button></div>
    ${ADM.tab==='users'?`<div class="card plst"><div class="plh" style="grid-template-columns:minmax(200px,2fr) 110px 110px 90px 1.4fr"><span>Usuário</span><span>Cadastro</span><span>Último uso</span><span>Pacientes</span><span>Aparelho / versão</span></div>
      ${U.map(u=>`<div class="plr" style="grid-template-columns:minmax(200px,2fr) 110px 110px 90px 1.4fr;cursor:default"><div style="min-width:0"><b>${esc(u.nome||'(sem nome)')}</b><div class="s">${esc(u.email||'')}</div></div>
        <span class="s">${esc(fmtD(String(u.created_at).slice(0,10)))}</span><span class="s">${ago(u.last_seen||u.last_sign_in_at)}</span><span class="s">${u.patients??'—'} · ${u.rows} itens</span><span class="s">${esc(u.device||'—')}${u.app_ver?' · v'+u.app_ver:''}</span></div>`).join('')||'<div class="card empty">Nenhum usuário ainda.</div>'}</div>`
+   :ADM.tab==='sug'?SG.map(s=>{const u=U.find(x=>x.id===s.user_id)||{};return `<div class="card" style="margin-bottom:10px"><div class="row" style="align-items:flex-start;gap:10px"><div class="sp" style="min-width:0">
+       <div style="white-space:pre-wrap;word-break:break-word">${esc(s.msg)}</div><div class="sm-t mut" style="margin-top:4px">${esc((SUG_KINDS.find(k=>k[0]===s.kind)||['',''])[1])} · ${esc(u.nome||u.email||'conta')} · ${ago(s.at)}${s.app_ver?' · v'+esc(s.app_ver):''}</div></div>
+       <button class="btn sm" data-sg="${esc(s.id)}">Já vi</button></div></div>`}).join('')||'<div class="card empty">Nenhuma sugestão nova.</div>'
    :GE.length?GE.map((g,i)=>`<div class="card" style="margin-bottom:10px;border-left:4px solid ${Date.now()-new Date(g.last)<864e5?'var(--red)':'var(--ln)'}"><div class="row" style="align-items:flex-start;gap:10px"><div class="sp" style="min-width:0">
        <b style="word-break:break-word">${esc(g.msg)}</b><div class="sm-t mut" style="margin-top:4px">${g.n}× · último há ${ago(g.last)} · ${g.users.size} usuário(s) · telas: ${esc([...g.routes].join(', '))} · versões: ${esc([...g.vers].join(', '))}</div>
        ${g.stack?`<details style="margin-top:6px"><summary class="sm-t">Detalhes técnicos</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:180px;overflow:auto">${esc(g.stack)}</pre></details>`:''}</div>
        <button class="btn sm" data-ok="${i}">Resolvido</button></div></div>`).join(''):'<div class="card empty">Nenhum erro registrado. 🎉</div>'}`;
   $('#admR').onclick=()=>render();$$('[data-at]',m).forEach(b=>b.onclick=()=>{ADM.tab=b.dataset.at;render()});
-  $$('[data-ok]',m).forEach(b=>b.onclick=async()=>{const g=GE[+b.dataset.ok];b.disabled=true;for(let i=0;i<g.ids.length;i+=100)await sbFetch('/rest/v1/app_errors?id=in.('+g.ids.slice(i,i+100).join(',')+')',{method:'DELETE'}).catch(()=>{});toast('Marcado como resolvido.');render()})};
+  $$('[data-ok]',m).forEach(b=>b.onclick=async()=>{const g=GE[+b.dataset.ok];b.disabled=true;for(let i=0;i<g.ids.length;i+=100)await sbFetch('/rest/v1/app_errors?id=in.('+g.ids.slice(i,i+100).join(',')+')',{method:'DELETE'}).catch(()=>{});toast('Marcado como resolvido.');render()});
+  $$('[data-sg]',m).forEach(b=>b.onclick=async()=>{b.disabled=true;try{await sbFetch('/rest/v1/suggestions?id=eq.'+b.dataset.sg,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({done_at:new Date().toISOString()})});toast('Marcada como vista.')}catch(e){toast('Não consegui marcar agora.')}render()})};
 
 /* =================== GOOGLE AGENDA (sincronização) ===================
    Conversa direto do navegador com o Google (sem passar pelo nosso servidor).
@@ -5673,9 +5678,10 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=93;let UPD=null;
+const APP_VER=94;let UPD=null;
 /* novidades de cada versão, em linguagem simples (a mais nova primeiro). Toda versão com mudança visível entra aqui. */
 const NEWS=[
+  {v:94,t:[['Dê sua sugestão','Em Ajustes, em Ajuda e suporte, toque em “Dar uma sugestão” e escreva o que deixaria o app melhor. O texto vai com a sua conta para quem cuida do app.']]},
   {v:93,t:[['Lembrete de cópia de segurança','Quando a última cópia ficar antiga, o Início avisa. Você escolhe o prazo em Ajustes, em Cópia de segurança.'],
     ['Cópia com os seus arquivos','Ao fazer a cópia, dá para incluir os PDFs e vídeos de Estudar, que ficam só no aparelho.'],
     ['Termos de uso','O app agora tem termos de uso. Eles explicam o que cabe a você e o que cabe ao app no cuidado com os dados.'],
@@ -5716,17 +5722,39 @@ const SUP_PROBS=['Não consigo entrar na minha conta','Esqueci a senha ou o PIN'
 function devInfo(){const u=navigator.userAgent;const os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Outro';
   const br=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'Navegador';return `${os} · ${br} · tela ${innerWidth}×${innerHeight}`}
 function supMsg(prob,desc,wa){const c=cfg(),b=wa?'*':'';return `${b}Suporte Integra ABA${b}\n\n${b}Problema:${b} ${prob}\n${b}O que aconteceu:${b} ${desc||'(descreva aqui)'}\n\n${b}Nome:${b} ${c.nome||'-'}\n${b}Conta:${b} ${(SBS&&SBS.user&&SBS.user.email)||'sem conta na nuvem'}\n${b}Aparelho:${b} ${devInfo()}\n${b}Versão do app:${b} ${APP_VER}`}
-function supportModal(){if(!SUP.wa&&!SUP.mail){modal('Falar com o suporte','<p>O contato do suporte ainda não foi configurado.</p>',[{label:'Fechar'}]);return}
-  let prob=SUP_PROBS[0];
+function supportModal(p0,d0){if(!SUP.wa&&!SUP.mail){modal('Falar com o suporte','<p>O contato do suporte ainda não foi configurado.</p>',[{label:'Fechar'}]);return}
+  const i0=Math.max(0,SUP_PROBS.indexOf(p0));let prob=SUP_PROBS[i0];
   modal('Falar com o suporte',`<p class="sm-t mut" style="margin-top:0">Escolha o que está acontecendo. A mensagem já vai pronta, com as informações que ajudam a resolver mais rápido.</p>
-    <label class="f" style="margin-top:0">Qual o problema?</label><div class="dxlist" style="max-height:none;margin-top:0">${SUP_PROBS.map((x,i)=>`<label><input type="radio" name="sp" value="${i}"${i===0?' checked':''}> ${esc(x)}</label>`).join('')}</div>
-    <label class="f">Conte com suas palavras (opcional)</label><textarea class="in" id="spD" placeholder="Ex.: ao tocar em Salvar no relatório, aparece uma mensagem de erro"></textarea>
+    <label class="f" style="margin-top:0">Qual o problema?</label><div class="dxlist" style="max-height:none;margin-top:0">${SUP_PROBS.map((x,i)=>`<label><input type="radio" name="sp" value="${i}"${i===i0?' checked':''}> ${esc(x)}</label>`).join('')}</div>
+    <label class="f">Conte com suas palavras (opcional)</label><textarea class="in" id="spD" placeholder="Ex.: ao tocar em Salvar no relatório, aparece uma mensagem de erro">${esc(d0||'')}</textarea>
+    <a class="supb" id="spS" href="#" style="display:none"><span class="ic2" style="background:var(--ac)">${ico('check',20)}</span><span>Enviar pelo app<small>Sem abrir o WhatsApp nem o e-mail</small></span></a>
     ${SUP.wa?`<a class="supb" id="spW" target="_blank" rel="noopener" href="#"><span class="ic2" style="background:#25D366">${ico('wa',22)}</span><span>Enviar pelo WhatsApp<small>Resposta mais rápida</small></span></a>`:''}
     ${SUP.mail?`<a class="supb" id="spM" href="#"><span class="ic2" style="background:var(--ac)">${ico('caderno',20)}</span><span>Enviar por e-mail<small>${esc(SUP.mail)}</small></span></a>`:''}`,[{label:'Fechar'}],box=>{
-    const upd=()=>{prob=SUP_PROBS[+($('[name=sp]:checked',box)||{value:0}).value];const d=$('#spD',box).value.trim();
+    const upd=()=>{prob=SUP_PROBS[+($('[name=sp]:checked',box)||{value:0}).value];const d=$('#spD',box).value.trim();$('#spS',box).style.display=prob===SUG_PROB&&syncing()?'':'none';
       $('#spW',box)&&($('#spW',box).href=`https://wa.me/${SUP.wa}?text=${encodeURIComponent(supMsg(prob,d,true))}`);
       $('#spM',box)&&($('#spM',box).onclick=ev=>{ev.preventDefault();mailOpen(SUP.mail,'Suporte Integra ABA – '+prob,supMsg(prob,($('#spD',box)||{value:''}).value.trim(),false))})};
-    $$('[name=sp]',box).forEach(r=>r.onchange=upd);$('#spD',box).oninput=upd;upd()})}
+    $$('[name=sp]',box).forEach(r=>r.onchange=upd);$('#spD',box).oninput=upd;$('#spS',box).onclick=ev=>{ev.preventDefault();const d=$('#spD',box).value.trim();if(d)SUG.msg=d.slice(0,SUG_MAX);suggestModal()};upd()})}
+/* ---- sugestões: com conta, vão direto para a tabela suggestions (supabase-sugestoes.sql, até 5 por dia); sem conta, pelo suporte.
+   O texto não é criptografado, então o app avisa antes de enviar se achar o nome de um paciente. O rascunho fica só na memória. ---- */
+const SUG_PROB='Sugestão de melhoria',SUG_MAX=1000,SUG={kind:'melhorar',msg:''};
+const SUG_KINDS=[['melhorar','Melhorar algo que já existe'],['novo','Criar algo novo'],['dificil','Algo está difícil de usar ou entender']];
+function sugName(t){const W=new Set(norm(t).split(/[^a-z0-9]+/));return all('patient').map(p=>String(p.nome||'').trim().split(/\s+/)[0]).find(n=>n.length>2&&W.has(norm(n)))||''}
+function suggestModal(){const on=syncing();let seen='';
+  modal('Dar uma sugestão',`<p class="sm-t mut" style="margin-top:0">O que deixaria o seu dia mais fácil? Escreva do seu jeito.</p>
+    <label class="f" style="margin-top:0">Sobre o que é?</label><div class="dxlist" id="sgK" style="max-height:none;margin-top:0">${SUG_KINDS.map(([k,l])=>`<label><input type="radio" name="sg" value="${k}"${k===SUG.kind?' checked':''}> ${l}</label>`).join('')}</div>
+    <label class="f" for="sgT">Sua sugestão</label><textarea class="in" id="sgT" maxlength="${SUG_MAX}" style="min-height:120px" placeholder="Ex.: queria duplicar um compromisso para outro dia">${esc(SUG.msg)}</textarea>
+    <div id="sgE" role="alert" class="sm-t" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--red)"></div>
+    <p class="sm-t mut" style="margin-bottom:0">Não escreva nomes nem dados de pacientes. ${on?'Junto com o texto vão a sua conta, a versão do app e o tipo de aparelho.':'Na próxima etapa você escolhe enviar por WhatsApp ou e-mail.'}</p>`,
+    [{label:'Cancelar'},{label:on?'Enviar':'Continuar',cls:'p',fn:async box=>{const E=$('#sgE',box),B=$('.acts .p',box),err=t=>{E.textContent=t;E.style.display='';E.scrollIntoView({block:'nearest'});return false};
+      if(B.disabled)return false;const t=SUG.msg.trim();if(t.length<5)return err('Escreva a sua sugestão antes de continuar.');
+      const nm=sugName(t);if(nm&&seen!==t){seen=t;return err(`O texto parece ter o nome de um paciente (${nm}). Troque por “o paciente”. Se não for um paciente, toque de novo para enviar.`)}
+      if(!on){SUG.msg='';supportModal(SUG_PROB,t);return false}
+      if(!navigator.onLine)return err('Você está sem internet. Deixe esta janela aberta e envie quando a conexão voltar.');
+      B.disabled=true;E.style.display='none';
+      try{const r=await sbFetch('/rest/v1/suggestions',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind:SUG.kind,msg:t,app_ver:APP_VER,device:devInfo().slice(0,120)})});if(!r.ok)throw new Error('HTTP '+r.status)}
+      catch(e){B.disabled=false;return err(/limite_sugestoes/.test(e.message)?'Você já enviou 5 sugestões nas últimas 24 horas. Guarde esta e envie amanhã.':'Não consegui enviar agora. Tente de novo daqui a pouco ou fale com o suporte.')}
+      SUG.msg='';toast('Obrigado! Sua sugestão foi enviada.');if(!box.contains(B))return false}}],
+    box=>{$$('[name=sg]',box).forEach(r=>r.onchange=()=>{SUG.kind=r.value});$('#sgT',box).oninput=e=>{SUG.msg=e.target.value;$('#sgE',box).style.display='none'}})}
 const TOUR=[{k:'perfil'},
   {v:'inicio',t:'Início',d:'Seu resumo do dia: próximos compromissos, tarefas pendentes e atalhos para criar uma reunião, um atendimento, uma tarefa, uma anotação, um relatório ou uma apresentação.'},
   {v:'agenda',t:'Agenda',d:'Marque atendimentos, reuniões e supervisões, com repetição semanal e lembretes no aparelho antes de cada compromisso.'},
@@ -5827,6 +5855,9 @@ const TIPS=[
   ['#ndT','Dê um título','Ele vai para a capa.'],
   ['#ndM','Escolha o modelo','Há modelos para treinamento, devolutiva, escola e outros. Os slides já vêm com a estrutura pronta.'],
   ['#ndS','Escolha o visual','Cores e letras de todos os slides. Dá para trocar depois.']]},
+ {k:'sugestao',ic:'help',t:'Dar uma sugestão',on:()=>mTit('Dar uma sugestão'),s:[
+  ['#sgK','Diga sobre o que é','Pode ser uma melhoria, uma ideia nova ou algo que está difícil de usar.'],
+  ['#sgT','Escreva do seu jeito','Conte o que você queria fazer. Não escreva nomes nem dados de pacientes.']]},
  {k:'busca',ic:'search',t:'Buscar em tudo',on:()=>mTit('Buscar'),s:[
   ['#gsQ','Um lugar só para procurar','Digite parte do nome. A busca olha pacientes, relatórios, supervisões, programas, anotações, tarefas e agenda.']]},
 

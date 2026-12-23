@@ -1,5 +1,12 @@
 # O que mudou para quem usa
 
+## Versão 94 (23/12/2026)
+- Formulário “Dar uma sugestão” em Ajustes, em Ajuda e suporte. Com conta, o texto vai direto pelo app (até 5 por dia). Sem conta, segue para o WhatsApp ou o e-mail do suporte já preenchido.
+- O app avisa antes de enviar se o texto parecer ter o nome de um paciente.
+- No suporte, quem escolhe “Sugestão de melhoria” também pode enviar pelo app.
+- Painel do administrador: aba “Sugestões”, com o botão “Já vi”.
+- Política de privacidade atualizada com as sugestões.
+
 ## Versão 93 (22/12/2026)
 - O Início avisa quando a cópia de segurança do aparelho está antiga, com “Fazer agora” e “Lembrar amanhã”. O prazo é escolhido em Ajustes: toda semana, a cada 15 dias, todo mês ou nunca.
 - Ao fazer a cópia pelo Início, dá para incluir os PDFs e vídeos de Estudar, que ficam só no aparelho. O app avisa se algum arquivo estiver em outro aparelho ou se os arquivos forem grandes demais.

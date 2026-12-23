@@ -10,6 +10,8 @@
 | `tests/tips_test.py [celular\|deitado\|tablet\|pc]` | tutorial de cada função (gere `teste/` antes; cerca de 2 min por tamanho) |
 | `tests/android_test.py` | 7 aparelhos: cadastro, PIN, teclado, nuvem de mentira |
 | `tests/avisos_test.py [celular\|tablet\|pc]` | cópia de segurança, novidades e aceite dos termos |
+| `tests/sugestoes_test.py [celular\|tablet\|pc]` | formulário de sugestões e aba do administrador |
+| `tests/sugestoes_test.sh` | regras do banco das sugestões, em Postgres local |
 | `tests/gcal_test.py` | Google Agenda de mentira |
 | `tests/sweep.py [tema]` | telas em todos os temas e tamanhos |
 | `tests/lembretes_test.sh` | regras do banco dos lembretes, em Postgres local |
