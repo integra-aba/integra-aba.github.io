@@ -71,6 +71,15 @@ async def main():
     await J("(()=>{const i=get('gcnovo1');i.allday=false;i.start='08:00';i.end='09:00';put(i)})()");await sync(p)
     ok('editar no app muda no Google',E['novo1']['start'].get('dateTime')==add(3)+'T08:00:00' and 'date' not in E['novo1']['start'],E['novo1']);ok('título do Google preservado',E['novo1']['summary']=='Dentista')
     await J(f"(()=>{{const i=get('ev1');i.skip=['{add(7)}'];put(i)}})()");await sync(p);ok('pular um dia',f"T090000" in by('ev1')['recurrence'][1] and add(7).replace('-','') in by('ev1')['recurrence'][1],by('ev1'))
+    # mudar só um dia / este e os próximos numa repetição que veio do Google
+    g.put(cal,{'id':'serie9','status':'confirmed','summary':'Yoga','start':{'dateTime':add(1)+'T07:00:00-03:00','timeZone':'America/Sao_Paulo'},'end':{'dateTime':add(1)+'T08:00:00-03:00','timeZone':'America/Sao_Paulo'},'recurrence':['RRULE:FREQ=WEEKLY']});await sync(p);N=set(E)
+    await J(f"(()=>{{const i=get('gcserie9'),o='{add(8)}';evApply(i,o,evPlan(i,o,{{date:'{add(9)}',start:'10:00',end:'11:00'}},'um'))}})()");await sync(p);nv=[E[k] for k in set(E)-N]
+    ok('só um dia: some da repetição no Google',add(8).replace('-','') in ''.join(E['serie9']['recurrence'][1:]),E['serie9']);ok('só um dia: vira outro compromisso',len(nv)==1 and nv[0]['start']['dateTime']==add(9)+'T10:00:00' and not nv[0].get('recurrence'),nv);N=set(E)
+    await J(f"(()=>{{const i=get('gcserie9'),o='{add(15)}';evApply(i,o,evPlan(i,o,{{date:'{add(16)}',start:'06:00',end:'07:00'}},'prox'))}})()");await sync(p);nv=[E[k] for k in set(E)-N]
+    ok('próximos: a repetição antiga termina antes','UNTIL='+add(15).replace('-','') in E['serie9']['recurrence'][0] and E['serie9']['start']['dateTime'].startswith(add(1)),E['serie9']);ok('próximos: repetição nova separada',len(nv)==1 and nv[0]['start']['dateTime']==add(16)+'T06:00:00' and nv[0]['recurrence'][0]=='RRULE:FREQ=WEEKLY',nv)
+    k0=await J("all('event').length");n0=g.n;await sync(p);await sync(p);ok('depois da troca nada se repete',await J("all('event').length")==k0 and g.n==n0,g.log[-6:])
+    for x in [k for k in E if k=='serie9' or k in {y['id'] for y in E.values() if y.get('summary')=='Yoga'}]:E[x]['status']='cancelled';g.stamp(E[x])
+    await sync(p)
     await J("del('gcnovo1')");await sync(p);ok('excluir no app exclui no Google',E['novo1']['status']=='cancelled')
     await J("(()=>{const i=S.items.get('gcnovo1');delete i.deleted;put(i)})()");await sync(p);ok('restaurar da lixeira volta ao Google',E['novo1']['status']=='confirmed')
     # exceções

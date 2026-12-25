@@ -8,7 +8,10 @@ O agente pega o primeiro item aberto, faz inteiro, testa, publica e marca FEITO 
 3. Aceite dos termos: FEITO (v93, 22/12/2026)
    - Decidido em 22/12/2026: o app é experimental. Não precisa de empresa ou nome de responsável nos termos, nem de revisão de advogado. Não levantar de novo.
 4. Formulário de sugestões dentro do app: FEITO (v94, 23/12/2026)
-5. Feriados nacionais na agenda; botão "Remarcar"; alterar só um dia de um compromisso repetido (ABERTO)
+5. Feriados nacionais na agenda; botão "Remarcar"; alterar só um dia de um compromisso repetido: FEITO (v95, 25/12/2026)
+6. Feriados do estado e da cidade: cadastrar os próprios em Ajustes (só data e nome) (ABERTO)
+7. Agenda: filtros por tipo e por paciente (ABERTO)
+8. Exportar a frequência do mês em planilha (o PDF já existe) (ABERTO)
 
 Precisa do dono do app antes de começar: criptografar os dados guardados no aparelho, verificação em duas etapas, plano pago do Supabase, verificação do Google.
 
@@ -30,11 +33,11 @@ Ideias combinadas para fazer depois. Quando uma for feita, ela sai desta lista.
 ## Agenda (aguardando conversa com a Kauane sobre o formato)
 - Visão semanal e diária com grade de horários.
 - Status do atendimento (realizado, falta, desmarcado, reposição) e frequência do mês por paciente.
-- Alterar só um dia de um compromisso repetido.
+- Alterar só um dia de um compromisso repetido: FEITO (v95).
 - Aviso de conflito de horário: FEITO.
-- Botão "Remarcar".
+- Botão "Remarcar": FEITO (v95).
 - Filtros por tipo e por paciente.
-- Feriados nacionais.
+- Feriados nacionais: FEITO (v95).
 - Exportar a frequência do mês (PDF ou planilha).
 - Perguntas para ela:
   - vê melhor por semana ou por dia;

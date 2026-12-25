@@ -1,5 +1,13 @@
 # O que mudou para quem usa
 
+## Versão 95 (25/12/2026)
+- Compromisso que se repete: ao salvar uma mudança, o app pergunta se ela vale só para este dia, para este e os próximos ou para todos os dias. A janela abre no dia tocado, e não mais no primeiro dia da repetição.
+- Botão “Remarcar” no compromisso, no menu de tocar e segurar e no atendimento marcado como falta ou cancelado. A falta continua no histórico e a nova data entra separada.
+- A presença já marcada não se perde ao mudar dia ou repetição. Quando a mudança deixaria uma presença sem o dia dela, o app não oferece a opção.
+- Feriados nacionais, Carnaval e Corpus Christi aparecem na agenda, no Início e ao escolher a data de um compromisso.
+- Horário de atendimento marcado como falta ou cancelado não conta mais como conflito.
+- Correções: a agenda exportada (.ics) não traz mais os dias excluídos de uma repetição; mover parte de uma repetição que veio do Google Agenda não confunde mais as duas; “Salvar no Google Agenda” em um compromisso novo não cria mais um segundo igual ao salvar.
+
 ## Versão 94 (23/12/2026)
 - Formulário “Dar uma sugestão” em Ajustes, em Ajuda e suporte. Com conta, o texto vai direto pelo app (até 5 por dia). Sem conta, segue para o WhatsApp ou o e-mail do suporte já preenchido.
 - O app avisa antes de enviar se o texto parecer ter o nome de um paciente.

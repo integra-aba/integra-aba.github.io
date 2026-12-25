@@ -375,6 +375,12 @@ textarea.in{min-height:90px;resize:vertical}
 .day.sel{border-color:var(--pri)}
 .day .n{font-size:13px;font-weight:600;width:24px;height:24px;border-radius:99px;display:grid;place-items:center}
 .ev{font-size:11.5px;border-radius:5px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.hl{font-size:11px;line-height:1.25;font-weight:600;color:var(--hol);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hl.fac{color:var(--hof)}
+.day.hol:not(.tod):not(.out) .n{color:var(--hol)}.day.hof:not(.tod):not(.out) .n{color:var(--hof)}.wkd .hl{display:block;margin-top:2px}@media (max-width:640px){.day .hl{display:none}}
+#dayH .hl,.hlp{font-size:14px;white-space:normal;margin:0 0 8px}.hlp{margin:8px 0 0}
+:root{--hol:#B42318;--hof:#92400E}.dark{--hol:#FCA5A5;--hof:#FCD34D}
+.evw{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.evw>span{flex:1 1 200px}
+.scop{display:grid;gap:10px}.scop button{display:block;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}.scop button:hover{border-color:var(--pri)}.scop small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
 .agwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}
 .evrow{display:flex;flex-wrap:wrap;gap:12px;padding:11px 10px;border-radius:10px;cursor:pointer;border-left:5px solid}.evrow>.sp{flex:1 1 160px}
 .evrow:hover{background:var(--soft)}
@@ -883,6 +889,49 @@ function occursOn(ev,ds){
   if(r==='monthly')return d.getDate()===d0.getDate();
   return false;
 }
+/* feriados nacionais (Leis 662/1949, 6.802/1980, 10.607/2002 e 14.759/2023) e pontos facultativos mais comuns. Calculados, sem internet. */
+const HOLC={};
+function holOf(ds){const y=+ds.slice(0,4);if(!HOLC[y]){
+    const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),q=h+l-7*m+114;
+    const P=y+'-'+pad(Math.floor(q/31))+'-'+pad(q%31+1),H=HOLC[y]={}; /* P = domingo de Páscoa */
+    H[addDays(P,-48)]=H[addDays(P,-47)]={n:'Carnaval',f:true};H[addDays(P,60)]={n:'Corpus Christi',f:true};H[addDays(P,-2)]={n:'Paixão de Cristo'};
+    [['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência do Brasil'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],...(y>=2024?[['11-20','Consciência Negra']]:[]),['12-25','Natal']].forEach(([d,n])=>H[y+'-'+d]={n})}
+  return HOLC[y][ds]||null}
+const holTxt=h=>(h.f?'Ponto facultativo: ':'Feriado nacional: ')+h.n;
+const holCls=ds=>{const h=holOf(ds);return h?(h.f?' hof':' hol'):''};
+const holTag=(ds,full)=>{const h=holOf(ds);return h?`<div class="hl${h.f?' fac':''}" title="${esc(holTxt(h))}">${esc(full?holTxt(h):h.n)}</div>`:''};
+/* aviso embaixo do campo de data de uma janela */
+function holHint(box){const i=$('[name=date]',box),p=$('.hlp',box),f=()=>{const h=i.value&&holOf(i.value);p.hidden=!h;p.classList.toggle('fac',!!(h&&h.f));p.textContent=h?holTxt(h)+'.':''};i.addEventListener('change',f);i.addEventListener('input',f);f()}
+
+/* mudar um compromisso. Nada é gravado até evApply, para dar para conferir conflito antes.
+   how: 'um' (só este dia), 'prox' (este e os próximos), 'todos', 'novo' (o dia original fica como está e nasce outro).
+   d: campos novos; d.date é o dia novo desta ocorrência (occ). */
+const evRec=e=>!!(e&&e.rep&&e.rep!=='none');
+const dayDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+/* a cópia é outro compromisso: não pode levar o endereço do original no Google */
+function evCopy(it,o){const n=Object.assign(JSON.parse(JSON.stringify(it)),{id:uid(),skip:[],st:{}},o);['updated','created','gid','gx','gro','ginst','gexp','gnone'].forEach(k=>delete n[k]);return n}
+/* presença já marcada não vai para um dia que ainda não chegou: o original fica no histórico */
+const evHow=(it,occ,to,how)=>how==='um'&&(it.st||{})[occ]&&to!==occ&&to>todayS()?'novo':how;
+function evPlan(it,occ,d,how){const o=JSON.parse(JSON.stringify(it)),dd=dayDiff(occ,d.date),st=it.st||{},rec=evRec(it)&&!it.gro;
+  if(how==='novo')return{how,main:evCopy(it,Object.assign({},d,rec?{rep:'none',until:''}:{}))};
+  if(!rec){Object.assign(o,d);if(dd&&st[occ]){delete o.st[occ];o.st[d.date]=st[occ]}return{how,main:o,same:true}}
+  if(how==='um'){o.skip=[...new Set([...(it.skip||[]),occ])];if(st[occ])delete o.st[occ];return{how,base:o,main:evCopy(it,Object.assign({},d,{rep:'none',until:'',st:st[occ]?{[d.date]:st[occ]}:{}}))}}
+  const all_=how==='todos'||occ===it.date,from=all_?'':occ,until=d.until!==undefined?d.until:it.until?addDays(it.until,dd):'';
+  const skip=(it.skip||[]).filter(k=>k>=from).map(k=>addDays(k,dd)),ns={};Object.keys(st).forEach(k=>{if(k>=from)ns[addDays(k,dd)]=st[k]});
+  if(all_){Object.assign(o,d,{date:d.rep==='none'?d.date:addDays(it.date,dd),until,skip,st:ns});if(dd)delete o.gx;return{how:'todos',main:o,same:true}}
+  o.until=addDays(occ,-1);Object.keys(st).forEach(k=>{if(k>=occ)delete o.st[k]});
+  return{how,base:o,main:evCopy(it,Object.assign({},d,{until,skip,st:ns}))}}
+/* a mudança deixaria presença marcada sem o dia dela, ou a repetição acabaria antes de começar */
+function evBad(it,occ,p){if(p.how!=='prox'&&p.how!=='todos')return false;const n=p.main,dd=p.base?dayDiff(occ,n.date):evRec(n)?dayDiff(it.date,n.date):dayDiff(occ,n.date);
+  if(evRec(n)&&n.until&&n.until<n.date)return true;
+  return Object.keys(it.st||{}).some(k=>{if(!it.st[k]||!occursOn(it,k))return false;if(k<occ){if(p.base)return false;if(dd||(n.rep||'none')!==it.rep)return true}
+    const z=addDays(k,dd);return!occursOn(n,z)||(dd!==0&&z>todayS())})}
+function evApply(it,occ,p){const n=p.main;
+  if(p.same){if(!n.gx)delete it.gx;Object.assign(it,n);put(it);return it}
+  if(p.base){Object.assign(it,p.base);put(it);
+    /* registro de supervisão já feito acompanha o dia que mudou de compromisso */
+    if(p.how==='um'?n.date===occ:dayDiff(occ,n.date)===0)all('superv').forEach(s=>{if(s.ev===it.id&&(p.how==='um'?s.date===occ:s.date>=occ)){s.ev=n.id;put(s)}})}
+  put(n);return n}
 function itemsOn(ds){
   const out=[];
   all('event').forEach(e=>{if(occursOn(e,ds))out.push({k:'ev',it:e,time:e.allday?'':e.start||'',ds})});
@@ -961,7 +1010,8 @@ function icsFor(list){
       'SUMMARY:'+e((isTask?'Tarefa: ':'')+it.title));
     if(it.place)L.push('LOCATION:'+e(it.place));
     if(it.notes||it.people)L.push('DESCRIPTION:'+e([it.people?'Participantes: '+it.people:'',it.notes||''].filter(Boolean).join('\n')));
-    const rr=!isTask&&rrule(it);if(rr)L.push('RRULE:'+rr);
+    const rr=!isTask&&rrule(it);if(rr){L.push('RRULE:'+rr);const sk=[...new Set(it.skip||[])].filter(d=>occursOn(Object.assign({},it,{skip:[]}),d)).sort();
+      if(sk.length)L.push(t.allday?'EXDATE;VALUE=DATE:'+sk.map(d=>gdt(d)).join(','):'EXDATE;TZID=America/Sao_Paulo:'+sk.map(d=>gdt(d,it.start)).join(','))}
     if(it.remind!==''&&it.remind!=null){const m=Number(it.remind);
       L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(it.title),'TRIGGER:-PT'+m+'M','END:VALARM');
       L.push('BEGIN:VALARM','ACTION:EMAIL','SUMMARY:'+e('Lembrete: '+it.title),'DESCRIPTION:'+e(it.title),'TRIGGER:-PT'+m+'M','END:VALARM')}
@@ -1027,7 +1077,7 @@ function homeCompleto(m){
   const plural=(n,w)=>n+' '+(n>1?(w==='reunião'?'reuniões':w.endsWith('l')?w.slice(0,-1)+'is':w+'s'):w);
   const partes=Object.entries(cnt).map(([w,n])=>plural(n,w));
   const tHoje=hoje.filter(o=>o.k==='task'&&!o.it.done).length;if(tHoje)partes.push(tHoje+' tarefa'+(tHoje>1?'s':''));
-  const resumo=partes.length?'Hoje você tem '+partes.slice(0,-1).join(', ')+(partes.length>1?' e ':'')+partes[partes.length-1]+'.':'Nada marcado para hoje.';
+  const resumo=(partes.length?'Hoje você tem '+partes.slice(0,-1).join(', ')+(partes.length>1?' e ':'')+partes[partes.length-1]+'.':'Nada marcado para hoje.')+(holOf(t)?' '+holTxt(holOf(t))+'.':'');
   const banners=bkCard(c)+setupCard(c);
   const stat=(k,n,l,sub,go2,warn)=>`<div class="stat clk" data-go="${go2}"><span class="si${warn?' w':''}">${ico(k,20)}</span><div><div class="sn">${n}</div><div class="sl2">${l}</div>${sub?`<div class="ss${warn?' w':''}">${sub}</div>`:''}</div></div>`;
   // próximos 7 dias
@@ -1220,20 +1270,20 @@ VIEWS.agenda=(m)=>{if(agMode()!=='mes')return agTimeline(m);
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=ymd(d);
     if(i>=35&&d.getMonth()!==AG.m)break;
     const its=itemsOn(ds);
-    cells+=`<div class="day${d.getMonth()!==AG.m?' out':''}${ds===t?' tod':''}${ds===AG.sel?' sel':''}" data-d="${ds}"><div class="n">${d.getDate()}</div>${its.slice(0,3).map(o=>`<div class="ev" style="background:${colorOf(o)}">${o.time?esc(o.time)+' ':''}${esc(o.it.title)}</div>`).join('')}${its.length>3?`<div class="mut" style="font-size:11px">+${its.length-3}</div>`:''}</div>`}
+    cells+=`<div class="day${d.getMonth()!==AG.m?' out':''}${ds===t?' tod':''}${ds===AG.sel?' sel':''}${holCls(ds)}" data-d="${ds}"><div class="n">${d.getDate()}</div>${holTag(ds)}${its.slice(0,3).map(o=>`<div class="ev" style="background:${colorOf(o)}">${o.time?esc(o.time)+' ':''}${esc(o.it.title)}</div>`).join('')}${its.length>3?`<div class="mut" style="font-size:11px">+${its.length-3}</div>`:''}</div>`}
   m.innerHTML=`<div class="top"><h1>Agenda</h1>${agModes()}
     <button class="btn" id="agP">‹</button><b style="min-width:150px;text-align:center">${MESES[AG.m][0].toUpperCase()+MESES[AG.m].slice(1)} ${AG.y}</b><button class="btn" id="agN">›</button>
     <button class="btn" id="agT">Hoje</button><button class="btn p" id="agNew"><svg class="i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Novo</button></div>
   <div class="agwrap">
     <div class="card" style="padding:10px"><div class="cal">${DSEM.map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
       <div class="row wrap" style="margin-top:10px;gap:12px">${Object.values(TYPES).map(x=>`<span class="sm-t mut"><span class="dot" style="display:inline-block;background:${x.c}"></span> ${x.n}</span>`).join('')}<span class="sm-t mut"><span class="dot" style="display:inline-block;background:${TASKC}"></span> Tarefa</span></div></div>
-    <div class="card"><h2 id="dayT"></h2><div id="dayL"></div>
+    <div class="card"><h2 id="dayT"></h2><div id="dayH"></div><div id="dayL"></div>
       <div class="row wrap" style="margin-top:12px"><button class="btn g sm" id="dNew"><svg class="i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Compromisso neste dia</button><button class="btn sm" id="dTask"><svg class="i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Tarefa neste dia</button></div>
       <hr style="border:0;border-top:1px solid var(--ln);margin:16px 0">
       <button class="btn sm" id="agIcs"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Exportar agenda (.ics)</button>
       <p class="mut sm-t" style="margin:8px 0 0">Para receber avisos no seu próprio celular ou e-mail, abra um compromisso e toque em “Salvar no Google Agenda”. As ATs marcadas no compromisso recebem lembrete por e-mail automaticamente.</p></div>
   </div>`;
-  const dayPanel=()=>{const its=itemsOn(AG.sel);$('#dayT').textContent=fmtLong(AG.sel).replace(/^./,c=>c.toUpperCase());
+  const dayPanel=()=>{const its=itemsOn(AG.sel);$('#dayT').textContent=fmtLong(AG.sel).replace(/^./,c=>c.toUpperCase());$('#dayH').innerHTML=holTag(AG.sel,true);
     const L=$('#dayL');L.innerHTML=its.length?'':'<div class="empty">Dia livre.</div>';its.forEach(o=>L.appendChild(occRow(o,()=>render())))};
   dayPanel();bindAgModes(m);
   $$('.day',m).forEach(d=>d.onclick=()=>{AG.sel=d.dataset.d;$$('.day.sel',m).forEach(x=>x.classList.remove('sel'));d.classList.add('sel');dayPanel();
@@ -1270,7 +1320,7 @@ function agTimeline(m){const days=agDays(),t=todayS(),PX=48,mob=window.innerWidt
   m.innerHTML=`<div class="top"><h1>Agenda</h1>${agModes()}<div class="row" style="gap:6px;align-items:center"><button class="btn sm" id="agP" aria-label="Anterior">‹</button><b class="agttl">${esc(title)}</b><button class="btn sm" id="agN" aria-label="Próximo">›</button></div><button class="btn" id="agT">Hoje</button><button class="btn p" id="agNew">${ico('plus',15)} Novo</button></div>
    <div class="row wrap aglg"><span class="sm-t mut">Cor por:</span><button class="chip${agColor()==='tipo'?' on':''}" data-agc="tipo">Tipo</button><button class="chip${agColor()==='paciente'?' on':''}" data-agc="paciente">Paciente</button><span class="aglgi">${legend}</span></div>
    <div class="wk" style="--n:${days.length};--px:${PX}px">
-    <div class="wkh"><div></div>${days.map(ds=>{const d=parseD(ds);return `<button class="wkd${ds===t?' tod':''}" data-wd="${ds}">${DS[d.getDay()]} ${d.getDate()}${ds===t?' <span class="wkhoje">hoje</span>':''}</button>`}).join('')}</div>
+    <div class="wkh"><div></div>${days.map(ds=>{const d=parseD(ds);return `<button class="wkd${ds===t?' tod':''}" data-wd="${ds}">${DS[d.getDay()]} ${d.getDate()}${ds===t?' <span class="wkhoje">hoje</span>':''}${holTag(ds,days.length===1).replace(/^<div/,'<span').replace(/div>$/,'span>')}</button>`}).join('')}</div>
     ${hasTop?`<div class="wkt"><div class="wkl">Dia todo</div>${per.map(d=>`<div class="wktc">${d.top.map(o=>`<button class="wkchip" data-oid="${o.it.id}" data-ods="${d.ds}" style="background:${agColorOf(o)}">${o.time?esc(o.time)+' ':''}${esc(o.it.title)}</button>`).join('')}</div>`).join('')}</div>`:''}
     <div class="wkb"><div class="wkhrs">${Array.from({length:H1-H0},(_,i)=>`<div>${pad(H0+i)}:00</div>`).join('')}</div>
     ${per.map(d=>{const we=[0,6].includes(parseD(d.ds).getDay());return `<div class="wkc${we?' we':''}" data-col="${d.ds}" style="height:${(H1-H0)*PX}px">
@@ -1303,31 +1353,66 @@ function agTimeline(m){const days=agDays(),t=todayS(),PX=48,mob=window.innerWidt
       if(!S.to||(S.to.ds===S.ds&&S.to.s===hm(S.it.start)))return;agMove(S.it,S.ds,S.to.ds,S.to.s,S.dur)};
     el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)});
 }
-function agMove(it,fromDs,toDs,s,dur){const start=hmS(s),endT=hmS(Math.min(1439,s+dur)),rec=it.rep&&it.rep!=='none';
-  const done=x=>{const C=evConflicts(x);render();toast(C.length?`Movido para ${fmtD(toDs)} às ${start}. Atenção: conflito de horário (${C[0].why.join(', ')}).`:`Movido para ${fmtD(toDs)} às ${start}.`,C.length?7000:3200)};
-  if(!rec){it.date=toDs;it.start=start;it.end=endT;if(it.st&&it.st[fromDs]&&fromDs!==toDs){it.st[toDs]=it.st[fromDs];delete it.st[fromDs]}put(it);scheduleRemindersSoon();return done(it)}
+const evLostMsg='Há presenças marcadas que ficariam sem o dia delas. Escolha “Só este dia” ou abra um dia mais recente.';
+function agMove(it,fromDs,toDs,s,dur){const start=hmS(s),d={date:toDs,start,end:hmS(Math.min(1439,s+dur))};
+  const run=how=>{const p=evPlan(it,fromDs,d,evHow(it,fromDs,toDs,how));if(evBad(it,fromDs,p)){toast(evLostMsg,7000);return false}
+    const kept=p.how==='novo'?` O dia ${fmtD(fromDs)} continua marcado como ${EST[it.st[fromDs]][0]}.`:'',x=evApply(it,fromDs,p),C=evConflicts(x);scheduleRemindersSoon();render();
+    toast(`Movido para ${fmtD(toDs)} às ${start}.`+kept+(C.length?` Atenção: conflito de horário (${C[0].why.join(', ')}).`:''),C.length||kept?7000:3200)};
+  if(!evRec(it))return run('um');
   modal('Mover compromisso que se repete',`<p>Mover <b>${esc(it.title)}</b> de ${esc(fmtD(fromDs))} ${esc(it.start)} para <b>${esc(fmtD(toDs))} às ${start}</b>.</p><p class="sm-t mut">"Este e os próximos" mantém os dias anteriores como estão.</p>`,
-    [{label:'Cancelar'},{label:'Só este dia',fn:()=>{it.skip=[...(it.skip||[]),fromDs];const st=(it.st||{})[fromDs];put(it);const n=Object.assign({},it,{id:uid(),date:toDs,start,end:endT,rep:'none',until:'',skip:[],st:st?{[toDs]:st}:{}});delete n.updated;put(n);scheduleRemindersSoon();done(n)}},
-     {label:'Este e os próximos',cls:'p',fn:()=>{const dd=Math.round((parseD(toDs)-parseD(fromDs))/864e5);
-       if(fromDs===it.date){const nd=parseD(it.date);nd.setDate(nd.getDate()+dd);it.date=ymd(nd);it.start=start;it.end=endT;put(it);scheduleRemindersSoon();return done(it)}
-       const prev=parseD(fromDs);prev.setDate(prev.getDate()-1);const oldUntil=it.until;it.until=ymd(prev);put(it);
-       let u='';if(oldUntil){const x=parseD(oldUntil);x.setDate(x.getDate()+dd);u=ymd(x)}
-       const st={};Object.entries(it.st||{}).forEach(([k,v])=>{if(k>=fromDs){const x=parseD(k);x.setDate(x.getDate()+dd);st[ymd(x)]=v}});
-       const n=Object.assign({},it,{id:uid(),date:toDs,start,end:endT,until:u,skip:(it.skip||[]).filter(k=>k>=fromDs).map(k=>{const x=parseD(k);x.setDate(x.getDate()+dd);return ymd(x)}),st});delete n.updated;put(n);scheduleRemindersSoon();done(n)}}])}
+    [{label:'Cancelar'},{label:'Só este dia',fn:()=>run('um')},{label:'Este e os próximos',cls:'p',fn:()=>run('prox')}])}
+/* confere conflito do que vai ser gravado; back volta para a janela de antes */
+function evCheck(p,save,back,label='Salvar mesmo assim'){const C=evConflicts(p.main,p.base);if(!C.length)return save();
+  modal('Conflito de agenda',`<p>Este horário bate com ${C.length===1?'outro compromisso':C.length+' compromissos'}:</p>
+    ${C.slice(0,6).map(c=>`<div class="card" style="padding:10px 12px;margin:6px 0;box-shadow:none;border-left:4px solid var(--red)"><b>${esc(c.o.title)}</b><div class="sm-t mut">${esc(fmtD(c.ds))}${c.o.allday?' · dia inteiro':' · '+esc(c.o.start||'')+(c.o.end?'–'+esc(c.o.end):'')}</div><div class="sm-t" style="color:var(--red)">${esc(c.why.join(' · '))}</div></div>`).join('')}
+    ${C.length>6?`<p class="sm-t mut">e mais ${C.length-6}…</p>`:''}`,
+    [{label:'Voltar e ajustar',fn:()=>{back();return false}},{label,cls:'p',fn:save}])}
+const evQuando=(it,ds)=>fmtLong(ds)+(it.allday||!it.start?'':' às '+it.start);
+/* ---- remarcar: só dia e horário, sem abrir o cadastro inteiro ---- */
+function remarcar(it,occ,after,pre){occ=occ||it.date;const rec=evRec(it),st=(it.st||{})[occ],off=st==='falta'||st==='cancelado',ad=!!it.allday||!it.start,e=pre||{date:occ,start:it.start,end:it.end,how:'um'};
+  modal('Remarcar',`<p style="margin-top:0"><b>${esc(it.title)}</b><br><span class="mut">Marcado para ${esc(evQuando(it,occ))}</span></p>
+    <div class="${ad?'':'three'}"><div><label class="f">Novo dia</label><input class="in" type="date" name="date" value="${esc(e.date)}"></div>
+    ${ad?'':`<div><label class="f">Início</label><input class="in" type="time" name="start" value="${esc(e.start||'')}"></div><div><label class="f">Fim</label><input class="in" type="time" name="end" value="${esc(e.end||'')}"></div>`}</div>
+    <div class="hl hlp" hidden></div>
+    ${rec&&!off?`<label class="f">O que remarcar</label><label class="row" style="padding:6px 0"><input type="radio" name="how" value="um"${e.how==='prox'?'':' checked'} style="width:20px;height:20px"> Só este dia</label><label class="row" style="padding:6px 0"><input type="radio" name="how" value="prox"${e.how==='prox'?' checked':''} style="width:20px;height:20px"> Este e os próximos</label>`:''}
+    <div class="info" id="reK" style="margin-top:12px" hidden></div>`,
+    [{label:'Cancelar'},{label:'Remarcar',cls:'p',fn:box=>{const d={date:val(box,'date')};if(!d.date){toast('Escolha o novo dia.');return false}
+      if(!ad){d.start=val(box,'start');d.end=val(box,'end');if(!d.start){toast('Coloque o horário de início.');return false}if(d.end&&d.end<=d.start)d.end=''}
+      if(d.date===occ&&(ad||(d.start===it.start&&d.end===(it.end||'')))){toast('Escolha outro dia ou outro horário.');return false}
+      const how=box.querySelector('[name=how]:checked')?.value||'um',p=evPlan(it,occ,d,off?'novo':evHow(it,occ,d.date,how));
+      if(evBad(it,occ,p)){toast(evLostMsg,7000);return false}
+      evCheck(p,()=>{const x=evApply(it,occ,p);scheduleRemindersSoon();closeModal();after?after():render();
+        toast(`Remarcado para ${fmtD(d.date)}${ad?'':' às '+d.start}.`+(p.how==='novo'?` O dia ${fmtD(occ)} continua marcado como ${EST[st][0]}.`:''),p.how==='novo'?6000:3200)},()=>remarcar(it,occ,after,Object.assign({how},d)),'Remarcar mesmo assim');return false}}],
+    box=>{holHint(box);const D=$('[name=date]',box),S_=$('[name=start]',box),E_=$('[name=end]',box),K=$('#reK',box);
+      const upd=()=>{const how=box.querySelector('[name=how]:checked')?.value||'um',keep=st&&(off||(how==='um'&&D.value>todayS()));K.hidden=!keep;
+        if(keep)K.innerHTML=`O dia ${fmtD(occ)} continua marcado como <b>${EST[st][0]}</b>. A nova data entra como um compromisso separado.`+(off&&it.kind==='atendimento'?' Depois de atender, marque como <b>Reposição</b>.':'')};
+      D.addEventListener('change',upd);$$('[name=how]',box).forEach(r=>r.addEventListener('change',upd));upd();
+      if(S_&&E_){const dur=it.end&&it.end>it.start?hm(it.end)-hm(it.start):60;S_.addEventListener('change',()=>{if(S_.value)E_.value=hmS(Math.min(1439,hm(S_.value)+dur))})}})}
+/* ---- salvar mudança em compromisso que se repete: perguntar o alcance ---- */
+function evScope(it,occ,d,save,back){const rule=(d.rep||'none')!==it.rep||(d.until||'')!==(it.until||''),fst=occ===it.date;
+  const L=[['um','Só este dia',`Muda apenas ${fmtD(occ)}. Os outros dias ficam como estão.`],['prox','Este e os próximos','Os dias anteriores ficam como estão.'],['todos','Todos os dias','Muda também os dias que já passaram.']]
+    .filter(([k])=>k==='um'?!rule:!(k==='prox'&&fst)).map(x=>[...x,evPlan(it,occ,d,evHow(it,occ,d.date,x[0]))]).filter(x=>!evBad(it,occ,x[3]));
+  modal('O que você quer mudar?',(L.length?`<p style="margin-top:0"><b>${esc(it.title)}</b> se repete.</p><div class="scop">${L.map(([k,n,t])=>`<button data-how="${k}"><b>${n}</b><small>${esc(t)}</small></button>`).join('')}</div>`
+      :'<p style="margin-top:0">Essa mudança na repetição não combina com as datas ou com as presenças já marcadas. Confira a data final, ou abra um dia mais recente deste compromisso e mude por lá.</p>'),
+    [{label:'Voltar',fn:()=>{back();return false}}],box=>$$('[data-how]',box).forEach(b=>b.onclick=()=>{const p=L.find(x=>x[0]===b.dataset.how)[3];evCheck(p,()=>save(p),back)}))}
 const scheduleRemindersSoon=()=>{try{typeof remSoon==='function'?remSoon():(typeof scheduleReminders==='function'&&scheduleReminders())}catch(e){}};
 const PATK=['atendimento','pais','supervisao'];
 function eventModal(ev,pre={},after){
-  const isNew=!ev;const e=Object.assign({},ev||{kind:pre.kind||'reuniao',date:pre.date||todayS(),start:'09:00',end:'10:00',remind:'30',rep:'none',patient:pre.patient||''},pre.draft||{});
+  const isNew=!ev,per=!isNew&&evRec(ev)&&!ev.gro;
+  /* aberto sem um dia escolhido (pela busca): usa o próximo dia da repetição */
+  if(per&&!pre.occ){let o=ev.date;for(let i=0,k=todayS();i<62;i++,k=addDays(k,1))if(occursOn(ev,k)){o=k;break}pre=Object.assign({},pre,{occ:o})}
+  const occ=per?pre.occ:isNew?'':ev.date,e=Object.assign({},ev||{kind:pre.kind||'reuniao',date:pre.date||todayS(),start:'09:00',end:'10:00',remind:'30',rep:'none',patient:pre.patient||''},per?{date:occ}:{},pre.draft||{});
   const pn=e.patient&&get(e.patient)?get(e.patient).nome:'';
   const rec=!isNew&&e.rep&&e.rep!=='none';const ATP=atPicker(e.ats);
   modal(isNew?'Novo compromisso':'Editar compromisso',`
-
+    ${isNew||ev.gro?'':`<div class="info evw"><span>${per?`<b>Dia ${esc(fmtD(occ))}</b>. Repete: ${esc((REPS.find(r=>r[0]===ev.rep)||REPS[0])[1].toLowerCase())}. Ao salvar, você escolhe se muda só este dia.`:'Só mudou o dia ou o horário?'}</span><button type="button" class="btn sm" id="evRe">${ico('repeat',15)} Remarcar</button></div>`}
     <label class="f">Tipo</label><select class="in" name="kind">${opts(Object.entries(TYPES).map(([k,v])=>[k,v.n]),e.kind)}</select>
     <div id="evPW" ${PATK.includes(e.kind)?'':'hidden'}><label class="f">Paciente</label><div class="acw"><input class="in" id="evPat" placeholder="Digite o nome do paciente" value="${esc(pn)}"></div><div class="plink" id="evPl"></div></div>
     <label class="f">Título</label><input class="in" name="title" value="${esc(e.title||'')}" placeholder="Ex.: Reunião de equipe, Atendimento – Lucas">
     <div class="three"><div><label class="f">Data</label><input class="in" type="date" name="date" value="${esc(e.date)}"></div>
       <div><label class="f">Início</label><input class="in" type="time" name="start" value="${esc(e.start||'')}"></div>
       <div><label class="f">Fim</label><input class="in" type="time" name="end" value="${esc(e.end||'')}"></div></div>
+    <div class="hl hlp" hidden></div>
     <label class="row" style="margin-top:10px"><input type="checkbox" name="allday" ${e.allday?'checked':''} style="width:20px;height:20px"> Dia inteiro</label>
     <div class="two"><div><label class="f">Repetir</label><select class="in" name="rep">${opts(REPS,e.rep)}</select></div>
       <div><label class="f">Repetir até (opcional)</label><input class="in" type="date" name="until" value="${esc(e.until||'')}"></div></div>
@@ -1340,18 +1425,21 @@ function eventModal(ev,pre={},after){
     ...(isNew?[]:[{label:'Excluir',cls:'d l',fn:()=>{
       if(rec&&pre.occ){modal('Excluir compromisso repetido',`<p>Excluir só o dia ${fmtD(pre.occ)} ou todos os dias?</p>`,[{label:'Cancelar'},{label:'Só este dia',fn:()=>{ev.skip=[...(ev.skip||[]),pre.occ];put(ev);after&&after()}},{label:'Todos',cls:'d',fn:()=>{del(ev.id);after&&after()}}]);return false}
       confirmM('Excluir este compromisso?',()=>{del(ev.id);after&&after()});return false}}]),
-    ...(gcC()?[]:[{label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Salvar no Google Agenda',cls:'g',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;put(it);after&&after();sendToGcal(it,false);return false}}]),
+    ...(gcC()?[]:[{label:'<svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Salvar no Google Agenda',cls:'g',fn:box=>{const d=readEv(box);if(!d)return false;d.ats=ATP.value();let it=ev;
+      if(isNew)it=put(Object.assign({id:uid(),type:'event'},d));
+      else if(!evSame(Object.assign({},ev,{date:occ}),d)){if(per){toast('Toque em Salvar antes de enviar ao Google.');return false}it=evApply(ev,occ,evPlan(ev,occ,d,evHow(ev,occ,d.date,'um')))}
+      after&&after();const direto=cfg().gcalDone;sendToGcal(it,false);return direto?undefined:false}}]),
     {label:'Cancelar'},
-    {label:'Salvar',cls:'p',fn:box=>{const it=readEv(box,ev||{});if(!it)return false;it.ats=ATP.value();
-      const C=evConflicts(it);if(C.length){const d=draftEv(box);d.patient=box.dataset.pid||'';d.ats=it.ats;const back=()=>setTimeout(()=>eventModal(ev,Object.assign({},pre,{draft:d}),after),0);
-        setTimeout(()=>modal('Conflito de agenda',`<p>Este horário bate com ${C.length===1?'outro compromisso':C.length+' compromissos'}:</p>
-          ${C.slice(0,6).map(c=>`<div class="card" style="padding:10px 12px;margin:6px 0;box-shadow:none;border-left:4px solid var(--red)"><b>${esc(c.o.title)}</b><div class="sm-t mut">${esc(fmtD(c.ds))}${c.o.allday?' · dia inteiro':' · '+esc(c.o.start||'')+(c.o.end?'–'+esc(c.o.end):'')}</div><div class="sm-t" style="color:var(--red)">${esc(c.why.join(' · '))}</div></div>`).join('')}
-          ${C.length>6?`<p class="sm-t mut">e mais ${C.length-6}…</p>`:''}`,
-          [{label:'Voltar e ajustar',fn:back},{label:'Salvar mesmo assim',cls:'p',fn:()=>saveIt()}]),0);
-        const saveIt=()=>{put(it);after&&after();doneMsg()};return}
-      put(it);after&&after();doneMsg();function doneMsg(){const W=it.ats.map(get).filter(Boolean);remSoon();toast(W.length?(syncing()?`Compromisso salvo. ${W.filter(a=>a.email).length} AT(s) recebem lembrete por e-mail no dia, às ${remHour()}h.`+(W.some(a=>!a.email)?' Falta e-mail de: '+W.filter(a=>!a.email).map(a=>a.nome).join(', ')+'.':''):'Compromisso salvo. Para mandar lembretes por e-mail às ATs, entre na conta na nuvem (Ajustes).'):'Compromisso salvo.',W.length?7000:3000)}}}
+    {label:'Salvar',cls:'p',fn:box=>{const d=readEv(box);if(!d)return false;d.ats=ATP.value();
+      const dr=draftEv(box);dr.patient=box.dataset.pid||'';dr.ats=d.ats;const back=()=>eventModal(ev,Object.assign({},pre,{draft:dr}),after);
+      const save=p=>{const kept=p.how==='novo'&&(ev.st||{})[occ],it=isNew?put(p.main):evApply(ev,occ,p);closeModal();after&&after();doneMsg(it,kept?` O dia ${fmtD(occ)} continua marcado como ${EST[kept][0]}.`:'')};
+      if(isNew){const p={main:Object.assign({id:uid(),type:'event'},d)};evCheck(p,()=>save(p),back);return false}
+      if(per&&evSame(Object.assign({},ev,{date:occ}),d)){toast('Compromisso salvo.');return}
+      if(per){evScope(ev,occ,d,save,back);return false}
+      const p=evPlan(ev,occ,d,evHow(ev,occ,d.date,'um'));evCheck(p,()=>save(p),back);return false;
+      function doneMsg(it,x){const W=(it.ats||[]).map(get).filter(Boolean);remSoon();toast((W.length?(syncing()?`Compromisso salvo. ${W.filter(a=>a.email).length} AT(s) recebem lembrete por e-mail no dia, às ${remHour()}h.`+(W.some(a=>!a.email)?' Falta e-mail de: '+W.filter(a=>!a.email).map(a=>a.nome).join(', ')+'.':''):'Compromisso salvo. Para mandar lembretes por e-mail às ATs, entre na conta na nuvem (Ajustes).'):'Compromisso salvo.')+x,W.length||x?7000:3000)}}}
   ],box=>{
-    box._ev=ev;box._pre=pre;box._after=after;ATP.mount(box);
+    box._ev=ev;box._pre=pre;box._after=after;ATP.mount(box);holHint(box);const re=$('#evRe',box);if(re)re.onclick=()=>remarcar(ev,occ,after);
     const pw=$('#evPW',box),pin=$('#evPat',box),ttl=$('[name=title]',box),kd=$('[name=kind]',box),pl=$('#evPl',box);
     box.dataset.pid=e.patient||'';
     const autoFor=(k,pid)=>{const pp=get(pid);return pp?(TYPES[k]||TYPES.outro).n+' – '+pp.nome:''};
@@ -1370,13 +1458,14 @@ function eventModal(ev,pre={},after){
     const st=$('[name=start]',box),en=$('[name=end]',box);st.addEventListener('change',()=>{if(!st.value)return;if(!en.value||en.value<=st.value){const[h,mm]=st.value.split(':').map(Number);en.value=pad(Math.min(h+1,23))+':'+pad(mm)}})});
 }
 function draftEv(box){const o={};['kind','title','date','start','end','allday','rep','until','remind','place','people','notes'].forEach(k=>o[k]=val(box,k));return o}
-function readEv(box,e){
-  const it=Object.assign(e.id?e:{id:uid(),type:'event'},{patient:PATK.includes(val(box,'kind'))?(box.dataset.pid||''):'',kind:val(box,'kind'),title:val(box,'title'),date:val(box,'date'),start:val(box,'start'),end:val(box,'end'),allday:val(box,'allday'),rep:val(box,'rep'),until:val(box,'until'),remind:val(box,'remind'),place:val(box,'place'),people:val(box,'people'),notes:val(box,'notes')});
+/* lê a janela sem mexer no compromisso guardado; null se faltar algo */
+function readEv(box){const it=draftEv(box);it.patient=PATK.includes(it.kind)?(box.dataset.pid||''):'';
   if(!it.title){toast('Dê um título.');return null}if(!it.date){toast('Escolha a data.');return null}
   if(!it.allday&&!it.start){toast('Coloque o horário de início ou marque “Dia inteiro”.');return null}
   if(!it.allday&&it.end&&it.end<=it.start)it.end='';
   return it;
 }
+const evSame=(a,b)=>['kind','title','date','start','end','rep','until','remind','place','people','notes','patient'].every(k=>String(a[k]??(k==='rep'?'none':''))===String(b[k]??''))&&!!a.allday===!!b.allday&&[...(a.ats||[])].sort().join()===[...(b.ats||[])].sort().join();
 
 /* =================== TAREFAS =================== */
 let TF={f:'pend',a:''};
@@ -3705,7 +3794,7 @@ function statusPill(o,after){const it=o.it;if(o.k!=='ev'||!PATK.includes(it.kind
   const st=(it.st||{})[o.ds],b=document.createElement('button');b.className='stp pres'+(st?' on':'');
   if(st){b.style.background=EST[st][1];b.textContent=EST[st][0]}else b.textContent='Marcar presença';
   b.onclick=e=>{e.stopPropagation();modal('Como foi este atendimento?',`<p class="mut sm-t" style="margin-top:0">${esc(it.title)} · ${esc(fmtD(o.ds))}</p><div class="stg">${Object.entries(EST).map(([k,[n,c]])=>`<button class="btn${st===k?' p':''}" data-st="${k}" style="border-left:6px solid ${c}">${n}</button>`).join('')}</div>`,
-    [...(st?[{label:'Limpar',fn:()=>{delete it.st[o.ds];put(it);after&&after()}}]:[]),{label:'Fechar'}],
+    [...(st?[{label:'Limpar',fn:()=>{delete it.st[o.ds];put(it);after&&after()}}]:[]),...(st==='falta'||st==='cancelado'?[{label:'Remarcar',cls:'g',fn:()=>{remarcar(it,o.ds,after);return false}}]:[]),{label:'Fechar'}],
     box=>$$('[data-st]',box).forEach(x=>x.onclick=()=>{it.st=it.st||{};it.st[o.ds]=x.dataset.st;put(it);closeModal();after&&after()}))};
   return b}
 
@@ -5582,12 +5671,12 @@ async function scheduleReminders(){if(!syncing()||!navigator.onLine)return;
 /* conflitos: mesmo paciente ou mesma AT em horários que se cruzam (olha as próximas 12 semanas dos repetidos) */
 const toMin=t=>{const[a,b]=(t||'0:0').split(':').map(Number);return a*60+b};
 function evRange(e){if(e.allday)return[0,1440];const s=toMin(e.start);return[s,e.end?toMin(e.end):s+60]}
-function evConflicts(it){const out=[],[s1,e1]=evRange(it),mine=new Set(it.ats||[]);
-  const others=all('event').filter(o=>!o.deleted&&o.id!==it.id&&((it.patient&&o.patient===it.patient)||(o.ats||[]).some(a=>mine.has(a))));
+function evConflicts(it,base){const out=[],[s1,e1]=evRange(it),mine=new Set(it.ats||[]);
+  const others=all('event').map(o=>base&&base.id===o.id?base:o).filter(o=>!o.deleted&&o.id!==it.id&&((it.patient&&o.patient===it.patient)||(o.ats||[]).some(a=>mine.has(a))));
   if(!others.length)return out;const d0=parseD(it.date),span=it.rep&&it.rep!=='none'?84:0;
   for(let i=0;i<=span&&out.length<20;i++){const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     if(!occursOn(it,ds))continue;
-    for(const o of others){if(!occursOn(o,ds))continue;const[s2,e2]=evRange(o);if(!(s1<e2&&s2<e1))continue;const why=[];
+    for(const o of others){if(!occursOn(o,ds)||['falta','cancelado'].includes((o.st||{})[ds]))continue;const[s2,e2]=evRange(o);if(!(s1<e2&&s2<e1))continue;const why=[];
       if(it.patient&&o.patient===it.patient)why.push('mesmo paciente: '+((get(it.patient)||{}).nome||''));
       const sh=(o.ats||[]).filter(a=>mine.has(a)).map(a=>(get(a)||{}).nome).filter(Boolean);if(sh.length)why.push((sh.length>1?'mesmas ATs: ':'mesma AT: ')+sh.join(', '));
       out.push({o,ds,why})}}
@@ -5605,11 +5694,13 @@ function ctxOpen(x,px,py){ctxClose();const{it,t,ds}=x,nome=itemLabel?itemLabel(i
   el.innerHTML=`<div class="ch">${esc(CTX_TYPES[it.type].replace(/^./,c=>c.toUpperCase()))}: ${esc(it.title||it.nome||it.name||nome||'')}</div>
     <button data-ca="open">${ico('folder',17)} Abrir</button>
     ${it.type==='task'?`<button data-ca="done">${ico('check',17)} ${it.done?'Marcar como pendente':'Marcar como feita'}</button>`:''}
+    ${it.type==='event'&&!it.gro?`<button data-ca="re">${ico('repeat',17)} Remarcar</button>`:''}
     ${rep?`<button data-ca="del1" class="d">${ico('trash',17)} Excluir só este dia</button><button data-ca="delall" class="d">${ico('trash',17)} Excluir todos os dias</button>`:`<button data-ca="del" class="d">${ico('trash',17)} Excluir</button>`}`;
   document.body.appendChild(el);const W=el.offsetWidth,H=el.offsetHeight;el.style.left=Math.max(8,Math.min(px,innerWidth-W-8))+'px';el.style.top=Math.max(8,Math.min(py,innerHeight-H-8))+'px';
   const nm=it.title||it.nome||it.name||'este item';
   el.onclick=ev=>{const a=ev.target.closest('[data-ca]');if(!a)return;ctxClose();const k=a.dataset.ca;
     if(k==='open'){t.click();return}
+    if(k==='re'){remarcar(it,ds,()=>render());return}
     if(k==='done'){it.done=!it.done;put(it);render();return}
     if(k==='del1'){it.skip=[...(it.skip||[]),ds];put(it);toast('Excluído só o dia '+fmtD(ds)+'.');render();return}
     const msg=it.type==='patient'?`Excluir o cadastro de ${nm}? Os relatórios e supervisões continuam salvos, só ficam sem paciente.`:`Excluir ${CTX_TYPES[it.type]} “${nm}”${k==='delall'?' (todos os dias)':''}? Ele vai para a lixeira em Ajustes e pode ser restaurado.`;
@@ -5678,9 +5769,12 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=94;let UPD=null;
+const APP_VER=95;let UPD=null;
 /* novidades de cada versão, em linguagem simples (a mais nova primeiro). Toda versão com mudança visível entra aqui. */
 const NEWS=[
+  {v:95,t:[['Mudar só um dia','Em um compromisso que se repete, dá para mudar o horário, a sala ou a AT de um dia só. Ao salvar, o app pergunta o que você quer mudar.'],
+    ['Botão Remarcar','Abra o compromisso, ou toque e segure nele, e escolha Remarcar. Faltas e cancelamentos continuam no histórico.'],
+    ['Feriados na agenda','A agenda mostra os feriados nacionais, o Carnaval e o Corpus Christi. Feriados do estado e da cidade não aparecem.']]},
   {v:94,t:[['Dê sua sugestão','Em Ajustes, em Ajuda e suporte, toque em “Dar uma sugestão” e escreva o que deixaria o app melhor. O texto vai com a sua conta para quem cuida do app.']]},
   {v:93,t:[['Lembrete de cópia de segurança','Quando a última cópia ficar antiga, o Início avisa. Você escolhe o prazo em Ajustes, em Cópia de segurança.'],
     ['Cópia com os seus arquivos','Ao fazer a cópia, dá para incluir os PDFs e vídeos de Estudar, que ficam só no aparelho.'],
@@ -5816,6 +5910,13 @@ const TIPS=[
   ['#modal [name=remind]','Receba um lembrete','O aviso aparece neste aparelho antes da hora. Para funcionar, os avisos precisam estar ativados em Ajustes.'],
   ['#evAtM','Avise a AT','Toque no nome da AT para incluí-la. Se ela tiver e-mail cadastrado, recebe um lembrete no dia do compromisso.'],
   ['#modal .acts .p','Salve','Pronto: o compromisso vai para a agenda e para o Início.']]},
+ {k:'remarcar',ic:'agenda',t:'Remarcar',on:()=>mTit('Remarcar'),s:[
+  ['#modal [name=date]','Escolha o novo dia','Mude o dia, o horário ou os dois. O resto do compromisso continua igual.'],
+  ['#modal [name=how]','Só este dia ou os próximos','Se o compromisso se repete, escolha se a mudança vale só para este dia ou daqui para a frente.'],
+  ['','Falta ou cancelamento','Se o dia já foi marcado como falta ou cancelado, ele continua no histórico e a nova data entra separada.']]},
+ {k:'repetido',ic:'agenda',t:'Mudar um compromisso que se repete',on:()=>mTit('O que você quer mudar'),s:[
+  ['#modal [data-how=um]','Só este dia','Serve para uma troca de sala, de horário ou de AT que não vai se repetir.'],
+  ['#modal [data-how=prox]','Este e os próximos','Use quando o combinado mudou de vez. O que já passou fica como estava.']]},
  {k:'tarefa',ic:'tarefas',t:'Criar uma tarefa',on:()=>mTit('Nova tarefa'),s:[
   ['#modal [name=title]','Diga o que precisa fazer','Uma frase curta basta, como “Revisar PTI do Lucas”.'],
   ['#modal [name=prio]','Área e prioridade','A área ajuda a filtrar a lista. A prioridade alta fica destacada.'],
@@ -5866,7 +5967,7 @@ const TIPS=[
   ['[data-agm=semana]','Mês, semana ou dia','Semana e Dia mostram os horários em blocos. Ali você pode arrastar um compromisso para mudar o dia ou a hora.'],
   ['#agT','Navegue pelas datas','Use as setas para avançar e voltar. “Hoje” traz você de volta.'],
   ['#main .pres','Marque a presença','Depois do atendimento, toque em “Marcar presença” e diga se foi realizado, faltou, foi cancelado ou reposto. Isso alimenta a Frequência.'],
-  ['','Mais opções','Toque e segure um compromisso, ou use o botão direito no computador, para editar ou excluir.']]},
+  ['','Mais opções','Toque e segure um compromisso, ou use o botão direito no computador, para abrir, remarcar ou excluir.']]},
  {k:'tarefas',ic:'tarefas',t:'Tarefas',on:inV('tarefas'),s:[
   ['#tQuick','Anote rápido','Escreva aqui e toque em Adicionar. É o jeito mais rápido de não esquecer.'],
   ['#tNew','Com mais detalhes','Em Nova tarefa você escolhe área, prioridade, prazo e lembrete.'],

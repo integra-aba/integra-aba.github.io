@@ -6,7 +6,8 @@ U=os.environ.get('TIPS_URL','http://localhost:8765/teste/');OUT='/tmp/tips';os.m
 VPS=[('celular',360,740,True),('deitado',740,360,True),('tablet',820,1180,True),('pc',1280,800,False)]
 # como chegar em cada função com os dados de exemplo
 P="all('patient')[0]"
-OPEN={'compromisso':"go('agenda');render();eventModal(null,{date:todayS(),kind:'atendimento'},()=>{})",'tarefa':"go('tarefas');render();taskModal(null,()=>{})",
+OPEN={'remarcar':"remarcar(all('event').find(e=>e.rep==='weekly'),todayS(),()=>{})",'repetido':"(()=>{const e=all('event').find(e=>e.rep==='weekly');evScope(e,todayS(),Object.assign({},e,{date:todayS(),place:'Sala 8'}),()=>{},()=>{})})()",
+'compromisso':"go('agenda');render();eventModal(null,{date:todayS(),kind:'atendimento'},()=>{})",'tarefa':"go('tarefas');render();taskModal(null,()=>{})",
 'paciente_novo':"go('pacientes');render();patientModal(null,()=>{})",'importar':"go('pacientes');render();importPatients(()=>{})",
 'sessao':f"sessionModal({P},()=>{{}})",'programa_novo':f"progModal({P}.id,null,()=>{{}})",'relatorio_novo':f"newReportModal({P}.id)",'evolucao':f"evoReportModal({P})",
 'protocolo':"applyProtocol({v:Object.keys(BUILTIN)[0]},()=>{})",
