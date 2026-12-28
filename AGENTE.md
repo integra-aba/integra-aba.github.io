@@ -12,7 +12,7 @@
 | `tests/avisos_test.py [celular\|tablet\|pc]` | cópia de segurança, novidades e aceite dos termos |
 | `tests/sugestoes_test.py [celular\|tablet\|pc]` | formulário de sugestões e aba do administrador |
 | `tests/sugestoes_test.sh` | regras do banco das sugestões, em Postgres local |
-| `tests/agenda_test.py [celular\|tablet\|pc]` | feriados, Remarcar e mudança de um dia da repetição |
+| `tests/agenda_test.py [celular\|tablet\|pc]` | feriados (nacionais e cadastrados), Remarcar e mudança de um dia da repetição |
 | `tests/gcal_test.py` | Google Agenda de mentira |
 | `tests/sweep.py [tema]` | telas em todos os temas e tamanhos |
 | `tests/lembretes_test.sh` | regras do banco dos lembretes, em Postgres local |
@@ -27,6 +27,6 @@ Nunca use contas nem dados reais em teste.
 - Mudou os termos de forma relevante: troque `TERMS_V` no app e a data em `termos.html`. O app pede novo aceite.
 - Campo de configuração que vale só para o aparelho entra em `LOCAL_CFG`; o resto sincroniza com a conta.
 - Mudar dia, horário ou repetição de um compromisso passa por `evPlan`, `evBad` e `evApply`, que preservam as presenças (`st`) e não repetem o endereço do Google (`gid`).
-- Feriados: `holOf(dia)` calcula, sem lista por ano. Lei nova de feriado entra ali.
+- Feriados: `holOf(dia)` calcula, sem lista por ano. Lei nova de feriado entra ali. Os da cidade e do estado são itens `feriado` (`title`, `date`, `ano`), cadastrados em Ajustes (`holModal`).
 - Celular de 360 px sem nada cortado; campos com letra de 16 px ou mais.
 - Mudou o uso de dados: atualize `privacidade.html` e avise no app antes.

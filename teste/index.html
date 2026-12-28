@@ -385,7 +385,7 @@ textarea.in{min-height:90px;resize:vertical}
 .day .n{font-size:13px;font-weight:600;width:24px;height:24px;border-radius:99px;display:grid;place-items:center}
 .ev{font-size:11.5px;border-radius:5px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 .hl{font-size:11px;line-height:1.25;font-weight:600;color:var(--hol);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hl.fac{color:var(--hof)}
-.day.hol:not(.tod):not(.out) .n{color:var(--hol)}.day.hof:not(.tod):not(.out) .n{color:var(--hof)}.wkd .hl{display:block;margin-top:2px}@media (max-width:640px){.day .hl{display:none}}
+.day.hol:not(.tod):not(.out) .n{color:var(--hol)}.day.hof:not(.tod):not(.out) .n{color:var(--hof)}.hchip{white-space:normal;border-radius:17px;text-align:left;overflow-wrap:anywhere}.wkd .hl{display:block;margin-top:2px}@media (max-width:640px){.day .hl{display:none}}
 #dayH .hl,.hlp{font-size:14px;white-space:normal;margin:0 0 8px}.hlp{margin:8px 0 0}
 :root{--hol:#B42318;--hof:#92400E}.dark{--hol:#FCA5A5;--hof:#FCD34D}
 .evw{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.evw>span{flex:1 1 200px}
@@ -905,8 +905,24 @@ function holOf(ds){const y=+ds.slice(0,4);if(!HOLC[y]){
     const P=y+'-'+pad(Math.floor(q/31))+'-'+pad(q%31+1),H=HOLC[y]={}; /* P = domingo de Páscoa */
     H[addDays(P,-48)]=H[addDays(P,-47)]={n:'Carnaval',f:true};H[addDays(P,60)]={n:'Corpus Christi',f:true};H[addDays(P,-2)]={n:'Paixão de Cristo'};
     [['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência do Brasil'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],...(y>=2024?[['11-20','Consciência Negra']]:[]),['12-25','Natal']].forEach(([d,n])=>H[y+'-'+d]={n})}
-  return HOLC[y][ds]||null}
-const holTxt=h=>(h.f?'Ponto facultativo: ':'Feriado nacional: ')+h.n;
+  const h=HOLC[y][ds];return h&&!h.f?h:holOwn(ds)||h||null}
+/* feriados do estado e da cidade, cadastrados em Ajustes: itens 'feriado' (title, date, ano=repete todo ano). O cadastrado vale mais que o ponto facultativo do mesmo dia. */
+const holHit=(x,ds)=>x.ano?x.date.slice(5)===ds.slice(5):x.date===ds;
+function holOwn(ds){for(const x of S.items.values())if(x.type==='feriado'&&!x.deleted&&x.date&&holHit(x,ds))return{n:x.title,l:true};return null}
+const holList=()=>all('feriado').sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5))||a.date.localeCompare(b.date));
+const holDay=x=>x.ano?x.date.slice(8)+'/'+x.date.slice(5,7):fmtD(x.date);
+function holModal(x,after){const e=x||{};
+  modal(x?'Editar feriado':'Novo feriado',`<label class="f" style="margin-top:0">Nome do feriado</label><input class="in" name="n" maxlength="60" value="${esc(e.title||'')}" placeholder="Ex.: Aniversário da cidade">
+    <label class="f">Data</label><input class="in" name="date" type="date" value="${esc(e.date||'')}">
+    <label class="row sm-t" style="margin-top:14px"><input type="checkbox" name="ano" ${x&&!e.ano?'':'checked'} style="width:18px;height:18px"> Repetir todo ano nesta data</label>
+    <p class="sm-t mut" style="margin:8px 0 0">Desmarque se a data muda de um ano para o outro.</p>`,
+    [...(x?[{label:'Excluir',cls:'d l',fn:()=>{del(x.id);toast('Feriado excluído. Ele fica na lixeira por '+TRASH_DAYS+' dias.');after&&after()}}]:[]),{label:'Cancelar'},{label:'Salvar',cls:'p',fn:box=>{
+      const n=val(box,'n'),d=val(box,'date'),ano=val(box,'ano');if(!n){toast('Escreva o nome do feriado.');return false}if(!d){toast('Escolha a data.');return false}
+      const y=+d.slice(0,4);if(y<1900||y>2200){toast('Confira o ano da data.');return false}
+      const h=holOf(d);if(h&&!h.f&&!h.l){toast('Esse dia já aparece como feriado nacional: '+h.n+'.',5000);return false}
+      const o=all('feriado').find(q=>q.id!==e.id&&(holHit(q,d)||(ano&&q.date.slice(5)===d.slice(5))));if(o){toast('Você já cadastrou um feriado nesse dia: '+o.title+'.',5000);return false}
+      put(Object.assign(x||{id:uid(),type:'feriado'},{title:n,date:d,ano}));toast('Feriado salvo. Ele já aparece na agenda.');after&&after()}}])}
+const holTxt=h=>(h.f?'Ponto facultativo: ':h.l?'Feriado local: ':'Feriado nacional: ')+h.n;
 const holCls=ds=>{const h=holOf(ds);return h?(h.f?' hof':' hol'):''};
 const holTag=(ds,full)=>{const h=holOf(ds);return h?`<div class="hl${h.f?' fac':''}" title="${esc(holTxt(h))}">${esc(full?holTxt(h):h.n)}</div>`:''};
 /* aviso embaixo do campo de data de uma janela */
@@ -5057,8 +5073,8 @@ function pinCheckModal(title,then){
   [{label:'Cancelar'},{label:'Continuar',cls:'p',fn:async box=>{const L=cfg().lock;const dek=await unwrapWith(val(box,'p'),L.salt,L.wP);if(!dek){toast('PIN incorreto.');return false}setTimeout(()=>then(dek),0)}}]);
 }
 /* lixeira */
-const TLAB={patient:'Paciente',report:'Relatório',superv:'Supervisão',note:'Anotação',event:'Compromisso',task:'Tarefa',deck:'Apresentação',chart:'Gráfico',material:'Material de estudo',subject:'Matéria'};
-const TICO={patient:'pacientes',report:'relatorios',superv:'supervisao',note:'caderno',event:'agenda',task:'tarefas',deck:'slides',chart:'graficos',material:'estudar',subject:'estudar'};
+const TLAB={patient:'Paciente',report:'Relatório',superv:'Supervisão',note:'Anotação',event:'Compromisso',task:'Tarefa',deck:'Apresentação',chart:'Gráfico',material:'Material de estudo',subject:'Matéria',feriado:'Feriado'};
+const TICO={feriado:'agenda',patient:'pacientes',report:'relatorios',superv:'supervisao',note:'caderno',event:'agenda',task:'tarefas',deck:'slides',chart:'graficos',material:'estudar',subject:'estudar'};
 const trashList=()=>[...S.items.values()].filter(i=>i.deleted).sort((a,b)=>b.deleted-a.deleted);
 function itemLabel(i){if(i.type==='patient')return i.nome;if(i.type==='subject')return i.name;if(i.type==='superv')return 'Supervisão – '+(i.pname||'sem paciente')+' – '+fmtD(i.date);return i.title||'Sem título'}
 async function delHard(id){const it=S.items.get(id);if(it&&it.type==='event')gcTomb(id);S.items.delete(id);await idbReq('items','readwrite',s=>s.delete(id)).catch(()=>{});markDirty(id);if(it&&it.type==='material')markFile(id);if(it&&it.type==='material')await delFile(id).catch(()=>{});updBadges()}
@@ -5144,6 +5160,7 @@ VIEWS.config=(m)=>{
      <p class="sm-t">Avisos no tablet: <b>${perm==='granted'?'ativados ✓':perm==='denied'?'bloqueados':'desativados'}</b></p>
      <div class="row wrap"><button class="btn p sm" id="nA" ${perm==='granted'?'disabled':''}>Ativar avisos</button><button class="btn sm" id="nT">Testar aviso</button></div>
      <div class="info" style="margin-top:12px">Para receber por e-mail, salve os compromissos no Google Agenda e ative “Notificação por e-mail” lá. <button class="btn sm" id="gH" style="margin-top:8px">Ver como configurar</button></div></div>
+   <div class="card"><h2>Feriados da cidade e do estado</h2><p class="sm-t">Os feriados nacionais já aparecem na agenda. Cadastre aqui os da sua cidade e do seu estado.</p>${holList().length?`<div class="row wrap" style="gap:6px;margin-bottom:8px">${holList().map(x=>`<button class="chip hchip" data-hol="${x.id}">${holDay(x)} · ${esc(x.title)}</button>`).join('')}</div>`:''}<button class="btn sm" id="hlN">${ico('plus',14)} Cadastrar feriado</button></div>
    <div class="card"><h2>Biblioteca de programas</h2><p class="sm-t">${libAll().length} programas (Mando 1M, Tato 2M…) com objetivo, procedimento, exemplos e meta. Usados ao criar programas a partir da avaliação.</p><div class="row wrap"><button class="btn sm" id="lbO">Ver e editar</button><button class="btn sm" id="lbP">Colar programas (nível 2, 3…)</button></div></div>
    <div class="card"><h2>Protocolos da clínica</h2><p class="sm-t">Cadastre protocolos próprios, com domínios e itens, para aplicar nas avaliações e gerar gráficos.</p>${customProts().length?`<div class="row wrap" style="gap:6px;margin-bottom:8px">${customProts().map((p,i)=>`<button class="chip" data-cp="${i}">${esc(p.name)}</button>`).join('')}</div>`:''}<button class="btn sm" id="cpN">${ico('plus',14)} Cadastrar protocolo</button></div>
    <div class="card"><h2>Lixeira</h2><p class="sm-t">Itens excluídos ficam ${TRASH_DAYS} dias na lixeira antes de sumirem de vez.</p><button class="btn sm" id="trB">Abrir lixeira${nT?` (${nT})`:''}</button></div>
@@ -5158,6 +5175,7 @@ VIEWS.config=(m)=>{
   $('#idTest').onclick=sampleDoc;
   bindThemeCard(m);$('#lbO').onclick=libModal;$('#lbP').onclick=()=>libPaste(()=>render());
   $('#cpN').onclick=()=>protEditModal(null,()=>render());$$('[data-cp]',m).forEach(b=>b.onclick=()=>protEditModal(customProts()[+b.dataset.cp],()=>render()));
+  $('#hlN').onclick=()=>holModal(null,()=>render());$$('[data-hol]',m).forEach(b=>b.onclick=()=>holModal(get(b.dataset.hol),()=>render()));
   $('#nA').onclick=askNotif;$('#nT').onclick=()=>notify('Teste de lembrete','Se você está vendo isto, os avisos funcionam!');
   $('#gcOpen',m).onclick=gcModal;if(gcC())gcLib().catch(()=>{});
   $('#gH').onclick=()=>{cfg().gcalDone=false;sendToGcalHelp()};
@@ -5778,12 +5796,13 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=95;let UPD=null;
+const APP_VER=96;let UPD=null;
 /* novidades de cada versão, em linguagem simples (a mais nova primeiro). Toda versão com mudança visível entra aqui. */
 const NEWS=[
+  {v:96,t:[['Feriados da sua cidade e do seu estado','Em Ajustes, cadastre o nome e a data. O feriado aparece na agenda, no Início e na hora de marcar um compromisso. Dá para repetir todo ano.']]},
   {v:95,t:[['Mudar só um dia','Em um compromisso que se repete, dá para mudar o horário, a sala ou a AT de um dia só. Ao salvar, o app pergunta o que você quer mudar.'],
     ['Botão Remarcar','Abra o compromisso, ou toque e segure nele, e escolha Remarcar. Faltas e cancelamentos continuam no histórico.'],
-    ['Feriados na agenda','A agenda mostra os feriados nacionais, o Carnaval e o Corpus Christi. Feriados do estado e da cidade não aparecem.']]},
+    ['Feriados na agenda','A agenda mostra os feriados nacionais, o Carnaval e o Corpus Christi.']]},
   {v:94,t:[['Dê sua sugestão','Em Ajustes, em Ajuda e suporte, toque em “Dar uma sugestão” e escreva o que deixaria o app melhor. O texto vai com a sua conta para quem cuida do app.']]},
   {v:93,t:[['Lembrete de cópia de segurança','Quando a última cópia ficar antiga, o Início avisa. Você escolhe o prazo em Ajustes, em Cópia de segurança.'],
     ['Cópia com os seus arquivos','Ao fazer a cópia, dá para incluir os PDFs e vídeos de Estudar, que ficam só no aparelho.'],
@@ -5926,6 +5945,9 @@ const TIPS=[
  {k:'repetido',ic:'agenda',t:'Mudar um compromisso que se repete',on:()=>mTit('O que você quer mudar'),s:[
   ['#modal [data-how=um]','Só este dia','Serve para uma troca de sala, de horário ou de AT que não vai se repetir.'],
   ['#modal [data-how=prox]','Este e os próximos','Use quando o combinado mudou de vez. O que já passou fica como estava.']]},
+ {k:'feriado',ic:'agenda',t:'Cadastrar um feriado',on:()=>mTit('Novo feriado'),s:[
+  ['#modal [name=date]','Escolha a data','O dia fica destacado na agenda. Compromissos já marcados nesse dia continuam como estão.'],
+  ['#modal [name=ano]','Todo ano ou só uma vez','Deixe marcado quando o feriado cai sempre na mesma data. Se a data muda, desmarque e cadastre de novo a cada ano.']]},
  {k:'tarefa',ic:'tarefas',t:'Criar uma tarefa',on:()=>mTit('Nova tarefa'),s:[
   ['#modal [name=title]','Diga o que precisa fazer','Uma frase curta basta, como “Revisar PTI do Lucas”.'],
   ['#modal [name=prio]','Área e prioridade','A área ajuda a filtrar a lista. A prioridade alta fica destacada.'],
@@ -6171,6 +6193,6 @@ render()})()
 
 localStorage.setItem('iaba_seeded','1');render()}}catch(e){console.warn('seed',e)}},800);
 </script>
-<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v95) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
+<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v96) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
 </body>
 </html>

@@ -9,7 +9,7 @@ O agente pega o primeiro item aberto, faz inteiro, testa, publica e marca FEITO 
    - Decidido em 22/12/2026: o app é experimental. Não precisa de empresa ou nome de responsável nos termos, nem de revisão de advogado. Não levantar de novo.
 4. Formulário de sugestões dentro do app: FEITO (v94, 23/12/2026)
 5. Feriados nacionais na agenda; botão "Remarcar"; alterar só um dia de um compromisso repetido: FEITO (v95, 25/12/2026)
-6. Feriados do estado e da cidade: cadastrar os próprios em Ajustes (só data e nome) (ABERTO)
+6. Feriados do estado e da cidade: cadastrar os próprios em Ajustes (só data e nome): FEITO (v96, 28/12/2026)
 7. Agenda: filtros por tipo e por paciente (ABERTO)
 8. Exportar a frequência do mês em planilha (o PDF já existe) (ABERTO)
 

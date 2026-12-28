@@ -83,8 +83,33 @@ async def run(b,name,w,h,touch):
     await J("get('U').st={};get('U').kind='atendimento';get('U').date=todayS();get('U').st[todayS()]='falta';put(get('U'));lsS('iaba_agmode','mes');AG={y:+todayS().slice(0,4),m:+todayS().slice(5,7)-1,sel:todayS()};go('agenda');render()");await p.locator('.pres').first.click();await btn('Remarcar').click();ok('Remarcar a partir da falta',await tit()=='Remarcar');await J('closeModal()')
     if not touch:
         await p.locator('.evrow .t',has_text='Reunião nova').click(button='right');await p.wait_for_timeout(100);await p.click('#ctxm [data-ca=re]');ok('Remarcar no botão direito',await tit()=='Remarcar');await J('closeModal()')
+    # ---- feriados da cidade e do estado
+    HT=lambda d:J("d=>{const h=holOf(d);return h?holTxt(h):''}",d)
+    async def novo(nome,data,ano=True,salva=True):
+        await J("go('config');render()");await p.click('#hlN');await p.fill('#modal [name=n]',nome);await p.fill('#modal [name=date]',data)
+        if not ano:await p.uncheck('#modal [name=ano]')
+        if salva:await btn('Salvar').click()
+    await J("go('config');render()");ok('cartão em Ajustes',await p.locator('#hlN').is_visible() and await p.locator('[data-hol]').count()==0)
+    await p.click('#hlN');await btn('Salvar').click();ok('pede o nome',await tit()=='Novo feriado' and 'nome' in await toast());await p.fill('#modal [name=n]','X');await btn('Salvar').click();ok('pede a data',await tit()=='Novo feriado' and 'data' in await toast());await J('closeModal()')
+    await novo('Aniversário de Uberlândia','2026-08-31');ok('salvou',await tit()=='' and await p.locator('[data-hol]').inner_text()=='31/08 · Aniversário de Uberlândia')
+    ok('repete todo ano',[await HT(d) for d in('2025-08-31','2026-08-31','2030-08-31')]==['Feriado local: Aniversário de Uberlândia']*3 and await HT('2026-08-30')=='')
+    await novo('Festa do padroeiro da cidade com um nome bem comprido mesmo','2026-05-18',ano=False);ok('só uma vez',await HT('2026-05-18')!='' and await HT('2027-05-18')=='');ok('em ordem de data',(await p.locator('[data-hol]').first.inner_text()).startswith('18/05/2026'))
+    await novo('Natal da cidade','2026-12-25');ok('não repete o nacional',await tit()=='Novo feriado' and 'Natal' in await toast());await J('closeModal()')
+    await novo('Outro','2027-08-31');ok('não duplica',await tit()=='Novo feriado' and 'Uberlândia' in await toast());await J('closeModal()')
+    await novo('Corpus Christi','2026-06-04',ano=False);ok('vale mais que o ponto facultativo',await HT('2026-06-04')=='Feriado local: Corpus Christi' and (await HT('2027-05-27')).startswith('Ponto'))
+    await novo('<img src=x onerror=alert(1)>','2026-07-09');ok('texto não vira código',await p.locator('#main img[src=x]').count()==0)
+    await J("$('#hlN').scrollIntoView({block:'center'})");await shot('feriados_ajustes');await p.click('#hlN');await shot('feriado_novo');await J('closeModal()')
+    await J("lsS('iaba_agmode','mes');AG={y:2026,m:7,sel:'2026-08-31'};go('agenda');render()");ok('aparece no mês',await J("document.querySelector('[data-d=\"2026-08-31\"]').matches('.hol')") and await J("$('#dayH').textContent")=='Feriado local: Aniversário de Uberlândia');await shot('feriado_mes')
+    for m in('semana','dia'):
+        await J(f"lsS('iaba_agmode','{m}');AG.sel='2026-08-31';render()");ok(m+': feriado local no cabeçalho','Uberlândia' in await J("document.querySelector('.wkh').textContent"));await shot('feriado_'+m)
+    await J("lsS('iaba_agmode','mes');eventModal(null,{date:'2026-08-31'},()=>render())");ok('aviso ao marcar',await J("$('#modal .hlp').textContent")=='Feriado local: Aniversário de Uberlândia.');await J('closeModal()')
+    await J("go('config');render()");await p.locator('[data-hol]',has_text='Uberlândia').click();ok('editar abre preenchido',await tit()=='Editar feriado' and await J("$('#modal [name=date]').value")=='2026-08-31');await p.fill('#modal [name=n]','Aniversário');await btn('Salvar').click();ok('editou sem duplicar',await HT('2026-08-31')=='Feriado local: Aniversário' and await J("all('feriado').length")==4)
+    await p.locator('[data-hol]',has_text='Aniversário').click();await btn('Excluir').click();ok('excluiu',await HT('2026-08-31')=='' and await p.locator('[data-hol]').count()==3)
+    await p.click('#trB');ok('lixeira mostra o feriado','Aniversário' in await J("$('#modal').innerText") and 'Feriado ·' in await J("$('#modal').innerText"));await p.locator('#modal .li',has_text='Aniversário').locator('[data-res]').click();ok('restaurou',await HT('2026-08-31')!='');await J('closeModal()')
+    await J("put({id:'HJ',type:'feriado',title:'Dia da cidade',date:todayS(),ano:true});go('inicio');render()");ok('aparece no Início','Dia da cidade' in await J("$('#main').innerText") or await J("!!(HOLC[todayS().slice(0,4)]||{})[todayS()]"))
+    ok('vai na cópia de segurança',await J("buildBackup(false).then(f=>f.text()).then(t=>t.includes('Dia da cidade'))"))
     # fica guardado depois de recarregar
-    await p.wait_for_timeout(300);await p.reload();await p.wait_for_timeout(900);ok('continua salvo ao reabrir',await J("(get('U')||{}).title==='Reunião nova'&&get('U').st[todayS()]==='falta'"),await J("get('U')"))
+    await p.wait_for_timeout(300);await p.reload();await p.wait_for_timeout(900);ok('feriado continua ao reabrir',await HT('2026-08-31')=='Feriado local: Aniversário');ok('continua salvo ao reabrir',await J("(get('U')||{}).title==='Reunião nova'&&get('U').st[todayS()]==='falta'"),await J("get('U')"))
     await c.close();ok('sem erro de programação',not errs,errs[:4]);return name,n,bad
 async def main():
     async with async_playwright() as pw:
