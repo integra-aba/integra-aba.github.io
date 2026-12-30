@@ -1336,7 +1336,7 @@ function agLanes(L){L.sort((a,b)=>a.s-b.s||b.e-a.e);const groups=[];let cur=[],e
   for(const g of groups){const lanes=[];for(const x of g){let i=lanes.findIndex(e=>e<=x.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=x.e;x.lane=i}g.forEach(x=>x.n=lanes.length)}return L}
 function agTimeline(m){const days=agDays(),t=todayS(),PX=48,mob=window.innerWidth<=700,DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   const per=days.map(ds=>{const its=itemsOn(ds);return{ds,timed:agLanes(its.filter(o=>o.k==='ev'&&!o.it.allday&&o.it.start).map(o=>{const s=hm(o.it.start);let e=o.it.end?hm(o.it.end):s+60;if(e<=s)e=s+30;return{o,s,e}})),top:its.filter(o=>!(o.k==='ev'&&!o.it.allday&&o.it.start))}});
-  let H0=7,H1=19;per.forEach(d=>d.timed.forEach(x=>{H0=Math.min(H0,Math.floor(x.s/60));H1=Math.max(H1,Math.ceil(x.e/60))}));H1=Math.min(24,H1);
+  let H0=7,H1=19;per.forEach(d=>d.timed.forEach(x=>{H0=Math.min(H0,Math.floor(x.s/60));H1=Math.max(H1,Math.ceil(x.e/60))}));H1=Math.min(24,H1);const nowM=new Date().getHours()*60+new Date().getMinutes();
   const d0=parseD(days[0]),d1=parseD(days[days.length-1]);
   const title=days.length===1?fmtLong(days[0]).replace(/^./,c=>c.toUpperCase()):(d0.getMonth()===d1.getMonth()?`${d0.getDate()} a ${d1.getDate()} de ${MESES[d1.getMonth()]}`:`${d0.getDate()} de ${MESES[d0.getMonth()].slice(0,3)} a ${d1.getDate()} de ${MESES[d1.getMonth()].slice(0,3)}`);
   const legend=agColor()==='paciente'?[...new Map(per.flatMap(d=>d.timed.map(x=>x.o.it.patient)).filter(Boolean).map(id=>[id,get(id)])).values()].filter(Boolean).map(p=>`<span><i style="background:${patColor(p.id)}"></i>${esc(p.nome.split(' ')[0])}</span>`).join('')
@@ -1351,7 +1351,7 @@ function agTimeline(m){const days=agDays(),t=todayS(),PX=48,mob=window.innerWidt
     ${per.map(d=>{const we=[0,6].includes(parseD(d.ds).getDay());return `<div class="wkc${we?' we':''}" data-col="${d.ds}" style="height:${(H1-H0)*PX}px">
       ${d.timed.map(x=>{const c=agColorOf(x.o),it=x.o.it,p=it.patient&&get(it.patient),st=(it.st||{})[d.ds],w=100/x.n;
         return `<div class="wkev${st==='falta'||st==='cancelado'?' off':''}" data-oid="${it.id}" data-ods="${d.ds}" style="top:${(x.s-H0*60)*PX/60+1}px;height:${Math.max(20,(x.e-x.s)*PX/60-2)}px;left:calc(${x.lane*w}% + 2px);width:calc(${w}% - 4px);--c:${c};--cb:${c}29"><b>${esc(it.start)}</b> ${esc(p?p.nome:it.title)}${p?`<small>${esc((TYPES[it.kind]||TYPES.outro).n)}${st?' · '+esc(EST[st]?EST[st][0]:''):''}</small>`:''}</div>`}).join('')}
-      ${d.ds===t?`<div class="wknow" style="top:${(new Date().getHours()*60+new Date().getMinutes()-H0*60)*PX/60}px"></div>`:''}</div>`}).join('')}</div></div>
+      ${d.ds===t&&nowM>=H0*60&&nowM<=H1*60?`<div class="wknow" style="top:${(nowM-H0*60)*PX/60}px"></div>`:''}</div>`}).join('')}</div></div>
    <p class="sm-t mut" style="margin:8px 2px">${mob?'Toque e segure um compromisso para arrastar. ':'Arraste um compromisso para outro dia ou horário. '}Toque num horário vazio para criar um compromisso.</p>`;
   bindAgModes(m);
   const step=days.length;const mv=n=>{const d=parseD(AG.sel);d.setDate(d.getDate()+n);AG.sel=ymd(d);AG.y=d.getFullYear();AG.m=d.getMonth();render()};
