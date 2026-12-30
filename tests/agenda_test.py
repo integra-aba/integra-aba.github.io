@@ -1,4 +1,4 @@
-"""Testa feriados, Remarcar e mudar só um dia de um compromisso que se repete.
+"""Testa feriados, filtros, Remarcar e mudar só um dia de um compromisso que se repete.
 Uso: python3 -m http.server 8765 (na raiz) e python3 tests/agenda_test.py [celular|tablet|pc]"""
 import asyncio,datetime as dt,os,sys
 from playwright.async_api import async_playwright
@@ -108,6 +108,26 @@ async def run(b,name,w,h,touch):
     await p.click('#trB');ok('lixeira mostra o feriado','Aniversário' in await J("$('#modal').innerText") and 'Feriado ·' in await J("$('#modal').innerText"));await p.locator('#modal .li',has_text='Aniversário').locator('[data-res]').click();ok('restaurou',await HT('2026-08-31')!='');await J('closeModal()')
     await J("put({id:'HJ',type:'feriado',title:'Dia da cidade',date:todayS(),ano:true});go('inicio');render()");ok('aparece no Início','Dia da cidade' in await J("$('#main').innerText") or await J("!!(HOLC[todayS().slice(0,4)]||{})[todayS()]"))
     ok('vai na cópia de segurança',await J("buildBackup(false).then(f=>f.text()).then(t=>t.includes('Dia da cidade'))"))
+    # ---- filtros por tipo e por paciente
+    await J("document.querySelectorAll('.toast').forEach(t=>t.remove());all('event').forEach(e=>S.items.delete(e.id));all('task').forEach(e=>S.items.delete(e.id));S.items.delete('HJ');const t=todayS();[['A','atendimento','sp0'],['B','atendimento','sp1'],['C','reuniao',''],['D','supervisao','sp0']].forEach(([id,kind,patient],i)=>put({id,type:'event',kind,patient,title:'Item '+id,date:t,start:'0'+(6+i)+':00',end:'0'+(6+i)+':50',rep:'none'}));put({id:'E',type:'event',kind:'antigo',patient:'',title:'Item E',date:t,allday:true,rep:'none'});put({id:'T',type:'task',title:'Item T',due:t,area:'clinica',prio:'media',done:false});get('sp4').ativo=false;put({id:'spx',type:'patient',nome:'<b>Zé</b> & \"Cia\"',ativo:true})")
+    vis=lambda:J("[...new Set([...document.querySelectorAll('#dayL .evrow .t,.wkev,.wkchip')].map(e=>e.dataset.oid||e.textContent.slice(-1)))].sort().join('')")
+    fil=lambda q,v:p.select_option('#agF'+q,v)
+    for m_ in('mes','semana','dia'):
+        await J(f"go('inicio');render();lsS('iaba_agmode','{m_}');AG={{y:+todayS().slice(0,4),m:+todayS().slice(5,7)-1,sel:todayS()}};go('agenda');render()");ok(m_+': sem filtro mostra tudo',await vis()=='ABCDET' and await p.locator('#agFx').count()==0,await vis())
+        for k_,p_,q_ in(('atendimento','','AB'),('','sp0','AD'),('atendimento','sp0','A'),('task','','T'),('outro','','E'),('reuniao','sp0',''),('','sp3','')):
+            await fil('k',k_);await fil('p',p_);ok(f'{m_}: filtro {k_} {p_}',await vis()==q_,await vis());ok(f'{m_}: contagem {k_} {p_}',(await J("$('#agFn').textContent")).startswith(f'Mostrando {len(q_)} de 6 '),await J("$('#agFn').textContent"))
+        if m_=='mes':ok('dia com itens escondidos não aparece como livre','Dia livre' not in await J("$('#dayL').innerText") and '6 itens escondidos' in await J("$('#dayX').textContent"))
+        await fil('k','atendimento');await fil('p','sp3');await J("get('sp3').nome='Maria Eduarda dos Santos Oliveira Ferreira';render()");await shot('filtro_'+m_)
+        await fil('p','sp0');await J('render()');ok(m_+': filtro continua ao atualizar a tela',await vis()=='A');await p.click('#agN');await p.click('#agP');ok(m_+': filtro continua ao trocar de data',await J('AGF.k+AGF.p')=='atendimentosp0')
+        await p.click('#agFx');ok(m_+': mostrar tudo',await vis()=='ABCDET',await vis())
+    ok('inativo separado e texto não vira código',await J("$('#agFp optgroup').textContent")=='Davi Martins' and await J("[...$('#agFp').options].some(o=>o.textContent==='<b>Zé</b> & \"Cia\"')"))
+    await fil('k','supervisao');await fil('p','sp0');await p.click('#agNew');ok('novo já vem com o filtro',await J("$('#modal [name=kind]').value+$('#evPat').value")=='supervisaoLucas Prado',await J("$('#modal [name=kind]').value+$('#evPat').value"))
+    await p.fill('#modal [name=start]','20:00');await p.fill('#modal [name=end]','21:00');await btn('Salvar').last.click();ok('salvou dentro do filtro',await J('AGF.k+AGF.p')=='supervisaosp0' and await J("document.querySelectorAll('.wkev').length")==2,await vis())
+    await p.click('#agNew');await p.select_option('#modal [name=kind]','reuniao');await p.fill('#modal [name=title]','Fora');await p.fill('#modal [name=start]','21:00');await p.fill('#modal [name=end]','22:00');await btn('Salvar').last.click();ok('novo fora do filtro aparece',await J("AGF.k+AGF.p")=='' and await J("[...document.querySelectorAll('.wkev')].some(e=>e.textContent.includes('Fora'))") and await J("[...document.querySelectorAll('.toast')].some(t=>t.textContent.includes('filtro'))"))
+    await fil('p','sp1');await J("go('inicio');render();go('agenda');render()");ok('sair da Agenda desliga o filtro',await J("AGF.k+AGF.p")=='' and await p.locator('#agFx').count()==0)
+    await fil('p','sp1');await J("del('sp1');render()");ok('paciente excluído desliga o filtro',await J('AGF.p')=='' and await p.locator('#agFx').count()==0)
+    await fil('k','task');await J("lsS('iaba_agmode','mes');render()");await p.click('#dNew');ok('filtro de tarefa não muda o compromisso novo',await J("$('#modal [name=kind]').value")=='reuniao');await J('closeModal()')
+    await J("all('event').forEach(e=>S.items.delete(e.id));put({id:'U',type:'event',kind:'atendimento',title:'Reunião nova',date:todayS(),start:'08:00',end:'09:30',rep:'none',st:{[todayS()]:'falta'}})")
     # fica guardado depois de recarregar
     await p.wait_for_timeout(300);await p.reload();await p.wait_for_timeout(900);ok('feriado continua ao reabrir',await HT('2026-08-31')=='Feriado local: Aniversário');ok('continua salvo ao reabrir',await J("(get('U')||{}).title==='Reunião nova'&&get('U').st[todayS()]==='falta'"),await J("get('U')"))
     await c.close();ok('sem erro de programação',not errs,errs[:4]);return name,n,bad

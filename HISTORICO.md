@@ -1,5 +1,10 @@
 # O que mudou para quem usa
 
+## Versão 97 (30/12/2026)
+- Agenda: filtros por tipo e por paciente, no mês, na semana e no dia. A tela diz quantos compromissos estão à mostra e tem o botão “Mostrar tudo”.
+- O filtro não fica guardado: ao sair da Agenda, tudo volta a aparecer. Compromisso novo já vem com o tipo e o paciente do filtro, e nada que foi salvo some por causa dele.
+- Correção: a linha vermelha da hora atual não aparece mais por cima dos textos quando está fora do horário mostrado.
+
 ## Versão 96 (28/12/2026)
 - Feriados da cidade e do estado: em Ajustes, dá para cadastrar o nome e a data, repetindo todo ano ou só uma vez. Eles aparecem na agenda, no Início e ao escolher a data de um compromisso.
 - O feriado cadastrado vale mais que o ponto facultativo do mesmo dia (por exemplo, Corpus Christi nas cidades em que é feriado).

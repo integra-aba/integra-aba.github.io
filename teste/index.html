@@ -229,6 +229,8 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .impsum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.impsum span{padding:6px 10px;border-radius:10px;font-size:13px}
 .imptw{overflow:auto;max-height:46vh;border:1px solid var(--soft);border-radius:12px}.impt{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}.impt th{text-align:left;font-size:12px;color:var(--mut);padding:8px;position:sticky;top:0;background:var(--card)}.impt td{padding:8px;border-top:1px solid var(--soft)}.impt tr.off td{opacity:.6}.impt .nw{white-space:nowrap}
 .imptag{white-space:nowrap;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.agf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;background:var(--card);color:var(--tx);border-radius:14px;padding:8px 12px;box-shadow:var(--sh)}.agf select.in{flex:1 1 0;min-width:0;max-width:260px;min-height:40px;padding:7px 9px;font-size:16px;text-overflow:ellipsis}.agf select.in.on{border:2px solid var(--ac);font-weight:600}.agfm{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+@media (max-width:700px){.agfl{display:none}.agfm{width:100%;justify-content:space-between}}
 .agmd{margin-right:4px}.agttl{min-width:150px;text-align:center}
 .aglg{gap:8px;align-items:center;margin-bottom:12px;background:var(--card);color:var(--tx);border-radius:14px;padding:8px 12px;box-shadow:var(--sh)}.aglgi{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.aglgi span{display:inline-flex;gap:5px;align-items:center}.aglgi i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .wk{background:var(--card);border-radius:14px;box-shadow:var(--sh);overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -867,6 +869,7 @@ window.addEventListener('popstate',e=>{const n=e.state&&e.state.n;
 window.addEventListener('hashchange',()=>{if(HS.skip){HS.skip--;return}render()});
 function render(){
   const r=route();renderNav();if(typeof applyBg==='function')applyBg();const m=$('#main');m.scrollTop=0;
+  if(r.v!=='agenda')AGF={k:'',p:''};
   (VIEWS[r.v]||VIEWS.inicio)(m,r.id);tipHook();
 }
 function toast(msg,ms=3200){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),ms)}
@@ -1289,16 +1292,31 @@ let AG={y:new Date().getFullYear(),m:new Date().getMonth(),sel:todayS()};
 const agMode=()=>localStorage.getItem('iaba_agmode')||'mes',agColor=()=>localStorage.getItem('iaba_agcolor')||'tipo';
 const agModes=()=>`<div class="row agmd" style="gap:6px">${[['mes','Mês'],['semana','Semana'],['dia','Dia']].map(([k,n])=>`<button class="chip${agMode()===k?' on':''}" data-agm="${k}">${n}</button>`).join('')}</div>${gcChip()}`;
 function bindAgModes(m){$$('[data-agm]',m).forEach(b=>b.onclick=()=>{lsS('iaba_agmode',b.dataset.agm);render()});gcUI()}
-VIEWS.agenda=(m)=>{if(agMode()!=='mes')return agTimeline(m);
+/* filtros por tipo e por paciente. Não ficam guardados: sair da Agenda ou reabrir o app mostra tudo de novo, para nada ficar escondido sem querer. */
+let AGF={k:'',p:''};
+const agFOn=()=>!!(AGF.k||AGF.p),agShow=o=>(!AGF.k||(o.k==='task'?AGF.k==='task':(TYPES[o.it.kind]?o.it.kind:'outro')===AGF.k))&&(!AGF.p||(o.k==='ev'&&o.it.patient===AGF.p)),agItems=ds=>itemsOn(ds).filter(agShow);
+function agFBar(days,quando){if(AGF.p&&!get(AGF.p))AGF.p='';
+  const P=pats(),po=L=>opts(L.map(p=>[p.id,p.nome]),AGF.p),off=P.filter(p=>p.ativo===false);let msg='';
+  if(agFOn()){let n=0,v=0;days.forEach(ds=>itemsOn(ds).forEach(o=>{n++;if(agShow(o))v++}));msg=`<div class="agfm"><span class="sm-t" id="agFn" role="status">${n?`Mostrando ${v} de ${n} ${quando}`:`Nada marcado ${quando}`}</span><button class="btn sm" id="agFx">Mostrar tudo</button></div>`}
+  return `<div class="agf" id="agF"><span class="sm-t mut agfl">Mostrar:</span><select class="in${AGF.k?' on':''}" id="agFk" aria-label="Filtrar por tipo">${opts([['','Todos os tipos'],...Object.entries(TYPES).map(([k,v])=>[k,v.n]),['task','Tarefa']],AGF.k)}</select><select class="in${AGF.p?' on':''}" id="agFp" aria-label="Filtrar por paciente"><option value="">Todos os pacientes</option>${po(P.filter(p=>p.ativo!==false))}${off.length?`<optgroup label="Inativos">${po(off)}</optgroup>`:''}</select>${msg}</div>`}
+function bindAgF(){const set=(k,v,id)=>{AGF[k]=v;render();const e=$(id);e&&e.focus()};
+  $('#agFk').onchange=e=>set('k',e.target.value,'#agFk');$('#agFp').onchange=e=>set('p',e.target.value,'#agFp');const x=$('#agFx');if(x)x.onclick=()=>{AGF={k:'',p:''};render()}}
+/* o que acabou de ser criado ou mudado nunca some por causa do filtro */
+function agAfter(id){const L=()=>[...all('event'),...all('task')],had=new Set(L().map(x=>x.id));
+  return()=>{if(agFOn()&&L().some(x=>(x.id===id||!had.has(x.id))&&!agShow({k:x.type==='task'?'task':'ev',it:x}))){AGF={k:'',p:''};toast('O filtro da agenda foi desligado para mostrar o que você salvou.',5000)}render()}}
+/* compromisso novo já vem com o tipo e o paciente do filtro */
+const agNewEv=pre=>{const k=AGF.k&&AGF.k!=='task'?AGF.k:AGF.p?'atendimento':'';eventModal(null,Object.assign(k?{kind:k}:{},AGF.p&&PATK.includes(k)?{patient:AGF.p}:{},pre),agAfter())};
+VIEWS.agenda=(m)=>{if(agMode()!=='mes')return agTimeline(m);const fdays=[];
   const first=new Date(AG.y,AG.m,1),start=new Date(first);start.setDate(1-first.getDay());
   const t=todayS();let cells='';
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=ymd(d);
     if(i>=35&&d.getMonth()!==AG.m)break;
-    const its=itemsOn(ds);
+    const its=agItems(ds);if(d.getMonth()===AG.m)fdays.push(ds);
     cells+=`<div class="day${d.getMonth()!==AG.m?' out':''}${ds===t?' tod':''}${ds===AG.sel?' sel':''}${holCls(ds)}" data-d="${ds}"><div class="n">${d.getDate()}</div>${holTag(ds)}${its.slice(0,3).map(o=>`<div class="ev" style="background:${colorOf(o)}">${o.time?esc(o.time)+' ':''}${esc(o.it.title)}</div>`).join('')}${its.length>3?`<div class="mut" style="font-size:11px">+${its.length-3}</div>`:''}</div>`}
   m.innerHTML=`<div class="top"><h1>Agenda</h1>${agModes()}
     <button class="btn" id="agP">‹</button><b style="min-width:150px;text-align:center">${MESES[AG.m][0].toUpperCase()+MESES[AG.m].slice(1)} ${AG.y}</b><button class="btn" id="agN">›</button>
     <button class="btn" id="agT">Hoje</button><button class="btn p" id="agNew"><svg class="i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Novo</button></div>
+  ${agFBar(fdays,'neste mês')}
   <div class="agwrap">
     <div class="card" style="padding:10px"><div class="cal">${DSEM.map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
       <div class="row wrap" style="margin-top:10px;gap:12px">${Object.values(TYPES).map(x=>`<span class="sm-t mut"><span class="dot" style="display:inline-block;background:${x.c}"></span> ${x.n}</span>`).join('')}<span class="sm-t mut"><span class="dot" style="display:inline-block;background:${TASKC}"></span> Tarefa</span></div></div>
@@ -1308,18 +1326,19 @@ VIEWS.agenda=(m)=>{if(agMode()!=='mes')return agTimeline(m);
       <button class="btn sm" id="agIcs"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Exportar agenda (.ics)</button>
       <p class="mut sm-t" style="margin:8px 0 0">Para receber avisos no seu próprio celular ou e-mail, abra um compromisso e toque em “Salvar no Google Agenda”. As ATs marcadas no compromisso recebem lembrete por e-mail automaticamente.</p></div>
   </div>`;
-  const dayPanel=()=>{const its=itemsOn(AG.sel);$('#dayT').textContent=fmtLong(AG.sel).replace(/^./,c=>c.toUpperCase());$('#dayH').innerHTML=holTag(AG.sel,true);
-    const L=$('#dayL');L.innerHTML=its.length?'':'<div class="empty">Dia livre.</div>';its.forEach(o=>L.appendChild(occRow(o,()=>render())))};
-  dayPanel();bindAgModes(m);
+  const dayPanel=()=>{const its=agItems(AG.sel),hid=itemsOn(AG.sel).length-its.length;$('#dayT').textContent=fmtLong(AG.sel).replace(/^./,c=>c.toUpperCase());$('#dayH').innerHTML=holTag(AG.sel,true);
+    const L=$('#dayL');L.innerHTML=its.length?'':`<div class="empty">${hid?'Nada com este filtro neste dia.':'Dia livre.'}</div>`;its.forEach(o=>L.appendChild(occRow(o,agAfter(o.it.id))));
+    if(hid)L.insertAdjacentHTML('beforeend',`<p class="sm-t mut" id="dayX" style="margin:8px 2px 0">${hid===1?'1 item escondido':hid+' itens escondidos'} pelo filtro.</p>`)};
+  dayPanel();bindAgModes(m);bindAgF();
   $$('.day',m).forEach(d=>d.onclick=()=>{AG.sel=d.dataset.d;$$('.day.sel',m).forEach(x=>x.classList.remove('sel'));d.classList.add('sel');dayPanel();
     if(window.innerWidth<=900)$('#dayT').scrollIntoView({behavior:'smooth'})});
   $('#agP').onclick=()=>{AG.m--;if(AG.m<0){AG.m=11;AG.y--}render()};
   $('#agN').onclick=()=>{AG.m++;if(AG.m>11){AG.m=0;AG.y++}render()};
   $('#agT').onclick=()=>{const d=new Date();AG={y:d.getFullYear(),m:d.getMonth(),sel:todayS()};render()};
-  $('#agNew').onclick=$('#dNew').onclick=()=>eventModal(null,{date:AG.sel},()=>render());
-  $('#dTask').onclick=()=>taskModal(null,()=>render(),{due:AG.sel});
+  $('#agNew').onclick=$('#dNew').onclick=()=>agNewEv({date:AG.sel});
+  $('#dTask').onclick=()=>taskModal(null,agAfter(),{due:AG.sel});
   $('#agIcs').onclick=()=>{const list=[...all('event').map(it=>({it,isTask:false})),...all('task').filter(x=>x.due&&!x.done).map(it=>({it,isTask:true}))];
-    if(!list.length)return toast('A agenda está vazia.');download('agenda-integra-aba.ics',icsFor(list));toast('Arquivo .ics baixado.')};
+    if(!list.length)return toast('A agenda está vazia.');download('agenda-integra-aba.ics',icsFor(list));toast(agFOn()?'Arquivo .ics baixado, com a agenda inteira.':'Arquivo .ics baixado.')};
 };
 
 /* ---- agenda em semana / dia, com arrastar ---- */
@@ -1335,7 +1354,7 @@ function agLanes(L){L.sort((a,b)=>a.s-b.s||b.e-a.e);const groups=[];let cur=[],e
   for(const x of L){if(cur.length&&x.s>=end){groups.push(cur);cur=[];end=-1}cur.push(x);end=Math.max(end,x.e)}if(cur.length)groups.push(cur);
   for(const g of groups){const lanes=[];for(const x of g){let i=lanes.findIndex(e=>e<=x.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=x.e;x.lane=i}g.forEach(x=>x.n=lanes.length)}return L}
 function agTimeline(m){const days=agDays(),t=todayS(),PX=48,mob=window.innerWidth<=700,DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-  const per=days.map(ds=>{const its=itemsOn(ds);return{ds,timed:agLanes(its.filter(o=>o.k==='ev'&&!o.it.allday&&o.it.start).map(o=>{const s=hm(o.it.start);let e=o.it.end?hm(o.it.end):s+60;if(e<=s)e=s+30;return{o,s,e}})),top:its.filter(o=>!(o.k==='ev'&&!o.it.allday&&o.it.start))}});
+  const per=days.map(ds=>{const its=agItems(ds);return{ds,timed:agLanes(its.filter(o=>o.k==='ev'&&!o.it.allday&&o.it.start).map(o=>{const s=hm(o.it.start);let e=o.it.end?hm(o.it.end):s+60;if(e<=s)e=s+30;return{o,s,e}})),top:its.filter(o=>!(o.k==='ev'&&!o.it.allday&&o.it.start))}});
   let H0=7,H1=19;per.forEach(d=>d.timed.forEach(x=>{H0=Math.min(H0,Math.floor(x.s/60));H1=Math.max(H1,Math.ceil(x.e/60))}));H1=Math.min(24,H1);const nowM=new Date().getHours()*60+new Date().getMinutes();
   const d0=parseD(days[0]),d1=parseD(days[days.length-1]);
   const title=days.length===1?fmtLong(days[0]).replace(/^./,c=>c.toUpperCase()):(d0.getMonth()===d1.getMonth()?`${d0.getDate()} a ${d1.getDate()} de ${MESES[d1.getMonth()]}`:`${d0.getDate()} de ${MESES[d0.getMonth()].slice(0,3)} a ${d1.getDate()} de ${MESES[d1.getMonth()].slice(0,3)}`);
@@ -1343,6 +1362,7 @@ function agTimeline(m){const days=agDays(),t=todayS(),PX=48,mob=window.innerWidt
     :Object.values(TYPES).map(x=>`<span><i style="background:${x.c}"></i>${esc(x.n)}</span>`).join('');
   const hasTop=per.some(d=>d.top.length);
   m.innerHTML=`<div class="top"><h1>Agenda</h1>${agModes()}<div class="row" style="gap:6px;align-items:center"><button class="btn sm" id="agP" aria-label="Anterior">‹</button><b class="agttl">${esc(title)}</b><button class="btn sm" id="agN" aria-label="Próximo">›</button></div><button class="btn" id="agT">Hoje</button><button class="btn p" id="agNew">${ico('plus',15)} Novo</button></div>
+   ${agFBar(days,days.length===1?'neste dia':days.length===7?'nesta semana':'nestes dias')}
    <div class="row wrap aglg"><span class="sm-t mut">Cor por:</span><button class="chip${agColor()==='tipo'?' on':''}" data-agc="tipo">Tipo</button><button class="chip${agColor()==='paciente'?' on':''}" data-agc="paciente">Paciente</button><span class="aglgi">${legend}</span></div>
    <div class="wk" style="--n:${days.length};--px:${PX}px">
     <div class="wkh"><div></div>${days.map(ds=>{const d=parseD(ds);return `<button class="wkd${ds===t?' tod':''}" data-wd="${ds}">${DS[d.getDay()]} ${d.getDate()}${ds===t?' <span class="wkhoje">hoje</span>':''}${holTag(ds,days.length===1).replace(/^<div/,'<span').replace(/div>$/,'span>')}</button>`}).join('')}</div>
@@ -1353,16 +1373,16 @@ function agTimeline(m){const days=agDays(),t=todayS(),PX=48,mob=window.innerWidt
         return `<div class="wkev${st==='falta'||st==='cancelado'?' off':''}" data-oid="${it.id}" data-ods="${d.ds}" style="top:${(x.s-H0*60)*PX/60+1}px;height:${Math.max(20,(x.e-x.s)*PX/60-2)}px;left:calc(${x.lane*w}% + 2px);width:calc(${w}% - 4px);--c:${c};--cb:${c}29"><b>${esc(it.start)}</b> ${esc(p?p.nome:it.title)}${p?`<small>${esc((TYPES[it.kind]||TYPES.outro).n)}${st?' · '+esc(EST[st]?EST[st][0]:''):''}</small>`:''}</div>`}).join('')}
       ${d.ds===t&&nowM>=H0*60&&nowM<=H1*60?`<div class="wknow" style="top:${(nowM-H0*60)*PX/60}px"></div>`:''}</div>`}).join('')}</div></div>
    <p class="sm-t mut" style="margin:8px 2px">${mob?'Toque e segure um compromisso para arrastar. ':'Arraste um compromisso para outro dia ou horário. '}Toque num horário vazio para criar um compromisso.</p>`;
-  bindAgModes(m);
+  bindAgModes(m);bindAgF();
   const step=days.length;const mv=n=>{const d=parseD(AG.sel);d.setDate(d.getDate()+n);AG.sel=ymd(d);AG.y=d.getFullYear();AG.m=d.getMonth();render()};
   $('#agP').onclick=()=>mv(-step);$('#agN').onclick=()=>mv(step);$('#agT').onclick=()=>{AG.sel=todayS();const d=new Date();AG.y=d.getFullYear();AG.m=d.getMonth();render()};
-  $('#agNew').onclick=()=>eventModal(null,{date:AG.sel},()=>render());
+  $('#agNew').onclick=()=>agNewEv({date:AG.sel});
   $$('[data-agc]',m).forEach(b=>b.onclick=()=>{lsS('iaba_agcolor',b.dataset.agc);render()});
   $$('[data-wd]',m).forEach(b=>b.onclick=()=>{AG.sel=b.dataset.wd;lsS('iaba_agmode','dia');render()});
-  const openOcc=(id,ds)=>{const it=get(id);if(!it)return;it.type==='task'?taskModal(it,()=>render()):eventModal(it,{occ:ds},()=>render())};
+  const openOcc=(id,ds)=>{const it=get(id);if(!it)return;it.type==='task'?taskModal(it,agAfter(id)):eventModal(it,{occ:ds},agAfter(id))};
   $$('.wkchip',m).forEach(b=>b.onclick=()=>openOcc(b.dataset.oid,b.dataset.ods));
   const slotAt=(col,y)=>{const r=col.getBoundingClientRect();let mn=Math.round(((y-r.top)/PX*60+H0*60)/15)*15;return Math.max(H0*60,Math.min(H1*60-15,mn))};
-  $$('.wkc',m).forEach(col=>col.onclick=e=>{if(e.target!==col)return;const s=Math.floor(slotAt(col,e.clientY)/30)*30;eventModal(null,{date:col.dataset.col,draft:{start:hmS(s),end:hmS(Math.min(s+60,1439))}},()=>render())});
+  $$('.wkc',m).forEach(col=>col.onclick=e=>{if(e.target!==col)return;const s=Math.floor(slotAt(col,e.clientY)/30)*30;agNewEv({date:col.dataset.col,draft:{start:hmS(s),end:hmS(Math.min(s+60,1439))}})});
   /* arrastar */
   $$('.wkev',m).forEach(el=>{let st=null,timer=null;
     const cols=$$('.wkc',m);
@@ -5796,9 +5816,10 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=96;let UPD=null;
+const APP_VER=97;let UPD=null;
 /* novidades de cada versão, em linguagem simples (a mais nova primeiro). Toda versão com mudança visível entra aqui. */
 const NEWS=[
+  {v:97,t:[['Filtros na agenda','Veja só um tipo de compromisso ou só um paciente, no mês, na semana e no dia. Toque em “Mostrar tudo” para voltar.']]},
   {v:96,t:[['Feriados da sua cidade e do seu estado','Em Ajustes, cadastre o nome e a data. O feriado aparece na agenda, no Início e na hora de marcar um compromisso. Dá para repetir todo ano.']]},
   {v:95,t:[['Mudar só um dia','Em um compromisso que se repete, dá para mudar o horário, a sala ou a AT de um dia só. Ao salvar, o app pergunta o que você quer mudar.'],
     ['Botão Remarcar','Abra o compromisso, ou toque e segure nele, e escolha Remarcar. Faltas e cancelamentos continuam no histórico.'],
@@ -5996,6 +6017,7 @@ const TIPS=[
  {k:'agenda',ic:'agenda',t:'Agenda',on:inV('agenda'),s:[
   ['#agNew','Marque um compromisso','Toque em Novo para criar atendimentos, reuniões e supervisões. No mês, você também pode tocar num dia primeiro.'],
   ['[data-agm=semana]','Mês, semana ou dia','Semana e Dia mostram os horários em blocos. Ali você pode arrastar um compromisso para mudar o dia ou a hora.'],
+  ['#agF','Veja só o que precisa','Escolha um tipo ou um paciente para ver só os compromissos dele. Ao sair da Agenda, tudo volta a aparecer.'],
   ['#agT','Navegue pelas datas','Use as setas para avançar e voltar. “Hoje” traz você de volta.'],
   ['#main .pres','Marque a presença','Depois do atendimento, toque em “Marcar presença” e diga se foi realizado, faltou, foi cancelado ou reposto. Isso alimenta a Frequência.'],
   ['','Mais opções','Toque e segure um compromisso, ou use o botão direito no computador, para abrir, remarcar ou excluir.']]},
@@ -6193,6 +6215,6 @@ render()})()
 
 localStorage.setItem('iaba_seeded','1');render()}}catch(e){console.warn('seed',e)}},800);
 </script>
-<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v96) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
+<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v97) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
 </body>
 </html>
