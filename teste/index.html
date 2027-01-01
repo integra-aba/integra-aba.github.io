@@ -214,10 +214,10 @@ html.deco-sombrio.sb-azul body{background:#010613 url("data:image/svg+xml;utf8,%
 .fqw{padding:12px 14px;margin-bottom:14px;border-left:5px solid #F59E0B;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .fqc{padding:6px 6px 12px}.fqtw{overflow-x:auto}.fqt{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}.fqt th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:600;padding:10px 8px}
 .fqt td{padding:10px 8px;border-top:1px solid var(--soft);vertical-align:middle}.fqt th:nth-child(n+3),.fqc1{text-align:center!important;font-weight:700}
-.fqpn{font-weight:700;cursor:pointer;color:var(--tx)}.fqds{display:flex;flex-wrap:wrap;gap:4px}
+.fqbt{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.fqpn{font-weight:700;cursor:pointer;color:var(--tx)}.fqds{display:flex;flex-wrap:wrap;gap:4px}
 .fqd{width:24px;height:24px;border-radius:6px;border:0;font-size:11px;font-weight:700;color:#fff;cursor:pointer;padding:0}.fqd:disabled{cursor:default}
 .fq-realizado{background:#16A34A}.fq-falta{background:#DC2626}.fq-cancelado{background:#6B7280}.fq-reposicao{background:#D97706}.fq-none{background:#D1D5DB;color:#374151}.fq-fut{background:transparent;border:1.5px dashed #9CA3AF;color:var(--mut)}
-@media (max-width:700px){.fqt{min-width:0}.fqt thead{display:none}.fqt tr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 4px;padding:12px 4px;border-top:1px solid var(--soft)}.fqt td{border:0;padding:0 4px}.fqt td:nth-child(1),.fqt td:nth-child(2),.fqt td:nth-child(8){grid-column:1/-1}.fqt td:nth-child(8){text-align:left!important}.fqt td.fqc1::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:2px}}
+@media (max-width:700px){.fqt{min-width:0}.fqt thead{display:none}.fqt tr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 4px;padding:12px 4px;border-top:1px solid var(--soft)}.fqt td{border:0;padding:0 4px}.fqt td:nth-child(1),.fqt td:nth-child(2),.fqt td:nth-child(8){grid-column:1/-1}.fqbt{justify-content:flex-start}.fqt td.fqc1::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:2px}}
 .fqp{display:inline-block;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:700}
 .fqlg{gap:14px;padding:10px 8px 0}.fqlg span{display:inline-flex;gap:6px;align-items:center}.fqlg i{width:12px;height:12px;border-radius:4px;display:inline-block}.fqlg i.fqfut{border:1.5px dashed #9CA3AF}
 .fqr{width:100%;border-collapse:collapse;margin:10px 0}.fqr th,.fqr td{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;font-size:10.5pt}.fqr th{background:#f3f4f6}
@@ -1254,13 +1254,13 @@ VIEWS.frequencia=(m)=>{const rows=freqMonth(FQ.y,FQ.m),T={realizado:0,falta:0,ca
   const base=T.realizado+T.reposicao+T.falta,pct=base?Math.round(100*(T.realizado+T.reposicao)/base):null,mes=MESES[FQ.m][0].toUpperCase()+MESES[FQ.m].slice(1)+' '+FQ.y;
   const stat=(n,l,c)=>`<div class="stat fqs"><div><div class="fqn" style="color:${c}">${n}</div><div class="sm-t mut">${l}</div></div></div>`;
   const cell=o=>{const k=o.fut?'fut':(o.st||'none'),d=+o.ds.slice(8);return `<button class="fqd fq-${k}" data-fe="${o.e.id}" data-fd="${o.ds}" title="${esc(fmtD(o.ds))} · ${o.fut?'agendado':o.st?EST[o.st][0]:'sem marcação'}"${o.fut?' disabled':''}>${d}</button>`};
-  m.innerHTML=`<div class="top"><h1>Frequência</h1><div class="row" style="gap:6px;align-items:center"><button class="btn sm" id="fqP" aria-label="Mês anterior">‹</button><b style="min-width:140px;text-align:center">${mes}</b><button class="btn sm" id="fqN" aria-label="Próximo mês">›</button></div>${rows.length?`<button class="btn" id="fqAll">${ico('download',16)} Relatório de todos (PDF)</button>`:''}</div>
+  m.innerHTML=`<div class="top"><h1>Frequência</h1><div class="row" style="gap:6px;align-items:center"><button class="btn sm" id="fqP" aria-label="Mês anterior">‹</button><b style="min-width:140px;text-align:center">${mes}</b><button class="btn sm" id="fqN" aria-label="Próximo mês">›</button></div>${rows.length?`<button class="btn" id="fqAll">${ico('download',16)} Relatório de todos (PDF)</button><button class="btn" id="fqXl">${ico('download',16)} Planilha do mês</button>`:''}</div>
    ${rows.length?`<div class="fqst">${stat(T.realizado,'sessões realizadas','#16A34A')}${stat(T.falta,'faltas','#DC2626')}${stat(T.cancelado,'cancelamentos','#6B7280')}${stat(T.reposicao,'reposições','#D97706')}${stat(pct==null?'—':pct+'%','de presença','var(--ac)')}</div>
    ${T.none?`<div class="card fqw"><span style="flex:1;min-width:220px"><b>${T.none} atendimento${T.none>1?'s já passaram':' já passou'} sem marcação.</b> <span class="mut">Marque se o paciente veio para o relatório sair certo.</span></span><button class="btn p sm" id="fqMk">Marcar agora</button></div>`:''}
    <div class="card fqc"><div class="fqtw"><table class="fqt"><thead><tr><th>Paciente</th><th>Atendimentos do mês</th><th>Realiz.</th><th>Faltas</th><th>Canc.</th><th>Repos.</th><th>Presença</th><th></th></tr></thead><tbody>
    ${rows.map(r=>`<tr><td><a class="fqpn" data-pp="${r.p.id}">${esc(r.p.nome)}</a>${r.p.conv?`<div class="mut sm-t">${esc(r.p.conv)}</div>`:''}</td><td><div class="fqds">${r.occ.map(cell).join('')}</div></td>
      <td class="fqc1" data-l="Realiz." style="color:#16A34A">${r.c.realizado}</td><td class="fqc1" data-l="Faltas" style="color:#DC2626">${r.c.falta}</td><td class="fqc1" data-l="Canc." style="color:#6B7280">${r.c.cancelado}</td><td class="fqc1" data-l="Repos." style="color:#D97706">${r.c.reposicao}</td><td class="fqc1" data-l="Presença">${pctPill(r.pct)}</td>
-     <td style="text-align:right"><button class="btn sm" data-fr="${r.p.id}">${ico('download',15)} Relatório</button></td></tr>`).join('')}</tbody></table></div>
+     <td><div class="fqbt"><button class="btn sm" data-fr="${r.p.id}">${ico('download',15)} Relatório</button><button class="btn sm" data-fx="${r.p.id}" aria-label="Planilha de ${esc(r.p.nome)}">${ico('download',15)} Planilha</button></div></td></tr>`).join('')}</tbody></table></div>
    <div class="row wrap sm-t mut fqlg">${[...Object.entries(EST).map(([k,[n]])=>[n,FQC[k]]),['Sem marcação',FQC.none]].map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i class="fqfut"></i>Agendado</span></div><p class="sm-t mut" style="margin:6px 8px 0">Toque num dia para marcar ou mudar a situação. A presença conta realizados e reposições sobre o total sem os cancelamentos.</p></div>`
    :`<div class="card empty"><p><b>Nenhum atendimento com paciente em ${mes}.</b></p><p class="mut">A frequência é montada a partir dos compromissos do tipo <b>Atendimento</b> na Agenda, com o paciente selecionado. Depois de cada atendimento, marque se o paciente veio.</p><button class="btn p" id="fqAg">Ir para a Agenda</button></div>`}`;
   const mv=d=>{FQ.m+=d;if(FQ.m<0){FQ.m=11;FQ.y--}if(FQ.m>11){FQ.m=0;FQ.y++}render()};$('#fqP').onclick=()=>mv(-1);$('#fqN').onclick=()=>mv(1);
@@ -1270,6 +1270,8 @@ VIEWS.frequencia=(m)=>{const rows=freqMonth(FQ.y,FQ.m),T={realizado:0,falta:0,ca
   $('#fqMk')&&($('#fqMk').onclick=()=>freqMark(rows.flatMap(r=>r.occ.filter(o=>!o.fut&&!o.st)),render));
   $$('[data-fr]',m).forEach(b=>b.onclick=()=>freqPrint(rows.filter(r=>r.p.id===b.dataset.fr)));
   $('#fqAll')&&($('#fqAll').onclick=()=>freqPrint(rows));
+  $$('[data-fx]',m).forEach(b=>b.onclick=()=>freqXlsx(rows.filter(r=>r.p.id===b.dataset.fx),b,true));
+  $('#fqXl')&&($('#fqXl').onclick=e=>freqXlsx(rows,e.currentTarget));
 };
 /* marcar uma ou várias ocorrências seguidas */
 function freqMark(list,after){list=list.filter(o=>o&&o.e);if(!list.length)return;let i=0;
@@ -1288,6 +1290,22 @@ function freqPrint(rows){const mes=MESES[FQ.m]+' de '+FQ.y,DS=['Dom','Seg','Ter'
     return {title:'',html:`${ix?'<div style="page-break-before:always"></div>':''}<table class="m">${info.map(([l,v])=>`<tr><td style="width:30%"><b>${esc(l)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>${tb}${tot}${resp}`}});
   if(rows.length>1)secs.unshift({title:'',html:`<p>Resumo de ${rows.length} pacientes em ${mes}.</p>`});
   printDoc('Relatório de frequência – '+mes,null,secs)}
+/* planilha do mês: uma aba com o resumo por paciente e outra com cada atendimento. Datas, horas e porcentagem vão como número, para somar e filtrar no Excel. */
+function freqSheets(rows){const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],dia=ds=>({t:'n',v:Math.round((Date.parse(ds+'T00:00:00Z')-Date.UTC(1899,11,30))/864e5),z:'dd/mm/yyyy'}),
+  hora=s=>{const x=/^(\d{1,2}):(\d{2})$/.exec(s||'');return x?{t:'n',v:(+x[1]*60+ +x[2])/1440,z:'hh:mm'}:null},K=['realizado','falta','cancelado','reposicao','none'],
+  lin=(c,ag)=>{const b=c.realizado+c.reposicao+c.falta;return [...K.map(k=>c[k]),ag,b?{t:'n',v:(c.realizado+c.reposicao)/b,z:'0%'}:null]},fut=r=>r.occ.filter(o=>o.fut).length;
+  const A=[['Paciente','Convênio','Carteirinha','Responsável','Realizados','Faltas','Cancelados','Reposições','Sem marcação','Agendados','Presença'],...rows.map(r=>[r.p.nome||'',r.p.conv||'',r.p.cart||'',r.p.respl||'',...lin(r.c,fut(r))])];
+  if(rows.length>1)A.push(['Total','','','',...lin(Object.fromEntries(K.map(k=>[k,rows.reduce((a,r)=>a+r.c[k],0)])),rows.reduce((a,r)=>a+fut(r),0))]);
+  const L=rows.flatMap(r=>r.occ.map(o=>({o,p:r.p}))).sort((a,b)=>a.o.ds.localeCompare(b.o.ds)||(a.o.e.start||'').localeCompare(b.o.e.start||'')||(a.p.nome||'').localeCompare(b.p.nome||'','pt'));
+  const B=[['Data','Dia','Início','Fim','Paciente','Convênio','Situação','AT','Local'],...L.map(({o,p})=>[dia(o.ds),DS[parseD(o.ds).getDay()],o.e.allday?null:hora(o.e.start),o.e.allday?null:hora(o.e.end),p.nome||'',p.conv||'',o.fut?'Agendado':o.st?EST[o.st][0]:'Sem marcação',(o.e.ats||[]).map(i=>(get(i)||{}).nome).filter(Boolean).join(', '),o.e.place||''])];
+  return [A,B]}
+async function freqXlsx(rows,btn,um){if(!rows.length)return;const mm=pad(FQ.m+1)+'-'+FQ.y,nome='frequencia-'+FQ.y+'-'+pad(FQ.m+1)+(um?'-'+(norm(rows[0].p.nome||'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'paciente'):'')+'.xlsx';
+  if(btn)btn.disabled=true;
+  try{const X=await loadXlsx(),wb=X.utils.book_new(),W=[[38,26,18,26,11,9,11,11,13,11,10],[12,6,8,8,38,26,14,26,18]];
+    freqSheets(rows).forEach((a,i)=>{const ws=X.utils.aoa_to_sheet(a);ws['!cols']=W[i].map(wch=>({wch}));if(i)ws['!autofilter']={ref:ws['!ref']};X.utils.book_append_sheet(wb,ws,(i?'Atendimentos ':'Resumo ')+mm)});
+    download(nome,new Blob([X.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    toast('Planilha baixada. Ela tem dados de pacientes: guarde em um lugar seguro.',5000)}
+  catch(e){toast(e.message||'Não consegui criar a planilha.',5000)}finally{if(btn)btn.disabled=false}}
 /* =================== AGENDA =================== */
 let AG={y:new Date().getFullYear(),m:new Date().getMonth(),sel:todayS()};
 const agMode=()=>localStorage.getItem('iaba_agmode')||'mes',agColor=()=>localStorage.getItem('iaba_agcolor')||'tipo';
@@ -5817,9 +5835,11 @@ function migrateDx(){all('patient').forEach(p=>{if(p.dxTipo!==undefined||!p.diag
 /* =================== ATUALIZAÇÃO AUTOMÁTICA ===================
    Todo aparelho confere se há versão nova (ao abrir, ao voltar para o app e a cada 10 min) e se atualiza sozinho,
    depois de mandar para a nuvem o que estiver pendente. Se a pessoa estiver digitando, espera ela terminar. */
-const APP_VER=97;let UPD=null;
+const APP_VER=98;let UPD=null;
 /* novidades de cada versão, em linguagem simples (a mais nova primeiro). Toda versão com mudança visível entra aqui. */
 const NEWS=[
+  {v:98,t:[['Frequência em planilha','Na Frequência, baixe o mês em uma planilha do Excel, com o resumo e a lista dos atendimentos. Dá para baixar a de todos ou a de um paciente só.'],
+    ['Barra de baixo no celular','O botão “Mais” aparece inteiro também em celulares estreitos.']]},
   {v:97,t:[['Filtros na agenda','Veja só um tipo de compromisso ou só um paciente, no mês, na semana e no dia. Toque em “Mostrar tudo” para voltar.']]},
   {v:96,t:[['Feriados da sua cidade e do seu estado','Em Ajustes, cadastre o nome e a data. O feriado aparece na agenda, no Início e na hora de marcar um compromisso. Dá para repetir todo ano.']]},
   {v:95,t:[['Mudar só um dia','Em um compromisso que se repete, dá para mudar o horário, a sala ou a AT de um dia só. Ao salvar, o app pergunta o que você quer mudar.'],
@@ -6047,7 +6067,8 @@ const TIPS=[
   ['#fqN','Escolha o mês','Use as setas. Os números mostram presenças, faltas e reposições do mês.'],
   ['#fqMk','Marque o que falta','O app reúne os atendimentos que ficaram sem marcação para você resolver de uma vez.'],
   ['#main .fqd','Um dia de cada vez','Cada número é um atendimento. Toque nele para marcar ou corrigir.'],
-  ['#fqAll','Relatório em PDF','Gere o de todos os pacientes, ou o de um só, no botão ao lado do nome.']]},
+  ['#fqAll','Relatório em PDF','Gere o de todos os pacientes, ou o de um só, no botão ao lado do nome.'],
+  ['#fqXl','Planilha do mês','Baixe a frequência em uma planilha para abrir no Excel. Cada paciente também tem a sua.']]},
  {k:'supervisao',ic:'supervisao',t:'Supervisão',on:inV('supervisao'),s:[
   ['#svNew','Registre uma supervisão','Escolha paciente, AT e modalidade, e escreva os programas e as orientações.'],
   ['#main [data-pdi]','Vindas da agenda','Supervisões marcadas na agenda e ainda sem registro aparecem aqui. Toque em Registrar e parte já vem preenchida.'],
@@ -6216,6 +6237,6 @@ render()})()
 
 localStorage.setItem('iaba_seeded','1');render()}}catch(e){console.warn('seed',e)}},800);
 </script>
-<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v97) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
+<div id="tstBar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#FACC15;color:#1F2937;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.15)">VERSÃO DE TESTE (v98) · dados de exemplo, nada vai para a sua conta · <a href="../" style="color:#1F2937">abrir o app de verdade</a></div>
 </body>
 </html>

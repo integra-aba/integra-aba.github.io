@@ -13,6 +13,7 @@
 | `tests/sugestoes_test.py [celular\|tablet\|pc]` | formulário de sugestões e aba do administrador |
 | `tests/sugestoes_test.sh` | regras do banco das sugestões, em Postgres local |
 | `tests/agenda_test.py [celular\|tablet\|pc]` | feriados (nacionais e cadastrados), filtros, Remarcar e mudança de um dia da repetição |
+| `tests/frequencia_test.py [celular\|tablet\|pc]` | frequência do mês em planilha: abre o arquivo e confere contas, datas e horários (precisa de `openpyxl`) |
 | `tests/gcal_test.py` | Google Agenda de mentira |
 | `tests/sweep.py [tema]` | telas em todos os temas e tamanhos |
 | `tests/lembretes_test.sh` | regras do banco dos lembretes, em Postgres local |
@@ -29,5 +30,6 @@ Nunca use contas nem dados reais em teste.
 - Mudar dia, horário ou repetição de um compromisso passa por `evPlan`, `evBad` e `evApply`, que preservam as presenças (`st`) e não repetem o endereço do Google (`gid`).
 - Filtros da agenda: `AGF` (só na memória). A tela da agenda usa `agItems(dia)`; todo o resto usa `itemsOn(dia)`, que nunca filtra. Janela aberta pela agenda usa `agAfter` para o que foi salvo não sumir.
 - Feriados: `holOf(dia)` calcula, sem lista por ano. Lei nova de feriado entra ali. Os da cidade e do estado são itens `feriado` (`title`, `date`, `ano`), cadastrados em Ajustes (`holModal`).
+- Planilhas: `freqSheets` monta as linhas e `freqXlsx` baixa. Data, hora e porcentagem vão como número com formato, nunca como texto; anotações clínicas ficam de fora.
 - Celular de 360 px sem nada cortado; campos com letra de 16 px ou mais.
 - Mudou o uso de dados: atualize `privacidade.html` e avise no app antes.

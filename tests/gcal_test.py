@@ -3,7 +3,7 @@ Uso: python3 -m http.server 8765 (na raiz) e python3 tests/gcal_test.py"""
 import asyncio,json,os,re,copy,datetime as dt
 from urllib.parse import urlparse,parse_qs,unquote
 from playwright.async_api import async_playwright
-U='http://localhost:8765/index.html';SEED=open(os.path.dirname(os.path.abspath(__file__))+'/seed.js').read()
+U=os.environ.get('SWEEP_URL','http://localhost:8765/index.html');SEED=open(os.path.dirname(os.path.abspath(__file__))+'/seed.js').read()
 class G:
     def __init__(s):s.cals={'eu@gmail.com':{'id':'eu@gmail.com','summary':'eu@gmail.com','primary':True}};s.ev={};s.n=0;s.log=[];s.fail=None
     def stamp(s,e):
@@ -89,7 +89,7 @@ async def main():
     ok('um dia apagado no Google some do app',not await J(f"itemsOn('{add(14)}').some(o=>o.it.id==='ev1')"));ok('um dia movido no Google',not await J(f"itemsOn('{add(21)}').some(o=>o.it.id==='ev1')") and any(i.get('patient')=='sp0' and i['start']=='10:00' and i['title']=='Supervisão – Lucas Prado' for i in y),y)
     await sync(p);ok('exceções não geram reenvio',g.n==n1,g.log[-5:])
     # presença protegida
-    e=by('ev3');e['status']='cancelled';g.stamp(e);await sync(p);x=await J("get('ev3')");ok('apagar no Google mantém as presenças',x and x['st'] and x['until']<T,x);await sync(p);ok('e não volta para o Google',e['status']=='cancelled')
+    e=by('ev3');e['status']='cancelled';g.stamp(e);await sync(p);x=await J("get('ev3')");ok('apagar no Google mantém as presenças',x and x['st'] and x['until']==max(add(-1),*x['st']),x);await sync(p);ok('e não volta para o Google',e['status']=='cancelled')
     await J(f"put({{id:'ser',type:'event',kind:'atendimento',patient:'sp2',title:'Atendimento – Bernardo Lima',date:'{add(-14)}',start:'10:00',end:'11:00',rep:'weekly',st:{{'{add(-7)}':'realizado'}}}})");await sync(p)
     e=by('ser');e['start']['dateTime']=add(-13)+'T16:00:00-03:00';e['end']['dateTime']=add(-13)+'T17:00:00-03:00';g.stamp(e);await sync(p)
     ok('série com presenças: passado intacto',await J(f"itemsOn('{add(-7)}').some(o=>o.it.id==='ser'&&o.it.start==='10:00')"));z=await J(f"itemsOn('{add(1)}').filter(o=>o.it.patient==='sp2').map(o=>o.it)")

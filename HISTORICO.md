@@ -1,5 +1,10 @@
 # O que mudou para quem usa
 
+## Versão 98 (01/01/2027)
+- Frequência: botão “Planilha do mês”, que baixa um arquivo para abrir no Excel, com uma aba de resumo por paciente e outra com a lista dos atendimentos (data, horário, situação, AT e local). Cada paciente também tem a sua planilha, no botão ao lado do relatório.
+- As anotações dos compromissos não entram na planilha. O app lembra de guardar o arquivo em lugar seguro.
+- Correção: no celular estreito, o botão “Mais” da barra de baixo não fica mais cortado, e a dica de teclado “/” não aparece mais embaixo de Buscar.
+
 ## Versão 97 (30/12/2026)
 - Agenda: filtros por tipo e por paciente, no mês, na semana e no dia. A tela diz quantos compromissos estão à mostra e tem o botão “Mostrar tudo”.
 - O filtro não fica guardado: ao sair da Agenda, tudo volta a aparecer. Compromisso novo já vem com o tipo e o paciente do filtro, e nada que foi salvo some por causa dele.
